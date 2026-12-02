@@ -83,10 +83,11 @@ F90OPTFLAGS =
 SHAREDLIB_FLAGS =
 CPP_FLAGS =
 
-DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
-
 F_INCLUDE = -I. -I$$(MAKEDIR)
 C_INCLUDE = -I. -I$$(MAKEDIR)
+C_INCLUDE += -I$(MHDDIR)/C_libraries/BASE
+
+DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
 
 
 ifdef SHAREDLIB_FLAG
@@ -101,7 +102,7 @@ ifdef ZLIB_LIBS
 endif
 ifdef PNG_LIBS
   CPP_FLAGS += -DPNG_OUTPUT
-  C_INCLUDE+= -I$(MHDDIR)/C_src/PNG_wrapper $$(PNG_CFLAGS)
+  C_INCLUDE+= $$(PNG_CFLAGS)
   F90LIBS+= $$(PNG_LIBS)
 endif
 
@@ -142,8 +143,8 @@ C_INCLUDE+=                          \
 -I$(MHDDIR)/C_libraries              \
 \
 -I$(MHDDIR)/C_libraries/ZLIB_wrapper \
+-I$(MHDDIR)/C_libraries/PNG_wrapper  \
 -I$(MHDDIR)/C_libraries/BASE
-
 #
 #  -------------------------------------------------------------------------
 #
