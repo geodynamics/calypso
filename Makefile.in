@@ -82,6 +82,7 @@ all: makemake
 	cd $(MAKEDIR); make
 
 $(MAKE_MOD_DEP): $(MHDDIR)/module_dependency/make_module_dependency.f90
+	mkdir -p $(MAKEDIR)
 	mkdir -p $(BUILDDIR)
 	mkdir -p $(BUILDDIR)/utilities
 	$(F90_LOCAL) $< -o $@
@@ -143,6 +144,7 @@ install:
 		make install
 
 clean:
+	mkdir -p $(MAKEDIR)
 	for dir in $(MAKEDIR) $(MHDDIR) $(TESTDIR) ; do \
 	echo "# cleaning $${dir} directory..."; \
 		( cd $${dir}; \
