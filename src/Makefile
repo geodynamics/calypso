@@ -81,9 +81,10 @@ F90OPTFLAGS =
 SHAREDLIB_FLAGS =
 CPP_FLAGS =
 
+DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
+
 F_INCLUDE = -I. -I$$(MAKEDIR)
 C_INCLUDE = -I. -I$$(MAKEDIR)
-C_INCLUDE += -I$(MHDDIR)/C_libraries/BASE
 
 ifdef SHAREDLIB_FLAG
   SUBDIRS+=         pythons
@@ -92,7 +93,7 @@ endif
 
 ifdef ZLIB_LIBS
   CPP_FLAGS += -DZLIB_IO
-  C_INCLUDE+= -I$(MHDDIR)/C_libraries/ZLIB_wrapper $$(ZLIB_CFLAGS)
+  C_INCLUDE+= $$(ZLIB_CFLAGS)
   F90LIBS+= $$(ZLIB_LIBS)
 endif
 
@@ -128,7 +129,12 @@ else
   FORTRAN_C_CONNECT = $(CPP_FLAGS)
 endif
 
-DEPFLAGS= -MM -w -DDEPENDENCY_CHECK
+#  Add include directory for all C source files
+C_INCLUDE+=                          \
+-I$(MHDDIR)/C_libraries              \
+\
+-I$(MHDDIR)/C_libraries/ZLIB_wrapper \
+-I$(MHDDIR)/C_libraries/BASE
 
 #
 #  -------------------------------------------------------------------------

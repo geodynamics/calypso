@@ -24,9 +24,11 @@
 !!        type(gravity_control), intent(inout) :: g_ctl
 !!
 !! !!!! gravity_type !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-!!      0: constant
-!!      1: constant_radial (constant intensity)
-!!      2: radial (propotional to radius)
+!!      constant:           Constant gravity (FEM only)
+!!      constant_radial:    Radial gravity with constant amplitude
+!!      radial
+!!        or self_gravity: Self gravity (proportional to radius)
+!!      space:   Radial gravity in vacuum  (proportional to radius^{-2})
 !! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!    begin gravity_define
 !!      FEM_gravity_model_ctl    element

@@ -87,7 +87,7 @@
 !
       id_file = 50 + my_rank
       call const_radial_matrices_sph                                    &
-     &   (id_file, dt, sph%sph_params, sph%sph_rj, r_2nd, MHD_prop,     &
+     &   (id_file, dt, sph%sph_rj, r_2nd, MHD_prop,                     &
      &    sph_MHD_bc, leg%g_sph_rj, refs%ref_field, sph_MHD_mat)
 !
       call const_radial_mat_sph_w_center(dt, sph%sph_rj, MHD_prop,      &
@@ -140,16 +140,14 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine const_radial_matrices_sph                              &
-     &         (id_file, dt, sph_params, sph_rj, r_2nd, MHD_prop,       &
-     &          sph_MHD_bc, g_sph_rj, ref_field, sph_MHD_mat)
+      subroutine const_radial_matrices_sph(id_file, dt, sph_rj, r_2nd,  &
+     &          MHD_prop, sph_MHD_bc, g_sph_rj, ref_field, sph_MHD_mat)
 !
       use const_r_mat_4_scalar_sph
       use const_r_mat_4_vector_sph
       use const_r_mat_4_magnetic_sph
 !
       integer(kind = kint), intent(in) :: id_file
-      type(sph_shell_parameters), intent(in) :: sph_params
       type(sph_rj_grid), intent(in) :: sph_rj
       type(fdm_matrices), intent(in) :: r_2nd
       type(MHD_evolution_param), intent(in) :: MHD_prop

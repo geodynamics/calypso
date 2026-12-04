@@ -164,8 +164,8 @@
       call sel_sph_radial_mat_scalar_ICB(scl_prop%flag_val_diffuse,     &
      &    sph_rj, sph_bc, bcs_S, fdm2_center, g_sph_rj,                 &
      &    coef, k_ratio(sph_bc%kr_in), dk_dr(sph_bc%kr_in), band_s_evo)
-      call sel_sph_radial_mat_scalar_CMB(scl_prop%flag_val_diffuse,     &
-     &    sph_rj, sph_bc, bcs_S, fdm2_center, g_sph_rj,                 &
+      call sel_sph_radial_mat_scalar_CMB                                &
+     &   (scl_prop%flag_val_diffuse, sph_rj, sph_bc, bcs_S, g_sph_rj,   &
      &    coef, k_ratio(sph_bc%kr_out), band_s_evo)
 !
       call ludcmp_3band_mul_t                                           &

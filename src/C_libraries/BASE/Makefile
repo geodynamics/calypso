@@ -4,7 +4,8 @@
 
 C_BASE_DIR =     $$(C_SRCDIR)/BASE
 
-CURRENTDIR = $(shell pwd)
+CURRENTDIR=$(dir $(realpath $(firstword $(MAKEFILE_LIST))))
+
 SRC_BASE_C = $(shell ls *.c)
 INC_BASE_C = $(addsuffix .h,$(basename $(SRC_BASE_C)) )
 OBJ_BASE_C = $(addsuffix .o,$(basename $(SRC_BASE_C)) )
