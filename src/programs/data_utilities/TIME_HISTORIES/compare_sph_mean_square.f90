@@ -124,6 +124,12 @@
         go to 99
       end if
 !
+      istep_maxdiff = 0
+      icomp_maxdiff = 1
+      max_diff = 0.0d0
+      d1_maxdiff = 0.0d0
+      d2_maxdiff = 0.0d0
+
       allocate(spectr_IN1(sph_IN1%ntot_sph_spec))
       allocate(spectr_IN2(sph_IN2%ntot_sph_spec))
       do
@@ -169,7 +175,9 @@
 !
   99  continue
       write(*,*) 'Maxmum difference at step ', istep_maxdiff
-      write(*,*) 'Maxmum difference in ', trim(cmp_name(icomp_maxdiff))
+      write(*,*) 'Maxmum difference in ',                               &
+     &          icomp_maxdiff, 'th- compoennt: ',                       &
+     &          trim(cmp_name(icomp_maxdiff))
       write(*,*) 'Relative difference: ', max_diff
       write(*,*) 'data: ', d1_maxdiff, d2_maxdiff
 !
