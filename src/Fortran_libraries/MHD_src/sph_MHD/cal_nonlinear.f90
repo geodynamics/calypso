@@ -84,7 +84,6 @@
       use cal_nonlinear_sph_MHD
       use sum_rotation_of_forces
       use cal_self_buoyancies_sph
-      use rot_self_buoyancies_sph
       use add_sph_ref_scalar_advect
 !
       use m_work_time

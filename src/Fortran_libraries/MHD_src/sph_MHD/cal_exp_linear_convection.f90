@@ -66,7 +66,6 @@
 !
       use m_phys_constants
       use cal_self_buoyancies_sph
-      use rot_self_buoyancies_sph
       use sph_transforms_4_MHD
       use copy_nodal_fields
       use cal_nonlinear_sph_MHD
