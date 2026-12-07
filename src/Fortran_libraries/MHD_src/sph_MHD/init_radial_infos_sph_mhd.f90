@@ -221,8 +221,6 @@
       logical :: flag_write_ref
       integer :: irank_local
 !
-      type(field_IO) :: radial_fld_IO
-!
 !
       flag_write_ref = .FALSE.
       if((MHD_prop%fl_prop%ir_nu * MHD_prop%fl_prop%ir_dnu_norm)        &
@@ -304,7 +302,8 @@
      &    refs%iref_base%i_light_source, refs%r_itp,                    &
      &    refs%ref_field, sph_MHD_bc%bcs_C, flag_write_ref)
 !
-      call init_sph_contant_ext_magne(MHD_prop%cd_prop, sph%sph_rj,     &
+!
+      call init_sph_constant_ext_magne(MHD_prop%cd_prop, sph%sph_rj,    &
      &    refs%iref_cmp, ipol%base, refs%ref_field, rj_fld,             &
      &    flag_write_ref)
 !

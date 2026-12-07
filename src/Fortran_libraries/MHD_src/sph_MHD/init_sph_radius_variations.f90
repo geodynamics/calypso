@@ -25,7 +25,6 @@
       use t_spheric_parameter
       use t_phys_data
       use t_sph_radial_interpolate
-      use t_field_data_IO
       use t_fdm_coefs
       use t_radial_reference_field
 !
@@ -59,7 +58,6 @@
 !
       character(len=kchara), parameter :: radius_name = 'radius'
       type(sph_radial_interpolate) :: r_itp
-      type(field_IO) :: fld_IO
 !
       integer(kind = kint) :: k
 !
@@ -72,7 +70,7 @@
         call set_sph_radial_density(my_rank, radius_name,               &
      &      density%name, MHD_prop%fl_prop%ir_rho,                      &
      &      sph%sph_rj, r_2nd, MHD_prop%polytrope_param,                &
-     &      refs%ref_field, r_itp, fld_IO)
+     &      refs%ref_field, r_itp)
 !
         if(MHD_prop%val_viscous_param%iflag_radial_diffusion            &
      &      .eq. iflag_constant) then
@@ -83,7 +81,7 @@
           call set_sph_radial_diffusivity(my_rank, radius_name,         &
      &        kinetic_viscosity%name, MHD_prop%fl_prop%ir_nu,           &
      &        sph%sph_rj, r_2nd, MHD_prop%val_viscous_param,            &
-     &        refs%ref_field, r_itp, fld_IO)
+     &        refs%ref_field, r_itp)
         end if
 !
         if(MHD_prop%val_mag_diffuse_param%iflag_radial_diffusion        &
@@ -95,7 +93,7 @@
           call set_sph_radial_diffusivity(my_rank, radius_name,         &
      &        magnetic_diffusivity%name, MHD_prop%cd_prop%ir_eta,       &
      &        sph%sph_rj, r_2nd, MHD_prop%val_mag_diffuse_param,        &
-     &        refs%ref_field, r_itp, fld_IO)
+     &        refs%ref_field, r_itp)
         end if
 !
         call sel_radius_scalar_diffusivity                              &
@@ -133,7 +131,6 @@
 !
       character(len=kchara), parameter :: radius_name = 'radius'
       type(sph_radial_interpolate) :: r_itp
-      type(field_IO) :: fld_IO
 !
 !
       if(v_diffuse_param%iflag_radial_diffusion                         &
@@ -148,7 +145,7 @@
         call set_sph_radial_diffusivity(my_rank, radius_name,           &
      &      diffusivity_name, sc_prop%ir_kappa,                         &
      &      sph%sph_rj, r_2nd, v_diffuse_param,                         &
-     &      refs%ref_field, r_itp, fld_IO)
+     &      refs%ref_field, r_itp)
       end if
 !
       end subroutine sel_radius_scalar_diffusivity

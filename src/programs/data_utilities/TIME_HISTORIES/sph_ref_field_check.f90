@@ -35,8 +35,8 @@
 !
       use t_phys_data
       use t_time_data
-      use t_field_data_IO
-      use field_file_IO
+      use t_radial_field_data_IO
+      use radial_field_file_IO
       use copy_rj_phys_data_4_IO
       use append_phys_data
 !
@@ -46,26 +46,26 @@
 !
       type(phys_data) :: r_fld1, r_fld2
       type(time_data) :: t1_IO, t2_IO
-      type(field_IO) :: fld1_IO, fld2_IO
+      type(radial_field_IO) :: radial_fld1_IO, radial_fld2_IO
       integer(kind = kint) :: iend
       integer(kind = kint) :: icount_error = 0
       real(kind = kreal) :: diff_max = 0.0d0
       character(len=kchara) :: charaint
 !
 !
-      call read_and_alloc_step_field                                    &
-     &   (file1_name, izero, t1_IO, fld1_IO, iend)
+      call read_and_alloc_step_radial_fld                               &
+     &   (file1_name, izero, t1_IO, radial_fld1_IO, iend)
 !
-      call copy_rj_phys_name_from_IO(fld1_IO, r_fld1)
-      call alloc_phys_data(fld1_IO%nnod_IO, r_fld1)
-      call copy_rj_phys_data_from_IO(fld1_IO, r_fld1)
+      call copy_rj_phys_name_from_IO(radial_fld1_IO, r_fld1)
+      call alloc_phys_data(radial_fld1_IO%nnod_IO, r_fld1)
+      call copy_rj_phys_data_from_IO(radial_fld1_IO, r_fld1)
 !
 !
-      call read_and_alloc_step_field                                    &
-     &   (file2_name, izero, t2_IO, fld2_IO, iend)
-      call copy_rj_phys_name_from_IO(fld2_IO, r_fld2)
-      call alloc_phys_data(fld2_IO%nnod_IO, r_fld2)
-      call copy_rj_phys_data_from_IO(fld2_IO, r_fld2)
+      call read_and_alloc_step_radial_fld                               &
+     &   (file2_name, izero, t2_IO, radial_fld2_IO, iend)
+      call copy_rj_phys_name_from_IO(radial_fld2_IO, r_fld2)
+      call alloc_phys_data(radial_fld2_IO%nnod_IO, r_fld2)
+      call copy_rj_phys_data_from_IO(radial_fld2_IO, r_fld2)
 !
       call compare_field_data(r_fld1, r_fld2, TINY,                     &
      &                        diff_max, icount_error)

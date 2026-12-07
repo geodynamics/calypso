@@ -9,30 +9,79 @@
 !!
 !!@verbatim
 !!      function field_istack_nod_buffer(num_pe, istack_nod)
+!!        integer, intent(in) ::    num_pe
+!!        integer(kind = kint_gl), intent(in) :: istack_nod(0:num_pe)
 !!      function buffer_istack_nod_buffer(num_pe, istack_nod)
+!!        integer, intent(in) ::    num_pe
+!!        integer(kind = kint_gl), intent(in) :: istack_nod(0:num_pe)
 !!      function field_num_buffer(num_field)
+!!        integer(kind = kint), intent(in) ::    num_field
 !!      function field_comp_buffer(num_field, ncomp_field)
+!!        integer(kind = kint), intent(in) :: num_field
+!!        integer(kind = kint), intent(in) :: ncomp_field(num_field)
 !!      function each_field_name_buffer(field_name)
+!!        character(len=kchara), intent(in) :: field_name
 !!
 !!      subroutine read_arrays_for_stacks(id_file, num, istack_begin,   &
-!!      &         ntot, istack, iend)
+!!      &                                 ntot, istack, iend)
+!!        integer (kind = kint), intent(in) :: id_file
+!!        integer (kind = kint), intent(in) :: num, istack_begin
+!!        integer (kind = kint), intent(inout) :: ntot
+!!        integer (kind = kint), intent(inout) :: istack(0:num)
+!!        integer (kind=kint), intent(inout) :: iend
 !!      subroutine read_field_num_buffer(textbuf, nnod, num_field)
+!!        character(len=49), intent(in) :: textbuf
+!!        integer(kind = kint), intent(inout) :: num_field
 !!      subroutine read_buffer_istack_nod_buffer                        &
 !!     &         (textbuf, num_pe, istack_nod)
+!!        integer, intent(in) :: num_pe
+!!        character(num_pe*16+1), intent(in) :: textbuf
+!!        integer(kind = kint_gl), intent(inout) :: istack_nod(0:num_pe)
 !!      subroutine read_field_comp_buffer                               &
 !!     &         (textbuf, num_field, ncomp_field)
+!!        integer(kind = kint), intent(in) :: num_field
+!!        character(len=num_field*5+1), intent(in) :: textbuf
+!!        integer(kind = kint), intent(inout) :: ncomp_field(num_field)
 !!      subroutine read_each_field_name_buffer                          &
 !!     &         (textbuf, field_name, len_text)
+!!        character(len=kchara), intent(in) :: textbuf
+!!        character(len=kchara), intent(inout) :: field_name
+!!        integer, intent(inout) :: len_text
 !!
 !!      subroutine write_arrays_for_stacks(id_file, num, istack)
+!!        integer (kind = kint), intent(in) :: id_file
+!!        integer (kind = kint), intent(in) :: num
+!!        integer (kind = kint), intent(in) :: istack(0:num)
+!!
+!!      subroutine write_field_head(id_file, nnod64,                    &
+!!     &                            num_field, ncomp_field)
+!!        integer(kind = kint), intent(in) :: id_file
+!!        integer(kind = kint_gl), intent(in) :: nnod64
+!!        integer(kind = kint), intent(in) :: num_field
+!!        integer(kind = kint), intent(in) :: ncomp_field(num_field)
 !!      subroutine write_field_data                                     &
 !!     &         (id_file, nnod64, num_field, ntot_comp,                &
 !!     &          ncomp_field, field_name, field_data)
+!!        integer(kind = kint), intent(in) :: id_file
+!!        integer(kind = kint_gl), intent(in) :: nnod64
+!!        integer(kind = kint), intent(in) :: num_field
+!!        integer(kind = kint), intent(in) :: ntot_comp
+!!        integer(kind = kint), intent(in) :: ncomp_field(num_field)
+!!        character(len=kchara), intent(in) :: field_name(num_field)
+!!        real(kind = kreal), intent(in) :: field_data(nnod64, ntot_comp)
 !!      subroutine read_field_data                                      &
 !!     &         (id_file, nnod64, num_field, ntot_comp,                &
 !!     &          ncomp_field, field_name, field_data, iend)
 !!      subroutine read_field_name(id_file, nnod64, num_field,          &
 !!     &                           ncomp_field, field_name, iend)
+!!        integer(kind = kint), intent(in) :: id_file
+!!        integer(kind = kint_gl), intent(in) :: nnod64
+!!        integer(kind = kint), intent(in) :: num_field
+!!        integer(kind = kint), intent(in) :: ncomp_field(num_field)
+!!        character(len=kchara), intent(inout) :: field_name(num_field)
+!!        real(kind = kreal), intent(inout)                             &
+!!       &                   :: field_data(nnod64, ntot_comp)
+!!        integer(kind = kint), intent(inout) :: iend
 !!@endverbatim
 !
       module field_data_IO
@@ -48,7 +97,7 @@
       character(len=31), parameter                                      &
      &            :: FLD_HD2 = '! Num. of grid, field and comps'
 !
-      private :: FLD_HD1, FLD_HD2
+      private :: FLD_HD0, FLD_HD1, FLD_HD2
 !
 ! -------------------------------------------------------------------
 !
@@ -281,6 +330,24 @@
 !
 !------------------------------------------------------------------
 !
+      subroutine write_field_head(id_file, nnod64,                      &
+     &                            num_field, ncomp_field)
+!
+      integer(kind = kint), intent(in) :: id_file
+!
+      integer(kind = kint_gl), intent(in) :: nnod64
+      integer(kind = kint), intent(in) :: num_field
+      integer(kind = kint), intent(in) :: ncomp_field(num_field)
+!
+!
+      write(id_file,'(a)'   ) FLD_HD2
+      write(id_file,'(2i16)') nnod64, num_field
+      write(id_file,'(10i5)') ncomp_field(1:num_field)
+!
+      end subroutine write_field_head
+!
+!------------------------------------------------------------------
+!
       subroutine write_field_data                                       &
      &         (id_file, nnod64, num_field, ntot_comp,                  &
      &          ncomp_field, field_name, field_data)
@@ -299,9 +366,7 @@
       character(len=kchara) :: fmt_txt
 !
 !
-      write(id_file,'(a)'   ) FLD_HD2
-      write(id_file,'(2i16)') nnod64, num_field
-      write(id_file,'(10i5)') ncomp_field(1:num_field)
+      call write_field_head(id_file, nnod64, num_field, ncomp_field)
 !
       icou = 0
       do i_fld = 1, num_field

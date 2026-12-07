@@ -11,14 +11,14 @@
 !!      subroutine set_sph_radial_density                               &
 !!     &         (my_rank, radius_name, density_name, ir_density,       &
 !!     &          sph_rj, r_2nd, polytrope_param, radial_variation,     &
-!!     &          r_itp, fld_IO)
+!!     &          r_itp)
 !!        character(len=kchara), intent(in) :: density_name
 !!        integer(kind = kint), intent(in) :: ir_density
 !!        type(polytrope_parameters), intent(inout) :: polytrope_param
 !!      subroutine set_sph_radial_diffusivity                           &
 !!     &         (my_rank, radius_name, diffusivity_name, ir_diffusion, &
 !!     &          sph_rj, r_2nd, diffuse_param, radial_variation,       &
-!!     &          r_itp, fld_IO)
+!!     &          r_itp)
 !!        character(len=kchara), intent(in) :: diffusivity_name
 !!        integer(kind = kint), intent(in) :: ir_diffusion
 !!        integer, intent(in) :: my_rank
@@ -28,7 +28,6 @@
 !!        type(val_diffuse_parameters), intent(inout) :: diffuse_param
 !!        type(phys_data), intent(inout) :: radial_variation
 !!        type(sph_radial_interpolate), intent(inout) :: r_itp
-!!        type(field_IO), intent(inout) :: fld_IO
 !!@endverbatim
 !!
 !
@@ -39,7 +38,7 @@
       use t_spheric_rj_data
       use t_phys_data
       use t_sph_radial_interpolate
-      use t_field_data_IO
+      use t_radial_field_data_IO
       use t_fdm_coefs
 !
       implicit none
@@ -57,12 +56,12 @@
       subroutine set_sph_radial_density                                 &
      &         (my_rank, radius_name, density_name, ir_density,         &
      &          sph_rj, r_2nd, polytrope_param, radial_variation,       &
-     &          r_itp, fld_IO)
+     &          r_itp)
 !
       use t_ctl_param_val_density
       use radial_interpolation
       use cal_sph_exp_1st_diff
-      use field_file_IO
+      use radial_field_file_IO
 !
       integer, intent(in) :: my_rank
       character(len=kchara), intent(in) :: radius_name
@@ -74,9 +73,9 @@
 !
       type(phys_data), intent(inout) :: radial_variation
       type(sph_radial_interpolate), intent(inout) :: r_itp
-      type(field_IO), intent(inout) :: fld_IO
 !
       type(time_data) :: t_IO
+      type(radial_field_IO) :: rfld_IO
       integer(kind = kint) :: iend
       integer(kind = kint) :: i_r, i_den, k
 !
@@ -84,21 +83,20 @@
       if(ir_density .le. 0) return
       if(polytrope_param%polytrope_idx .le. 0.0d0) then
         if(polytrope_param%num_density_list .le. 0) then
-          call read_and_alloc_step_field                                &
+          call read_and_alloc_step_radial_fld                           &
      &       (polytrope_param%density_file_name,                        &
-     &        my_rank, t_IO, fld_IO, iend)
+     &        my_rank, t_IO, rfld_IO, iend)
 !
-          i_r =   find_address_from_field_IO(radius_name, fld_IO)
-          i_den = find_address_from_field_IO(density_name, fld_IO)
+          i_r =   find_address_from_field_IO(radius_name, rfld_IO)
+          i_den = find_address_from_field_IO(density_name, rfld_IO)
           write(*,*) 'i_den', i_den, i_r
-          call alloc_density_variation_list(fld_IO%nnod_IO,             &
+          call alloc_density_variation_list(rfld_IO%nri_IO,             &
      &                                      polytrope_param)
-          polytrope_param%density_radius(1:fld_IO%nnod_IO)              &
-     &                            = fld_IO%d_IO(1:fld_IO%nnod_IO,i_r)
-          polytrope_param%density_list(1:fld_IO%nnod_IO)                &
-     &                            = fld_IO%d_IO(1:fld_IO%nnod_IO,i_den)
-          call dealloc_phys_data_IO(fld_IO)
-          call dealloc_phys_name_IO(fld_IO)
+          polytrope_param%density_radius(1:rfld_IO%nri_IO)              &
+     &                  = rfld_IO%radial_fld_IO(1:rfld_IO%nri_IO,i_r)
+          polytrope_param%density_list(1:rfld_IO%nri_IO)                &
+     &                  = rfld_IO%radial_fld_IO(1:rfld_IO%nri_IO,i_den)
+          call dealloc_radial_field_IO(rfld_IO)
         end if
 !
         call sph_radial_variation_from_list(sph_rj, r_2nd,              &
@@ -131,12 +129,12 @@
       subroutine set_sph_radial_diffusivity                             &
      &         (my_rank, radius_name, diffusivity_name, ir_diffusion,   &
      &          sph_rj, r_2nd, diffuse_param, radial_variation,         &
-     &          r_itp, fld_IO)
+     &          r_itp)
 !
       use t_ctl_param_val_diffusion
       use radial_interpolation
       use const_diffusive_profile
-      use field_file_IO
+      use radial_field_file_IO
 !
       integer, intent(in) :: my_rank
       character(len=kchara), intent(in) :: radius_name
@@ -148,29 +146,29 @@
 !
       type(phys_data), intent(inout) :: radial_variation
       type(sph_radial_interpolate), intent(inout) :: r_itp
-      type(field_IO), intent(inout) :: fld_IO
 !
       type(time_data) :: t_IO
+      type(radial_field_IO) :: rfld_IO
       integer(kind = kint) :: iend
       integer(kind = kint) :: i_r, i_dif
 !
 !
       if(ir_diffusion .le. 0) return
       if(diffuse_param%num_diffusion_list .le. 0) then
-        call read_and_alloc_step_field                                  &
+        call read_and_alloc_step_radial_fld                             &
      &     (diffuse_param%diffuse_file_name,                            &
-     &      my_rank, t_IO, fld_IO, iend)
+     &      my_rank, t_IO, rfld_IO, iend)
 !
-        i_r =   find_address_from_field_IO(radius_name, fld_IO)
-        i_dif = find_address_from_field_IO(diffusivity_name, fld_IO)
-        call alloc_val_diffuse_parameters(fld_IO%nnod_IO,               &
+        i_r =   find_address_from_field_IO(radius_name, rfld_IO)
+        i_dif = find_address_from_field_IO(diffusivity_name,            &
+     &                                     rfld_IO)
+        call alloc_val_diffuse_parameters(rfld_IO%nri_IO,               &
      &                                    diffuse_param)
-        diffuse_param%diffusion_radius(1:fld_IO%nnod_IO)                &
-     &                          = fld_IO%d_IO(1:fld_IO%nnod_IO,i_r)
-        diffuse_param%diffusion_list(1:fld_IO%nnod_IO)                  &
-     &                          = fld_IO%d_IO(1:fld_IO%nnod_IO,i_dif)
-        call dealloc_phys_data_IO(fld_IO)
-        call dealloc_phys_name_IO(fld_IO)
+        diffuse_param%diffusion_radius(1:rfld_IO%nri_IO)                &
+     &             = rfld_IO%radial_fld_IO(1:rfld_IO%nri_IO,i_r)
+        diffuse_param%diffusion_list(1:rfld_IO%nri_IO)                  &
+     &             = rfld_IO%radial_fld_IO(1:rfld_IO%nri_IO,i_dif)
+        call dealloc_radial_field_IO(rfld_IO)
       end if
 !
       call sph_radial_variation_from_list(sph_rj, r_2nd,                &
@@ -187,21 +185,21 @@
 !  -------------------------------------------------------------------
 !
       integer(kind = kint) function find_address_from_field_IO          &
-     &                                          (target_name, fld_IO)
+     &                            (target_name, rfld_IO)
 !
       character(len = kchara), intent(in) :: target_name
-      type(field_IO), intent(in) :: fld_IO
+      type(radial_field_IO), intent(in) :: rfld_IO
 !
       integer(kind = kint) :: i_field, icou, i
 !
       i_field = 0
       icou = 0
-      do i = 1, fld_IO%num_field_IO
-        if(fld_IO%fld_name(i) .eq. target_name) then
+      do i = 1, rfld_IO%num_r_fld_IO
+        if(rfld_IO%radial_fld_name(i) .eq. target_name) then
           i_field = icou + 1
           exit
         end if
-        icou = icou + fld_IO%num_comp_IO(i)
+        icou = icou + rfld_IO%num_r_comp_IO(i)
       end do
       if(i_field .le. 0) write(*,*) trim(target_name),                  &
      &                           ' cannot be found...'

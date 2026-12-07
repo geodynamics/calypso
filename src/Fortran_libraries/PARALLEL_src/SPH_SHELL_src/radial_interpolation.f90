@@ -50,8 +50,6 @@
 !!
 !!      subroutine set_org_rj_phys_data_from_IO                         &
 !!     &          (j_fld, fld_IO, n_rj_org, d_rj_org)
-!!      subroutine set_org_radius_data_from_IO                          &
-!!     &          (j_fld, fld_IO, n_rj_org, d_rj_org)
 !!        integer(kind = kint), intent(in) :: j_fld
 !!        type(field_IO), intent(in) :: fld_IO
 !!        integer(kind = kint), intent(in) :: n_rj_org
@@ -300,31 +298,6 @@
       end if
 !
       end subroutine set_org_rj_phys_data_from_IO
-!
-! -------------------------------------------------------------------
-!
-      subroutine set_org_radius_data_from_IO                            &
-     &          (j_fld, fld_IO, n_rj_org, d_rj_org)
-!
-      use t_field_data_IO
-!
-      integer(kind = kint), intent(in) :: j_fld
-      type(field_IO), intent(in) :: fld_IO
-!
-      integer(kind = kint), intent(in) :: n_rj_org
-      real (kind=kreal), intent(inout) :: d_rj_org(n_rj_org,6)
-!
-      integer(kind = kint) :: jst, nd
-!
-!
-      jst = fld_IO%istack_comp_IO(j_fld-1)
-      do nd = 1, fld_IO%num_comp_IO(j_fld)
-!$omp parallel workshare
-        d_rj_org(1:n_rj_org,nd) = fld_IO%d_IO(1:n_rj_org,jst+nd)
-!$omp end parallel workshare
-      end do
-!
-      end subroutine set_org_radius_data_from_IO
 !
 ! -------------------------------------------------------------------
 !

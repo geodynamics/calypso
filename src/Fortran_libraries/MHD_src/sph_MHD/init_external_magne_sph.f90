@@ -8,7 +8,7 @@
 !!
 !!
 !!@verbatim
-!!      subroutine init_sph_contant_ext_magne(cd_prop, sph_rj,          &
+!!      subroutine init_sph_constant_ext_magne(cd_prop, sph_rj,         &
 !!     &          iref_cmp, ipol_base, ref_field, rj_fld)
 !!        type(MHD_evolution_param), intent(in) :: cd_prop
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
@@ -40,7 +40,7 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine init_sph_contant_ext_magne(cd_prop, sph_rj,            &
+      subroutine init_sph_constant_ext_magne(cd_prop, sph_rj,           &
      &          iref_cmp, ipol_base, ref_field, rj_fld, flag_ref)
 !
       use t_spheric_rj_data
@@ -75,7 +75,7 @@
      &    ref_field%d_fld(1,iref_cmp%i_magne_z),                        &
      &    rj_fld%d_fld(1,ipol_base%i_back_B))
 !
-      end subroutine init_sph_contant_ext_magne
+      end subroutine init_sph_constant_ext_magne
 !
 !  -------------------------------------------------------------------
 !  -------------------------------------------------------------------
