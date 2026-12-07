@@ -167,7 +167,6 @@
 !
 !  direction of gravity
 !
-      fl_prop%i_grav = iflag_no_gravity
       if(     fl_prop%flag_thermal_buoyancy                             &
      &   .or. fl_prop%flag_comp_buoyancy                                &
      &   .or. fl_prop%flag_filter_gravity                               &
@@ -181,23 +180,23 @@
         end if
 !
 !
-        fl_prop%i_grav = iflag_self_r_g
+        fl_prop%i_order_radial_g = iflag_self_r_g
         if (g_ctl%gravity%iflag .gt. 0) then
           tmpchara = g_ctl%gravity%charavalue
 !
           if     (cmp_no_case(tmpchara, hd_const_g)) then
-             fl_prop%i_grav = iflag_const_g
+             fl_prop%i_order_radial_g = iflag_const_g
           else if(cmp_no_case(tmpchara, hd_const_radial)) then
-             fl_prop%i_grav = iflag_radial_g
+             fl_prop%i_order_radial_g =  iflag_radial_g
           else if(     cmp_no_case(tmpchara, hd_radial_g)               &
      &            .or. cmp_no_case(tmpchara, hd_self_g)) then
-             fl_prop%i_grav = iflag_self_r_g
+             fl_prop%i_order_radial_g =  iflag_self_r_g
           else if(     cmp_no_case(tmpchara, hd_space_g)) then
-             fl_prop%i_grav = iflag_space_g
+             fl_prop%i_order_radial_g = iflag_space_g
            end if
         end if
 !
-        if (fl_prop%i_grav .eq. iflag_const_g) then
+        if (fl_prop%i_order_radial_g .eq. iflag_const_g) then
           if (g_ctl%gravity_vector%icou .eq. 0) then
             e_message = 'Set gravity vector'
             call calypso_MPI_abort(ierr_force, e_message)
@@ -216,8 +215,8 @@
       end if
 !
       if (iflag_debug .ge. iflag_routine_msg) then
-        write(*,*) 'i_grav ',fl_prop%i_grav
-        if(fl_prop%i_grav .eq. iflag_const_g) then
+        write(*,*) 'i_order_radial_g ',fl_prop%i_order_radial_g
+        if(fl_prop%i_order_radial_g .eq. iflag_const_g) then
           write(*,'(a, 1p3E25.15e3)') 'gravity ', fl_prop%grav(1:3)
         end if
       end if
@@ -291,28 +290,42 @@
 !
       type(conductive_property), intent(inout) :: cd_prop
 !
-      integer(kind = kint) :: i
+      integer(kind = kint) :: i, iflag
 !
 !  setting for external mangnetic field
 !
       call set_filtered_induction_ctl                                   &
      &   (mcv_ctl%filterd_induction_ctl, cd_prop)
 !
-      if (mcv_ctl%magneto_cv%iflag .eq. 0) then
-        cd_prop%iflag_magneto_cv = id_turn_OFF
-      else
+      cd_prop%iflag_magneto_cv = id_turn_OFF
+      cd_prop%iflag_external_evolution = id_turn_OFF
+      if(mcv_ctl%magneto_cv%iflag .gt. 0) then
         if(yes_flag(mcv_ctl%magneto_cv%charavalue))                     &
      &              cd_prop%iflag_magneto_cv = id_turn_ON
       end if
 !
+      if(mcv_ctl%ext_B_omega_ctl%iflag .gt. 0) then
+        cd_prop%iflag_external_evolution = id_turn_ON
+        cd_prop%iflag_magneto_cv =         id_turn_ON
+        cd_prop%omega_external_B = mcv_ctl%ext_B_omega_ctl%realvalue
+      end if
+!
+      cd_prop%iflag_ext_magne_file = 0
       cd_prop%ex_magne(1:3) = 0.0d0
 !
-      if (cd_prop%iflag_magneto_cv .gt. id_turn_OFF) then
-        if (mcv_ctl%ext_magne%icou .eq. 0) then
+      if(cd_prop%iflag_magneto_cv .gt. id_turn_OFF) then
+        cd_prop%iflag_ext_magne_file                                    &
+     &        = mcv_ctl%ext_B_file_prefix_ctl%iflag
+        iflag = cd_prop%iflag_ext_magne_file                            &
+     &         + mcv_ctl%ext_magne%icou
+        if(iflag .eq. 0) then
           e_message = 'Set external magnetic field'
           call calypso_MPI_abort(ierr_force, e_message)
-        else
 !
+        else if(cd_prop%iflag_ext_magne_file .gt. 0) then
+          cd_prop%ext_magne_file_prefix                                 &
+     &         = mcv_ctl%ext_B_file_prefix_ctl%charavalue
+        else if(mcv_ctl%ext_magne%icou .gt. 0) then
           do i = 1, mcv_ctl%ext_magne%num
             if(cmp_no_case(mcv_ctl%ext_magne%c_tbl(i),'X')              &
      &            ) cd_prop%ex_magne(1) = mcv_ctl%ext_magne%vect(i)
@@ -329,7 +342,15 @@
         write(*,*) 'Filtered Induction mode',                           &
      &            cd_prop%iflag_4_filter_induction
         write(*,*) 'magneto_cv ', cd_prop%iflag_magneto_cv
-        write(*,'(a,1p3E25.15e3)') 'ex_magne ',cd_prop%ex_magne
+        write(*,*) 'evolution of external B ',                          &
+     &            cd_prop%iflag_external_evolution
+        if(cd_prop%iflag_external_evolution .gt. 0) write(*,*)          &
+     &             'angular freq. of external B ',                      &
+     &              cd_prop%omega_external_B
+        if(cd_prop%iflag_ext_magne_file .gt. 0) write(*,*)              &
+     &             'file prefix for external B: ',                      &
+     &              cd_prop%ext_magne_file_prefix
+        write(*,'(a,1p3E25.15e3)') 'ex_magne ', cd_prop%ex_magne
       end if
 !
       end subroutine set_control_4_induction

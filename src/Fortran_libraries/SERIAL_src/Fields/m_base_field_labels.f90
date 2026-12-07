@@ -29,6 +29,8 @@
 !!   current_density [i_current]:    current density  J = \nabla \times B
 !!   background_B [i_back_B]: background magnetic field 
 !!                                                  B_{0}
+!!   change_background_B [i_back_dBdt]: change of background magnetic field
+!!                                               dB_{0} / dt
 !!   magnetic_potential [i_mag_p]:   potential       \phi
 !!   scalar_potential [i_scalar_p]:  scalar potential   \phi
 !!
@@ -106,6 +108,12 @@
      &    = field_def(n_comp = n_vector,                                &
      &                name = 'background_B',                            &
      &                math = '$ B_{0} $')
+!>        Field label of backgroupnd  magnetic field
+!!         @f$ B_{0} @f$
+      type(field_def), parameter :: change_background_B                 &
+     &    = field_def(n_comp = n_vector,                                &
+     &                name = 'change_background_B',                     &
+     &                math = '$ dB_{0}/dt $')
 !
 !>        Field label for magnetic potential
 !!         @f$ W @f$
@@ -209,7 +217,8 @@
      &   .or. (field_name .eq. vector_potential%name)                   &
      &   .or. (field_name .eq. current_density%name)                    &
      &   .or. (field_name .eq. system_Rotation%name)                    &
-     &   .or. (field_name .eq. background_B%name)
+     &   .or. (field_name .eq. background_B%name)                       &
+     &   .or. (field_name .eq. change_background_B%name)
 !
       end function check_base_vector
 !
@@ -262,6 +271,7 @@
       call set_field_label_to_ctl(vector_potential,         array_c2i)
       call set_field_label_to_ctl(current_density,          array_c2i)
       call set_field_label_to_ctl(background_B,             array_c2i)
+      call set_field_label_to_ctl(change_background_B,      array_c2i)
       call set_field_label_to_ctl(magnetic_potential,       array_c2i)
       call set_field_label_to_ctl(scalar_potential,         array_c2i)
       call set_field_label_to_ctl(temperature,              array_c2i)

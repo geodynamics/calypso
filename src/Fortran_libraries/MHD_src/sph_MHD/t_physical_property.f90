@@ -194,6 +194,12 @@
         integer(kind = kint) :: iflag_magneto_cv = id_turn_OFF
 !>        Evolution of external magnetic field flag
         integer(kind = kint) :: iflag_external_evolution = id_turn_OFF
+!
+!>        Read external magnetic field file flag
+        integer(kind = kint) :: iflag_ext_magne_file = id_turn_OFF
+!>        External magnetic field file prefix
+        character(len = kchara) :: ext_magne_file_prefix
+!
 !>       external magnetic field (Constant)
         real(kind = kreal) :: ex_magne(3) = (/zero, zero, zero/)
 !>       Anglar frequency of external magnetic field (Constant)

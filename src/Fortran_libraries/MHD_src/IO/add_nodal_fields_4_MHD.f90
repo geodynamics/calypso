@@ -248,6 +248,10 @@
      &   .or. cd_prop%iflag_Aevo_scheme .gt. id_no_evolution) then
         call add_phys_name_ctl(m_potential_work, field_ctl)
       end if
+!
+      if(cd_prop%iflag_external_evolution .eq. id_turn_ON) then
+        call add_phys_name_ctl(change_background_B, field_ctl)
+      end if
       if(cd_prop%iflag_magneto_cv .eq. id_turn_ON) then
         call add_phys_name_ctl(background_B, field_ctl)
       end if
