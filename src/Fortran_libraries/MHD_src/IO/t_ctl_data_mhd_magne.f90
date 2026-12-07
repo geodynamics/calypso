@@ -42,7 +42,10 @@
 !!    begin magnetic_induciton_ctl
 !!      filtered_induction_ctl   Off
 !!
-!!      magneto_cv_ctl    On
+!!      magneto_cv_ctl            On
+!!      external_B_file_prefix    'external_field'
+!!      external_ang_freq         0.3
+!!
 !!      array ext_magne_vec   3
 !!        ext_magne_vec  x     0.000   end
 !!        ext_magne_vec  y     1.000   end
@@ -62,6 +65,7 @@
       use t_read_control_elements
       use t_control_array_character
       use t_control_array_charareal
+      use t_control_array_real
       use skip_comment_f
 !
       implicit  none
@@ -76,6 +80,10 @@
 !>        Structure for magnetoconvection definition
         type(read_character_item) :: magneto_cv
 !
+!>        Structure for file name of external magnetic field file
+        type(read_character_item) :: ext_B_file_prefix_ctl
+!>        Structure for angular frequency of external magnetic field
+        type(read_real_item) ::      ext_B_omega_ctl
 !>        Structure for external magnetic field control
 !!@n        ext_magne%c_tbl:  Direction of external magnetic field
 !!@n        ext_magne%vect:   Amplitude of external magnetic field
@@ -92,9 +100,13 @@
       character(len=kchara), parameter, private                         &
      &        :: hd_filetered_induction = 'filtered_induction_ctl'
       character(len=kchara), parameter, private                         &
-     &        :: hd_magneto_cv = 'magneto_cv_ctl'
+     &        :: hd_magneto_cv =  'magneto_cv_ctl'
       character(len=kchara), parameter, private                         &
-     &        :: hd_magne_vect = 'ext_magne_vec'
+     &        :: hd_magne_vect =   'ext_magne_vec'
+      character(len=kchara), parameter, private                         &
+     &        :: hd_ext_B_prefix = 'external_B_file_prefix'
+      character(len=kchara), parameter, private                         &
+     &        :: hd_ext_B_omega =  'external_ang_freq'
 !
 !   --------------------------------------------------------------------
 !
@@ -120,12 +132,17 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_control_array_c_r(id_control, hd_magne_vect,          &
-     &      mcv_ctl%ext_magne, c_buf)
+     &                              mcv_ctl%ext_magne, c_buf)
+!
+        call read_real_ctl_type(c_buf, hd_ext_B_omega,                  &
+     &                          mcv_ctl%ext_B_omega_ctl)
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_magneto_cv, mcv_ctl%magneto_cv)
+        call read_chara_ctl_type(c_buf, hd_ext_B_prefix,                &
+     &                           mcv_ctl%ext_B_file_prefix_ctl)
         call read_chara_ctl_type(c_buf, hd_filetered_induction,         &
-     &      mcv_ctl%filterd_induction_ctl)
+     &                           mcv_ctl%filterd_induction_ctl)
       end do
       mcv_ctl%i_magneto_ctl = 1
 !
@@ -148,6 +165,9 @@
       if(mcv_ctl%i_magneto_ctl .le. 0) return
 !
       maxlen = len_trim(hd_magneto_cv)
+      maxlen = max(maxlen, len_trim(hd_magneto_cv))
+      maxlen = max(maxlen, len_trim(hd_ext_B_prefix))
+      maxlen = max(maxlen, len_trim(hd_ext_B_omega))
       maxlen = max(maxlen, len_trim(hd_filetered_induction))
 !
       level = write_begin_flag_for_ctl(id_control, level,               &
@@ -175,8 +195,13 @@
       call init_c_r_ctl_array_label(hd_magne_vect, mcv_ctl%ext_magne)
 !
       call init_chara_ctl_item_label(hd_magneto_cv, mcv_ctl%magneto_cv)
+      call init_chara_ctl_item_label(hd_ext_B_prefix,                   &
+     &                               mcv_ctl%ext_B_file_prefix_ctl)
       call init_chara_ctl_item_label(hd_filetered_induction,            &
-     &    mcv_ctl%filterd_induction_ctl)
+     &                               mcv_ctl%filterd_induction_ctl)
+!
+      call init_real_ctl_item_label(hd_ext_B_omega,                     &
+     &                              mcv_ctl%ext_B_omega_ctl)
 !
       end subroutine init_magneto_cv_ctl_label
 !
@@ -191,6 +216,8 @@
       call dealloc_control_array_c_r(mcv_ctl%ext_magne)
       mcv_ctl%filterd_induction_ctl%iflag = 0
       mcv_ctl%magneto_cv%iflag =            0
+      mcv_ctl%ext_B_omega_ctl%iflag =       0
+      mcv_ctl%ext_B_file_prefix_ctl%iflag = 0
       mcv_ctl%i_magneto_ctl =               0
 !
       end subroutine dealloc_magneto_ctl
