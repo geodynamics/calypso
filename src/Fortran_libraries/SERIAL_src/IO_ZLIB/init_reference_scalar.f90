@@ -11,16 +11,14 @@
 !!
 !!@verbatim
 !!      subroutine s_init_reference_scalar                              &
-!!     &         (irank_reference, takepiro, sph_params, sph_rj, r_2nd, &
-!!     &          sc_prop, sph_bc_S, fdm2_center, mat_name, ref_param,  &
-!!     &          iref_radius, phys_name, source_name,                  &
-!!     &          iref_scalar, iref_grad, iref_source,                  &
-!!     &          r_itp, ref_field, bcs_S, flag_write_ref)
+!!     &         (irank_reference, takepiro, sph_params, sph_rj,        &
+!!     &          r_2nd, sc_prop, sph_bc_S, fdm2_center, mat_name,      &
+!!     &          ref_param, iref_scalar, iref_grad, iref_source,       &
+!!     &          ref_field, bcs_S, flag_write_ref)
 !!        integer, intent(in) :: irank_reference
 !!        integer(kind = kint), intent(in) :: iref_scalar, iref_grad
-!!        integer(kind = kint), intent(in) :: iref_source, iref_radius
+!!        integer(kind = kint), intent(in) :: iref_source
 !!        character(len=kchara), intent(in) :: mat_name
-!!        character(len=kchara), intent(in) :: phys_name, source_name
 !!        type(takepiro_model_param), intent(in) :: takepiro
 !!        type(sph_shell_parameters), intent(in) :: sph_params
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
@@ -54,11 +52,10 @@
 !  -------------------------------------------------------------------
 !
       subroutine s_init_reference_scalar                                &
-     &         (irank_reference, takepiro, sph_params, sph_rj, r_2nd,   &
-     &          sc_prop, sph_bc_S, fdm2_center, mat_name, ref_param,    &
-     &          iref_radius, phys_name, source_name,                    &
-     &          iref_scalar, iref_grad, iref_source,                    &
-     &          r_itp, ref_field, bcs_S, flag_write_ref)
+     &         (irank_reference, takepiro, sph_params, sph_rj,          &
+     &          r_2nd, sc_prop, sph_bc_S, fdm2_center, mat_name,        &
+     &          ref_param, iref_scalar, iref_grad, iref_source,         &
+     &          ref_field, bcs_S, flag_write_ref)
 !
       use calypso_mpi_real
       use t_spheric_parameter
@@ -78,9 +75,8 @@
 !
       integer, intent(in) :: irank_reference
       integer(kind = kint), intent(in) :: iref_scalar, iref_grad
-      integer(kind = kint), intent(in) :: iref_source, iref_radius
+      integer(kind = kint), intent(in) :: iref_source
       character(len=kchara), intent(in) :: mat_name
-      character(len=kchara), intent(in) :: phys_name, source_name
 !
       type(takepiro_model_param), intent(in) :: takepiro
       type(sph_shell_parameters), intent(in) :: sph_params
@@ -91,7 +87,6 @@
       type(fdm2_center_mat), intent(in) :: fdm2_center
 !
       type(reference_scalar_param), intent(inout) :: ref_param
-      type(sph_radial_interpolate), intent(inout) :: r_itp
       type(phys_data), intent(inout) :: ref_field
       type(sph_scalar_boundary_data), intent(inout) :: bcs_S
       logical, intent(inout) :: flag_write_ref
@@ -107,11 +102,9 @@
 !
 !      Set reference temperature and adjust boundary conditions
       if(my_rank .eq. irank_reference) then
-        call select_cal_reference_scalar                                &
-     &     (takepiro, sph_params, sph_rj, r_2nd, sc_prop,               &
-     &      sph_bc_S, bcs_S, fdm2_center, mat_name, ref_param,          &
-     &      iref_radius, phys_name, source_name,                        &
-     &      iref_scalar, iref_grad, iref_source, r_itp, ref_field)
+        call select_cal_reference_scalar(takepiro, sph_params, sph_rj,  &
+     &      r_2nd, sc_prop, sph_bc_S, bcs_S, fdm2_center, mat_name,     &
+     &      ref_param, iref_scalar, iref_grad, iref_source, ref_field)
       end if
 !
 !
@@ -142,8 +135,7 @@
       subroutine select_cal_reference_scalar                            &
      &         (takepiro, sph_params, sph_rj, r_2nd, sc_prop,           &
      &          sph_bc_S, bcs_S, fdm2_center, mat_name, ref_param,      &
-     &          iref_radius, phys_name, source_name,                    &
-     &          iref_scalar, iref_grad, iref_source, r_itp, ref_field)
+     &          iref_scalar, iref_grad, iref_source, ref_field)
 !
       use t_spheric_parameter
       use t_scalar_property
@@ -160,9 +152,8 @@
       use const_diffusive_profile
 !
       integer(kind = kint), intent(in) :: iref_scalar, iref_grad
-      integer(kind = kint), intent(in) :: iref_source, iref_radius
+      integer(kind = kint), intent(in) :: iref_source
       character(len=kchara), intent(in) :: mat_name
-      character(len=kchara), intent(in) :: phys_name, source_name
 !
       type(takepiro_model_param), intent(in) :: takepiro
       type(sph_shell_parameters), intent(in) :: sph_params
@@ -174,7 +165,6 @@
       type(fdm2_center_mat), intent(in) :: fdm2_center
 !
       type(reference_scalar_param), intent(inout) :: ref_param
-      type(sph_radial_interpolate), intent(inout) :: r_itp
       type(phys_data), intent(inout) :: ref_field
 !
 !
@@ -199,10 +189,9 @@
      &      fdm2_center, r_2nd, mat_name, iref_source, iref_scalar,     &
      &      iref_grad, ref_field)
       else if(ref_param%iflag_reference .eq. id_ref_field_file) then
-        call const_grad_diffusive_prof(phys_name, source_name,          &
-     &      sph_rj, sc_prop, sph_bc_S, bcs_S, r_2nd, fdm2_center,       &
-     &      mat_name, iref_radius, iref_scalar, iref_grad, iref_source, &
-     &      ref_field, r_itp)
+        call const_grad_diffusive_prof(sph_rj, sc_prop,                 &
+     &      sph_bc_S, bcs_S, r_2nd, fdm2_center, mat_name,              &
+     &      iref_scalar, iref_grad, iref_source, ref_field)
       else
         call no_ref_temp_sph_mhd(sph_rj%nidx_rj(1),                     &
      &      sph_params%radius_ICB, sph_params%radius_CMB,               &

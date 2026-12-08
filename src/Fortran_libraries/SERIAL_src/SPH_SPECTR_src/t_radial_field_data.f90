@@ -7,10 +7,10 @@
 !> @brief Structure for field data IO
 !!
 !!@verbatim
-!!      subroutine alloc_radial_fleld_name(r_field)
+!!      subroutine alloc_radial_field_name(r_field)
 !!      subroutine append_radial_field_name(field_name, num_component,  &
 !!     &                                    l_field, m_field, r_field)
-!!      subroutine alloc_radial_fleld_data(r_field)
+!!      subroutine alloc_radial_field_data(r_field)
 !!      subroutine dealloc_radial_field_name(r_field)
 !!      subroutine dealloc_radial_field_data(r_field)
 !!        character(len = kchara), intent(in) :: field_name
@@ -72,7 +72,7 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine alloc_radial_fleld_name(r_field)
+      subroutine alloc_radial_field_name(r_field)
 !
       type(radial_field_data), intent(inout) :: r_field
 !
@@ -90,7 +90,7 @@
       end if
       r_field%istack_rcomps(0:r_field%nfld_rfld) = -1
 !
-      end subroutine alloc_radial_fleld_name
+      end subroutine alloc_radial_field_name
 !
 ! -------------------------------------------------------------------
 !
@@ -106,13 +106,13 @@
 !
 !
       tmp_IO%nfld_rfld = r_field%nfld_rfld
-      call alloc_radial_fleld_name(tmp_IO)
+      call alloc_radial_field_name(tmp_IO)
 !
       call copy_radial_field_name(r_field%nfld_rfld, r_field, tmp_IO)
       call dealloc_radial_field_name(r_field)
 !
       r_field%nfld_rfld = r_field%nfld_rfld + 1
-      call alloc_radial_fleld_name(r_field)
+      call alloc_radial_field_name(r_field)
       call copy_radial_field_name(tmp_IO%nfld_rfld, tmp_IO, r_field)
 !
       r_field%rfld_name(r_field%nfld_rfld) =  field_name
@@ -130,7 +130,7 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine alloc_radial_fleld_data(r_field)
+      subroutine alloc_radial_field_data(r_field)
 !
       type(radial_field_data), intent(inout) :: r_field
 !
@@ -138,7 +138,7 @@
       allocate(r_field%r_fld(r_field%nri_rfld, r_field%ntot_rcomps))
       if(r_field%nri_rfld .gt. 0) r_field%r_fld = 0.0d0
 !
-      end subroutine alloc_radial_fleld_data
+      end subroutine alloc_radial_field_data
 !
 ! -------------------------------------------------------------------
 ! -------------------------------------------------------------------

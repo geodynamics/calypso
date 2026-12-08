@@ -33,10 +33,9 @@
 !!        type(fdm2_center_mat), intent(in) :: fdm2_center
 !!        type(phys_data), intent(in) :: rj_fld
 !!        type(band_matrix_type), intent(in) :: band_s00_poisson
-!!      subroutine const_grad_diffusive_prof(phys_name, source_name,    &
-!!     &          sph_rj, sc_prop, sph_bc_S, bcs_S, r_2nd, fdm2_center, &
-!!     &          mat_name, iref_radius, iref_scalar, iref_grad,        &
-!!     &          iref_source, ref_field, r_itp)
+!!      subroutine const_grad_diffusive_prof(sph_rj, sc_prop,           &
+!!     &          sph_bc_S, bcs_S, r_2nd, fdm2_center, mat_name,        &
+!!     &          iref_scalar, iref_grad, iref_source, ref_field)
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
 !!        type(scalar_property), intent(in) :: sc_prop
 !!        type(sph_boundary_type), intent(in) :: sph_bc
@@ -44,7 +43,6 @@
 !!        type(fdm_matrices), intent(in) :: r_2nd
 !!        type(fdm2_center_mat), intent(in) :: fdm2_center
 !!        type(band_matrix_type), intent(in) :: band_s00_poisson
-!!        character(len=kchara), intent(in) :: phys_name, source_name
 !!        character(len=kchara), intent(in) :: mat_name
 !!        integer(kind = kint), intent(in) :: iref_scalar
 !!        integer(kind = kint), intent(in) :: iref_grad
@@ -109,7 +107,6 @@
       type(phys_data), intent(inout) :: ref_field
 !
       type(band_matrix_type) :: band_s00_poisson
-      integer(kind = kint_gl) :: num64
 !
 !
       if(iref_scalar .le. 0) return
@@ -146,10 +143,9 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine const_grad_diffusive_prof(phys_name, source_name,      &
-     &          sph_rj, sc_prop, sph_bc_S, bcs_S, r_2nd, fdm2_center,   &
-     &          mat_name, iref_radius, iref_scalar, iref_grad,          &
-     &          iref_source, ref_field, r_itp)
+      subroutine const_grad_diffusive_prof(sph_rj, sc_prop,             &
+     &          sph_bc_S, bcs_S, r_2nd, fdm2_center, mat_name,          &
+     &          iref_scalar, iref_grad, iref_source, ref_field)
 !
       use t_sph_radial_interpolate
       use const_diffusive_profile
@@ -166,16 +162,13 @@
       type(fdm_matrices), intent(in) :: r_2nd
       type(fdm2_center_mat), intent(in) :: fdm2_center
 !
-      character(len=kchara), intent(in) :: phys_name, source_name
       character(len=kchara), intent(in) :: mat_name
-      integer(kind = kint), intent(in) :: iref_radius, iref_scalar
+      integer(kind = kint), intent(in) :: iref_scalar
       integer(kind = kint), intent(in) :: iref_grad, iref_source
 !
       type(phys_data), intent(inout) :: ref_field
-      type(sph_radial_interpolate), intent(inout) :: r_itp
 !
       type(band_matrix_type) :: band_s00_poisson
-      integer(kind = kint_gl) :: num64
 !
 !
       if(iref_scalar .le. 0) return

@@ -23,14 +23,13 @@
 !!        type(radial_reference_field), intent(inout) :: refs
 !!
 !!      subroutine load_sph_reference_two_field                         &
-!!     &         (sph_rj, sph_bc_T, sph_bc_S, ref_file_IO, iref_radius, &
-!!     &          phys_name, source_name, iref_in, iref_src, ncomp,     &
-!!     &          r_itp, ref_field)
+!!     &         (ref_file_IO, iref_radius, phys_name, source_name,     &
+!!     &          iref_in, iref_src, r_itp, ref_field)
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
 !!        type(sph_boundary_type), intent(in) :: sph_bc_T, sph_bc_S
 !!        type(field_IO_params), intent(in) :: ref_file_IO
 !!        character(len = kchara), intent(in) :: phys_name, source_name
-!!        integer(kind = kint), intent(in) :: iref_radius, ncomp
+!!        integer(kind = kint), intent(in) :: iref_radius
 !!        integer(kind = kint), intent(in) :: iref_in, iref_src
 !!@endverbatim
 !
@@ -185,7 +184,7 @@
         call load_sph_reference_two_field(ref_file_IO,                  &
      &     refs%iref_radius, heat_source%name, composition_source%name, &
      &     refs%iref_base%i_heat_source, refs%iref_base%i_light_source, &
-     &     n_scalar, refs%r_itp, refs%ref_field)
+     &     refs%r_itp, refs%ref_field)
       end if
 !
       call calypso_mpi_bcast_int(refs%ref_field%iflag_update,           &
@@ -198,9 +197,9 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine load_sph_reference_two_field(ref_file_IO, iref_radius, &
-     &          phys_name, source_name, iref_in, iref_src, ncomp,       &
-     &          r_itp, ref_field)
+      subroutine load_sph_reference_two_field                           &
+     &         (ref_file_IO, iref_radius, phys_name, source_name,       &
+     &          iref_in, iref_src, r_itp, ref_field)
 !
       use calypso_mpi
       use t_file_IO_parameter
@@ -210,7 +209,7 @@
 !
       type(field_IO_params), intent(in) :: ref_file_IO
       character(len = kchara), intent(in) :: phys_name, source_name
-      integer(kind = kint), intent(in) :: iref_radius, ncomp
+      integer(kind = kint), intent(in) :: iref_radius
       integer(kind = kint), intent(in) :: iref_in, iref_src
 !
       type(sph_radial_interpolate), intent(inout) :: r_itp

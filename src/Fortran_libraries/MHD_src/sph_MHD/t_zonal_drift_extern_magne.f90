@@ -47,7 +47,9 @@
       subroutine load_init_evoleved_extern_B(cd_prop, exten_field)
 !
       use calypso_mpi
+      use bcast_radial_field
       use m_base_field_labels
+      use load_external_B_from_file
 !
       type(conductive_property), intent(in) :: cd_prop
 !
@@ -59,7 +61,7 @@
         call s_load_extern_B_from_file(cd_prop%ext_magne_file_name,     &
      &                              background_B, exten_field%extern_B)
       end if
-      call bcast_radial_field_IO(irank_load, exten_field%extern_B)
+      call s_bcast_radial_field(irank_load, exten_field%extern_B)
       call init_evolved_extern_B(cd_prop%omega_external_B,              &
      &    exten_field%extern_B, exten_field%evo_extern_B,               &
      &    exten_field%evo_dBdt)
@@ -109,15 +111,15 @@
       type(given_external_field), intent(inout) :: exten_field
 !
 !
-      call dealloc_radial_fleld_data(exten_field%extern_B)
-      call dealloc_radial_fleld_name(exten_field%extern_B)
+      call dealloc_radial_field_data(exten_field%extern_B)
+      call dealloc_radial_field_name(exten_field%extern_B)
 !
-      call dealloc_radial_fleld_data(exten_field%evo_extern_B)
-      call dealloc_radial_fleld_name(exten_field%evo_extern_B)
+      call dealloc_radial_field_data(exten_field%evo_extern_B)
+      call dealloc_radial_field_name(exten_field%evo_extern_B)
 !
       if(cd_prop%omega_external_B .eq. zero) return
-      call dealloc_radial_fleld_data(exten_field%evo_dBdt)
-      call dealloc_radial_fleld_name(exten_field%evo_dBdt)
+      call dealloc_radial_field_data(exten_field%evo_dBdt)
+      call dealloc_radial_field_name(exten_field%evo_dBdt)
 !
       end subroutine dealloc_given_external_field
 !
@@ -137,19 +139,19 @@
 !
 !
       call copy_radial_field_num(extern_B, evo_extern_B)
-      call alloc_radial_fleld_name(evo_extern_B)
+      call alloc_radial_field_name(evo_extern_B)
       call copy_radial_field_name(extern_B%nfld_rfld,                   &
      &                            extern_B, evo_extern_B)
-      call alloc_radial_fleld_data(evo_extern_B)
+      call alloc_radial_field_data(evo_extern_B)
 !
       if(omega .eq. zero) return
       call copy_radial_field_num(extern_B, evo_dBdt)
-      call alloc_radial_fleld_name(extern_B)
+      call alloc_radial_field_name(extern_B)
       call copy_radial_field_name(extern_B%nfld_rfld,                   &
      &                            extern_B, evo_dBdt)
       evo_dBdt%rfld_name(1:evo_dBdt%nfld_rfld)                          &
      &                             = change_background_B%name
-      call alloc_radial_fleld_data(evo_dBdt)
+      call alloc_radial_field_data(evo_dBdt)
 !
       end subroutine init_evolved_extern_B
 !
