@@ -36,7 +36,7 @@ mod_list:
 
 depends:
 	@echo 'Construct compile list in C_src/ZLIB_wrapper'
-	@echo '#' > $(MAKENAME).tmp
+	@echo '#' >> $(MAKENAME).depends
 	@for sources in $(SRC_ZLIB_WRAPPER) ; do \
 		( \
 		cd $(MAKEDIR); \

@@ -12,8 +12,8 @@
 !!     &          sph_rj, sph_bc_S, bcs_S, fdm2_center, g_sph_rj,       &
 !!     &          coef, k_ratio, dk_dr, band_s_evo)
 !!      subroutine sel_sph_radial_mat_scalar_CMB                        &
-!!     &         (flag_val_diffuse, sph_rj, sph_bc_S, bcs_S,            &
-!!     &          fdm2_center, g_sph_rj, coef, k_ratio, band_s_evo)
+!!     &         (flag_val_diffuse, sph_rj, sph_bc_S, bcs_S, g_sph_rj,  &
+!!     &          coef, k_ratio, band_s_evo)
 !!        type(sph_rj_grid), intent(in) :: sph_rj
 !!        type(sph_boundary_type), intent(in) :: sph_bc_U
 !!        type(sph_boundary_type), intent(in) :: sph_bc_S
@@ -162,8 +162,8 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_sph_radial_mat_scalar_CMB(flag_val_diffuse,        &
-     &          sph_rj, sph_bc_S, bcs_S, fdm2_center, g_sph_rj,         &
+      subroutine sel_sph_radial_mat_scalar_CMB                          &
+     &         (flag_val_diffuse, sph_rj, sph_bc_S, bcs_S, g_sph_rj,    &
      &          coef, k_ratio, band_s_evo)
 !
       use set_sph_scalar_matrix_CMB
@@ -171,7 +171,6 @@
       type(sph_rj_grid), intent(in) :: sph_rj
       type(sph_boundary_type), intent(in) :: sph_bc_S
       type(sph_scalar_boundary_data) :: bcs_S
-      type(fdm2_center_mat), intent(in) :: fdm2_center
 !
       real(kind = kreal), intent(in) :: g_sph_rj(sph_rj%nidx_rj(2),13)
       real(kind = kreal), intent(in) :: coef

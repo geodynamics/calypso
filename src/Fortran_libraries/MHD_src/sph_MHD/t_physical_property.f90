@@ -11,6 +11,20 @@
 !!      subroutine alloc_force_list(num, fl_prop)
 !!      subroutine dealloc_force_list(fl_prop)
 !!        type(fluid_property), intent(inout) :: fl_prop
+!!
+!!--------------------------------------------------------------------
+!!  Integer flags for the gravity (buoyancy) configuration
+!!       iflag_no_gravity (-32768)
+!!       iflag_const_g  = 32768:
+!!                Constant gravity (FEM only)
+!!       iflag_radial_g =  0:
+!!                Radial gravity (Amplitude is constant)
+!!       iflag_self_r_g =  1:
+!!                Self gravity   (Amplitude is propotional to 1/r)
+!!       iflag_ocean_g  = -2:
+!!                Space gravity  (Amplitude is propotional to 1/r^2)
+!!
+!!--------------------------------------------------------------------
 !!@endverbatim
 !
       module t_physical_property
@@ -19,47 +33,66 @@
       use m_constants
 !
       use m_property_flags
-!
+
       implicit  none
 !
+!>     Character flag for no gravity
+      character(len = kchara), parameter :: hd_no_gravity = 'undefined'
+!>     Character flag for constant gravity
+      character(len = kchara), parameter                                &
+     &                        :: hd_const_g =      'constant'
+!>     Character flag for constant radial gravity  (amplitude is fixed)
+      character(len = kchara), parameter                                &
+     &                        :: hd_const_radial = 'constant_radial'
+!>     Character flag for self gravity              ( g = g_{0} r)
+      character(len = kchara), parameter                                &
+     &                        :: hd_radial_g =     'radial'
+!>     Character flag for self gravity (alternative)
+      character(len = kchara), parameter                                &
+     &                        :: hd_self_g =       'self_gravity'
+!>     Character flag for radial gravity in space  ( g = g_{0} /r^2)
+      character(len = kchara), parameter                                &
+     &                        :: hd_space_g =      'radial_space'
 !
-!>     flag for no gravity
-      integer (kind = kint), parameter :: iflag_no_gravity =  -1
-!>     flag for constant gravity
-      integer (kind = kint), parameter :: iflag_const_g =      0
-!>     flag for radial gravity (amplitude is fixed)
-      integer (kind = kint), parameter :: iflag_radial_g =     1
-!>     flag for self radial gravity
-      integer (kind = kint), parameter :: iflag_self_r_g =     2
+!>     integer flag for no gravity
+      integer(kind = kint), parameter :: iflag_no_gravity = -32768
+!>     integer flag for constant gravity
+      integer(kind = kint), parameter :: iflag_const_g =     32768
+!>     integer flag for radial gravity (amplitude is fixed)
+      integer(kind = kint), parameter :: iflag_radial_g =     0
+!>     integer flag for self radial gravity     ( g = g_{0} r)
+      integer(kind = kint), parameter :: iflag_self_r_g =     1
+!>     integer flag for radial gravity in space ( g = g_{0} /r^2)
+      integer(kind = kint), parameter :: iflag_space_g =     -2
 !
 !
 !>      Turn ON and evaluate over elements flag
-      integer (kind=kint), parameter :: id_FORCE_ele_int =  1
+      integer(kind = kint), parameter :: id_FORCE_ele_int =  1
 !>      Turn ON and evaluate at node flag
-      integer (kind=kint), parameter :: id_FORCE_at_node =  2
+      integer(kind = kint), parameter :: id_FORCE_at_node =  2
 !
 !   Coefficients
 !
 !>      Structure for fluid property
       type fluid_property
 !>        Time evolution flag for velocity
-        integer (kind=kint) :: iflag_scheme = id_no_evolution
+        integer(kind = kint) :: iflag_scheme = id_no_evolution
 !>        Coefficient of implicit term
         real(kind = kreal) :: coef_imp = half
 !>        Coefficient of explicit term
         real(kind = kreal) :: coef_exp = half
 !
 !>        coefficient for time evolution of velocity and advection
-        real  (kind=kreal) :: coef_velo
+        real(kind = kreal) :: coef_velo
 !>       coefficient for advection (-coef_velo)
-        real  (kind=kreal) :: coef_nega_v
+        real(kind = kreal) :: coef_nega_v
 !>       coefficient for time pressure gradient
-        real  (kind=kreal) :: coef_press
+        real(kind = kreal) :: coef_press
 !>       1 / coef_press
-        real  (kind=kreal) :: acoef_press
+        real(kind = kreal) :: acoef_press
 !
 !>       coefficient for viscous diffusion
-        real  (kind=kreal) :: coef_diffuse
+        real(kind = kreal) :: coef_diffuse
 !
 !>        Force flag for Filtered inertia term
         logical :: flag_inertia =          .TRUE.
@@ -106,11 +139,11 @@
 !>       radial field index for density variation
         integer(kind = kint) :: ir_dnu_norm =   izero
 !
-!>       flag for gravity type
-        integer (kind=kint) :: i_grav
-!>       gravity direction for constant gravity
+!>        Radial order of amplitude of radial gravity
+        integer(kind = kint) :: i_order_radial_g = 1
+!>        gravity direction for constant gravity
         real (kind=kreal) :: grav(3) = (/zero, zero, -one/)
-!>       rotation vector for Coriolis force
+!>        rotation vector for Coriolis force
         real (kind=kreal) :: sys_rot(3) = (/zero, zero, one/)
 !
 !>        Buoyancy model for FEM
@@ -155,12 +188,22 @@
         integer(kind = kint) :: ir_deta_norm =  izero
 !
 !>       Ratio of magnetic energy to kinetic energy scale
-        real  (kind=kreal) :: me_to_ke_ratio
+        real(kind = kreal) :: me_to_ke_ratio
 !
-!>        Magneto convectio flag
-        integer (kind=kint) :: iflag_magneto_cv = id_turn_OFF
-!>       external magnetic field (Constant)
-        real (kind=kreal) :: ex_magne(3) = (/zero, zero, zero/)
+!>        Magnetoconvection flag
+        integer(kind = kint) :: iflag_magneto_cv = id_turn_OFF
+!>        Evolution of external magnetic field flag
+        integer(kind = kint) :: iflag_external_evolution = id_turn_OFF
+!
+!>        Read external magnetic field file flag
+        integer(kind = kint) :: iflag_ext_magne_file = id_turn_OFF
+!>        External magnetic field file prefix
+        character(len = kchara) :: ext_magne_file_name
+!
+!>        External magnetic field (Constant)
+        real(kind = kreal) :: ex_magne(3) = (/zero, zero, zero/)
+!>        Anglar frequency of external magnetic field (Constant)
+        real(kind = kreal) :: omega_external_B = zero
 !
 !>        Force flag for induction
         logical :: iflag_4_induction = .FALSE.

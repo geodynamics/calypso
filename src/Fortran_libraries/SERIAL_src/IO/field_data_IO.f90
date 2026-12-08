@@ -25,6 +25,8 @@
 !!     &         (textbuf, field_name, len_text)
 !!
 !!      subroutine write_arrays_for_stacks(id_file, num, istack)
+!!      subroutine write_field_head(id_file, nnod64,                    &
+!!     &                            num_field, ncomp_field)
 !!      subroutine write_field_data                                     &
 !!     &         (id_file, nnod64, num_field, ntot_comp,                &
 !!     &          ncomp_field, field_name, field_data)
@@ -281,6 +283,24 @@
 !
 !------------------------------------------------------------------
 !
+      subroutine write_field_head(id_file, nnod64,                      &
+     &                            num_field, ncomp_field)
+!
+      integer(kind = kint), intent(in) :: id_file
+!
+      integer(kind = kint_gl), intent(in) :: nnod64
+      integer(kind = kint), intent(in) :: num_field
+      integer(kind = kint), intent(in) :: ncomp_field(num_field)
+!
+!
+      write(id_file,'(a)'   ) FLD_HD2
+      write(id_file,'(2i16)') nnod64, num_field
+      write(id_file,'(10i5)') ncomp_field(1:num_field)
+!
+      end subroutine write_field_head
+!
+! -------------------------------------------------------------------
+!
       subroutine write_field_data                                       &
      &         (id_file, nnod64, num_field, ntot_comp,                  &
      &          ncomp_field, field_name, field_data)
@@ -299,9 +319,7 @@
       character(len=kchara) :: fmt_txt
 !
 !
-      write(id_file,'(a)'   ) FLD_HD2
-      write(id_file,'(2i16)') nnod64, num_field
-      write(id_file,'(10i5)') ncomp_field(1:num_field)
+      call write_field_head(id_file, nnod64, num_field,  ncomp_field)
 !
       icou = 0
       do i_fld = 1, num_field

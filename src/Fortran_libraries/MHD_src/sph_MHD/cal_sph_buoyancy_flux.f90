@@ -8,10 +8,11 @@
 !> @brief Evaluate energy fluxes for MHD dynamo in physical space
 !!
 !!@verbatim
-!!      subroutine sph_self_buoyancy_flux_rin(nnod_rtp, nidx_rtp,       &
-!!     &          radius, coef, scalar, vr, prod)
-!!      subroutine sph_self_buoyancy_flux_pin(nnod_rtp, nidx_rtp,       &
-!!     &          radius, coef, scalar, vr, prod)
+!!      subroutine sph_radial_buoyancy_flux_rtp(i_order_radial_g,       &
+!!     &          nnod_rtp, nidx_rtp, radius, coef, scalar, vr, prod)
+!!      subroutine sph_radial_buoyancy_flux_prt(i_order_radial_g,       &
+!!     &          nnod_rtp, nidx_rtp, radius, coef, scalar, vr, prod)
+!!        integer(kind = kint), intent(in) :: i_order_radial_g
 !!        integer(kind = kint), intent(in) :: nnod_rtp
 !!        integer(kind = kint), intent(in) :: nidx_rtp(3)
 !!        real(kind=kreal), intent(in) :: coef
@@ -19,10 +20,10 @@
 !!        real(kind=kreal), intent(in) :: radius(nidx_rtp(1))
 !!        real(kind=kreal), intent(inout) :: prod(nnod_rtp)
 !!
-!!      subroutine pole_sph_self_buoyancy_flux(nnod_pole, nidx_rtp_r,   &
-!!     &          radius, coef, t_pole, v_pole, d_pole)
-!!      subroutine pole_sph_const_buoyancy_flux(nnod_pole, nidx_rtp_r,  &
+!!      subroutine pole_sph_radial_buoyancy_flux                        &
+!!     &         (i_order_radial_g, nnod_pole, nidx_rtp_r, radius,      &
 !!     &          coef, t_pole, v_pole, d_pole)
+!!        integer(kind = kint), intent(in) :: i_order_radial_g
 !!        integer(kind = kint), intent(in) :: nnod_pole
 !!        integer(kind = kint), intent(in) :: nidx_rtp_r
 !!        real(kind=kreal), intent(in) :: radius(nidx_rtp_r)
@@ -46,9 +47,10 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sph_self_buoyancy_flux_rin(nnod_rtp, nidx_rtp,         &
-     &          radius, coef, scalar, vr, prod)
+      subroutine sph_radial_buoyancy_flux_rtp(i_order_radial_g,         &
+     &          nnod_rtp, nidx_rtp, radius, coef, scalar, vr, prod)
 !
+      integer(kind = kint), intent(in) :: i_order_radial_g
       integer(kind = kint), intent(in) :: nnod_rtp
       integer(kind = kint), intent(in) :: nidx_rtp(3)
       real(kind=kreal), intent(in) :: coef
@@ -57,25 +59,26 @@
 !
       real(kind=kreal), intent(inout) :: prod(nnod_rtp)
 !
-      integer (kind=kint) :: inod, k, ml
+      integer (kind=kint) :: ml, ist
 !
 !
-!$omp parallel do private(ml,k,inod)
+!$omp parallel do private(ml,ist)
       do ml = 1, nidx_rtp(2)*nidx_rtp(3)
-        do k = 1, nidx_rtp(1)
-          inod = k + (ml-1) * nidx_rtp(1)
-          prod(inod) =  coef*scalar(inod)*vr(inod)*radius(k)
-        end do
+        ist = (ml-1) * nidx_rtp(1)
+        prod(ist+1:ist+nidx_rtp(1))                                     &
+     &      = scalar(ist+1:ist+nidx_rtp(1)) * vr(ist+1:ist+nidx_rtp(1)) &
+     &       * coef * radius(1:nidx_rtp(1))**i_order_radial_g
       end do
 !$omp end parallel do
 !
-      end subroutine sph_self_buoyancy_flux_rin
+      end subroutine sph_radial_buoyancy_flux_rtp
 !
 !-----------------------------------------------------------------------
 !
-      subroutine sph_self_buoyancy_flux_pin(nnod_rtp, nidx_rtp,         &
-     &          radius, coef, scalar, vr, prod)
+      subroutine sph_radial_buoyancy_flux_prt(i_order_radial_g,         &
+     &          nnod_rtp, nidx_rtp, radius, coef, scalar, vr, prod)
 !
+      integer(kind = kint), intent(in) :: i_order_radial_g
       integer(kind = kint), intent(in) :: nnod_rtp
       integer(kind = kint), intent(in) :: nidx_rtp(3)
       real(kind=kreal), intent(in) :: coef
@@ -84,31 +87,33 @@
 !
       real(kind=kreal), intent(inout) :: prod(nnod_rtp)
 !
-      integer (kind=kint) :: inod, k, l, m
+      integer (kind=kint) :: ist, k, l
 !
 !
-!$omp parallel private(l,k)
+!$omp parallel private(l,k,ist)
       do l = 1, nidx_rtp(2)
         do k = 1, nidx_rtp(1)
-!$omp do private(m,inod)
-          do m = 1, nidx_rtp(3)
-            inod = m + (k-1) * nidx_rtp(3)                              &
-     &               + (l-1) * nidx_rtp(3) * nidx_rtp(1)
-            prod(inod) =  coef*scalar(inod)*vr(inod)*radius(k)
-          end do
-!$omp end do nowait
+          ist = (k-1) * nidx_rtp(3)                                     &
+     &         + (l-1) * nidx_rtp(3) * nidx_rtp(1)
+!$omp workshare
+          prod(ist+1:ist+nidx_rtp(3))                                   &
+     &      = scalar(ist+1:ist+nidx_rtp(3)) * vr(ist+1:ist+nidx_rtp(3)) &
+     &       * coef * radius(k)**i_order_radial_g
+!$omp end workshare nowait
         end do
       end do
 !$omp end parallel
 !
-      end subroutine sph_self_buoyancy_flux_pin
+      end subroutine sph_radial_buoyancy_flux_prt
 !
 !-----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine pole_sph_self_buoyancy_flux(nnod_pole, nidx_rtp_r,     &
-     &          radius, coef, t_pole, v_pole, d_pole)
+      subroutine pole_sph_radial_buoyancy_flux                          &
+     &         (i_order_radial_g, nnod_pole, nidx_rtp_r, radius,        &
+     &          coef, t_pole, v_pole, d_pole)
 !
+      integer(kind = kint), intent(in) :: i_order_radial_g
       integer(kind = kint), intent(in) :: nnod_pole
       integer(kind = kint), intent(in) :: nidx_rtp_r
       real(kind=kreal), intent(in) :: radius(nidx_rtp_r)
@@ -119,53 +124,25 @@
 !
       real(kind = kreal), intent(inout) :: d_pole(nnod_pole)
 !
-      integer(kind = kint) :: inod, kr
+      integer(kind = kint) :: kr, ks
 !
 !
-!  field for north pole (kr) and south pole (inod)
-!$omp parallel do private(kr,inod)
+!  field for north pole (kr) and south pole (ks)
+!$omp parallel do private(kr,ks)
       do kr = 1, nidx_rtp_r
-        inod = kr + nidx_rtp_r
-        d_pole(kr) =    coef*t_pole(kr) * v_pole(kr,3) * radius(kr)
-        d_pole(inod) = -coef*t_pole(inod)*v_pole(inod,3)*radius(kr)
+        ks = kr + nidx_rtp_r
+        d_pole(kr) =  coef*t_pole(kr) * v_pole(kr,3)                    &
+     &              * radius(kr)**i_order_radial_g
+        d_pole(ks) = -coef*t_pole(ks) * v_pole(ks,3)                    &
+     &              * radius(kr)**i_order_radial_g
       end do
 !$omp end parallel do
 !
+!  At centre
+      if(nnod_pole .le. (2*nidx_rtp_r)) return
       d_pole(2*nidx_rtp_r+1) = zero
 !
-      end subroutine pole_sph_self_buoyancy_flux
-!
-! -----------------------------------------------------------------------
-!
-      subroutine pole_sph_const_buoyancy_flux(nnod_pole, nidx_rtp_r,    &
-     &          coef, t_pole, v_pole, d_pole)
-!
-      integer(kind = kint), intent(in) :: nnod_pole
-      integer(kind = kint), intent(in) :: nidx_rtp_r
-!
-      real(kind = kreal), intent(in) :: coef
-      real(kind = kreal), intent(in) :: t_pole(nnod_pole)
-      real(kind = kreal), intent(in) :: v_pole(nnod_pole,3)
-!
-      real(kind = kreal), intent(inout) :: d_pole(nnod_pole)
-!
-      integer(kind = kint) :: inod, kr
-!
-!
-!  field for north pole (kr) and south pole (inod)
-!$omp parallel do private(kr,inod)
-      do kr = 1, nidx_rtp_r
-        inod = kr + nidx_rtp_r
-        d_pole(kr)                                                      &
-     &       =  coef*t_pole(kr)*v_pole(kr,3)
-        d_pole(inod)                                                    &
-     &       = -coef*t_pole(inod)*v_pole(inod,3)
-      end do
-!$omp end parallel do
-!
-      d_pole(2*nidx_rtp_r+1) = zero
-!
-      end subroutine pole_sph_const_buoyancy_flux
+      end subroutine pole_sph_radial_buoyancy_flux
 !
 ! -----------------------------------------------------------------------
 !

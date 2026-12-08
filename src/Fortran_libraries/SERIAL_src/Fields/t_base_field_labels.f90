@@ -31,6 +31,8 @@
 !!   current_density [i_current]:    current density  J = \nabla \times B
 !!   background_B [i_back_B]: background magnetic field 
 !!                                                  B_{0}
+!!   change_background_B [i_back_dBdt]: change of background magnetic field
+!!                                               dB_{0} / dt
 !!   magnetic_potential [i_mag_p]:   potential       \phi
 !!   scalar_potential [i_scalar_p]:  scalar potential   \phi
 !!
@@ -99,6 +101,11 @@
 !!          i_back_B+1: radial derivative of poloidal component
 !!          i_back_B+2: 2nd radial derivative of poloidal component
         integer (kind=kint) :: i_back_B = izero
+!>        start address for background magnetic field @f$ B_{0} @f$
+!!          i_back_dBdt:   poloidal component
+!!          i_back_dBdt+1: radial derivative of poloidal component
+!!          i_back_dBdt+2: 2nd radial derivative of poloidal component
+        integer (kind=kint) :: i_back_dBdt = izero
 !
 !>        start address for temperature
 !!         @f$ T @f$
@@ -190,9 +197,11 @@
           base_fld%i_current =  i_phys
 !
         else if (field_name .eq. system_Rotation%name) then
-          base_fld%i_omega =    i_phys
+          base_fld%i_omega =     i_phys
         else if (field_name .eq. background_B%name) then
-          base_fld%i_back_B =   i_phys
+          base_fld%i_back_B =    i_phys
+        else if (field_name .eq. change_background_B%name) then
+          base_fld%i_back_dBdt = i_phys
         end if
       end if
 !

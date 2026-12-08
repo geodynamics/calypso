@@ -22,6 +22,14 @@
 !!        type(base_force_address), intent(in) :: ipol_frc
 !!        type(sph_boundary_type), intent(in) :: sph_bc_U
 !!        type(phys_data), intent(inout) :: rj_fld
+!!      subroutine sel_rot_buoyancy_sph_MHD(sph_rj,                     &
+!!     &          ipol_base, ipol_rot_frc, fl_prop, sph_bc_U, rj_fld)
+!!        type(fluid_property), intent(in) :: fl_prop
+!!        type(sph_rj_grid), intent(in) ::  sph_rj
+!!        type(base_field_address), intent(in) :: ipol_base
+!!        type(base_force_address), intent(in) :: ipol_rot_frc
+!!        type(sph_boundary_type), intent(in) :: sph_bc_U
+!!        type(phys_data), intent(inout) :: rj_fld
 !!
 !!      subroutine cal_total_buoyancy(i_frc, fld)
 !!        type(base_force_address), intent(in) :: i_frc
@@ -51,13 +59,12 @@
       use t_reference_scalar_param
       use t_schmidt_poly_on_rtm
       use t_spheric_rj_data
+      use t_base_field_labels
       use t_base_force_labels
       use t_phys_data
       use t_boundary_params_sph_MHD
 !
       implicit  none
-!
-      private :: sel_buoyancy_sph_rj
 !
 !-----------------------------------------------------------------------
 !
@@ -97,6 +104,9 @@
      &         (sph_rj, leg, ipol_frc, fl_prop, sph_bc_U,               &
      &          ibuo_temp, ibuo_comp, rj_fld)
 !
+      use cal_buoyancies_sph_MHD
+      use adjust_reference_fields
+!
       type(sph_rj_grid), intent(in) ::  sph_rj
       type(legendre_4_sph_trans), intent(in) :: leg
       type(fluid_property), intent(in) :: fl_prop
@@ -107,57 +117,65 @@
       type(phys_data), intent(inout) :: rj_fld
 !
 !
-      call sel_buoyancy_sph_rj(fl_prop%i_grav, sph_rj, leg, ibuo_temp,  &
-     &    ipol_frc%i_thrm_buo, fl_prop%coef_buo, sph_bc_U, rj_fld)
-      call sel_buoyancy_sph_rj(fl_prop%i_grav, sph_rj, leg, ibuo_comp,  &
-     &    ipol_frc%i_comp_buo, fl_prop%coef_comp_buo, sph_bc_U, rj_fld)
+      if((ibuo_temp * ipol_frc%i_thrm_buo) .gt. 0) then
+        if (iflag_debug .gt. 0)  write(*,*)                             &
+     &    'cal_radial_buoyancy_sph_MHD by pert. temperature'
+        call cal_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
+     &      fl_prop%coef_buo, ibuo_temp, ipol_frc%i_thrm_buo,           &
+     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
+     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
+        call delete_sphere_average(ipol_frc%i_thrm_buo, sph_rj, rj_fld)
+      end if
+!
+      if((ibuo_comp * ipol_frc%i_comp_buo) .gt. 0) then
+        if (iflag_debug .gt. 0)  write(*,*)                             &
+     &    'cal_radial_buoyancy_sph_MHD by pert. temperature'
+        call cal_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
+     &      fl_prop%coef_comp_buo, ibuo_comp, ipol_frc%i_comp_buo,      &
+     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
+     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
+        call delete_sphere_average(ipol_frc%i_comp_buo, sph_rj, rj_fld)
+      end if
 !
       end subroutine sel_buoyancies_sph_MHD
 !
 !-----------------------------------------------------------------------
 !
-      subroutine sel_buoyancy_sph_rj                                    &
-     &         (i_grav, sph_rj, leg, ipol_scalar, ipol_buo,             &
-     &          coef_buo, sph_bc_U, rj_fld)
+      subroutine sel_rot_buoyancy_sph_MHD(sph_rj,                       &
+     &          ipol_base, ipol_rot_frc, fl_prop, sph_bc_U, rj_fld)
 !
       use cal_buoyancies_sph_MHD
-      use adjust_reference_fields
 !
-      integer(kind = kint), intent(in) :: i_grav
-      integer(kind = kint), intent(in) :: ipol_scalar, ipol_buo
+      type(fluid_property), intent(in) :: fl_prop
       type(sph_rj_grid), intent(in) ::  sph_rj
-      type(legendre_4_sph_trans), intent(in) :: leg
+      type(base_field_address), intent(in) :: ipol_base
+      type(base_force_address), intent(in) :: ipol_rot_frc
       type(sph_boundary_type), intent(in) :: sph_bc_U
-      real(kind = kreal), intent(in) :: coef_buo
-!
       type(phys_data), intent(inout) :: rj_fld
 !
 !
-      if (ipol_scalar * ipol_buo .le. 0) return
-!
-      if(i_grav .eq. iflag_radial_g) then
-        if (iflag_debug.ge.1)  write(*,*)                               &
-     &    'cal_radial_buoyancy_sph_MHD by pert. temperature'
-        call cal_radial_buoyancy_sph_MHD                                &
-     &     (sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
-     &      coef_buo, ipol_scalar, ipol_buo,                            &
-     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
-     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
-       else
-        if (iflag_debug.ge.1)  write(*,*)                               &
-     &    'cal_self_buoyancy_sph_MHD by pert. temperature'
-        call cal_self_buoyancy_sph_MHD                                  &
-     &     (sph_bc_U%kr_in, sph_bc_U%kr_out, leg%g_sph_rj,              &
-     &      coef_buo, ipol_scalar, ipol_buo,                            &
+      if((ipol_base%i_temp * ipol_rot_frc%i_thrm_buo) .gt. 0) then
+        call rot_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, fl_prop%coef_buo,          &
+     &      ipol_base%i_temp, ipol_rot_frc%i_thrm_buo,                  &
      &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
      &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
       end if
-      call delete_sphere_average(ipol_buo, sph_rj, rj_fld)
+! 
+      if((ipol_base%i_light * ipol_rot_frc%i_comp_buo) .gt. 0) then
+        call rot_radial_buoyancy_sph_MHD(fl_prop%i_order_radial_g,      &
+     &      sph_bc_U%kr_in, sph_bc_U%kr_out, fl_prop%coef_comp_buo,     &
+     &      ipol_base%i_light, ipol_rot_frc%i_comp_buo,                 &
+     &      sph_rj%nidx_rj, sph_rj%radius_1d_rj_r,                      &
+     &      rj_fld%n_point, rj_fld%ntot_phys, rj_fld%d_fld)
+      end if
 !
-      end subroutine sel_buoyancy_sph_rj
+      end subroutine sel_rot_buoyancy_sph_MHD
 !
 !-----------------------------------------------------------------------
-! ----------------------------------------------------------------------
+!-----------------------------------------------------------------------
 !
       subroutine cal_total_buoyancy(i_frc, fld)
 !

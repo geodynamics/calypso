@@ -8,13 +8,17 @@
 !!
 !!
 !!@verbatim
-!!      subroutine init_sph_contant_ext_magne(cd_prop, sph_rj,          &
-!!     &          iref_cmp, ipol_base, ref_field, rj_fld)
+!!      subroutine init_sph_contant_ext_magne                           &
+!!     &         (time_init, cd_prop, sph_rj, iref_cmp, ipol_base,      &
+!!     &          exten_field, ref_field, rj_fld, flag_ref)
+!!        real(kind = kreal), intent(in) :: time_init
 !!        type(MHD_evolution_param), intent(in) :: cd_prop
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
 !!        type(field_component_address), intent(in) :: iref_cmp
 !!        type(base_field_address), intent(in) :: ipol_base
-!!        type(phys_data), intent(inout) :: ref_field, rj_fld
+!!        type(given_external_field), intent(inout) :: exten_field
+!!        type(phys_data), intent(inout) :: ref_field
+!!        type(phys_data), intent(inout) :: rj_fld
 !!        logical, intent(inout) :: flag_ref
 !!      subroutine copy_external_magne_to_rj(sph_rj,                    &
 !!     &          ext_bsx, ext_bsy, ext_bsz, ext_b_rj)
@@ -40,40 +44,49 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine init_sph_contant_ext_magne(cd_prop, sph_rj,            &
-     &          iref_cmp, ipol_base, ref_field, rj_fld, flag_ref)
+      subroutine init_sph_contant_ext_magne                             &
+     &         (time_init, cd_prop, sph_rj, iref_cmp, ipol_base,        &
+     &          exten_field, ref_field, rj_fld, flag_ref)
 !
       use t_spheric_rj_data
       use t_base_field_labels
       use t_field_component_labels
       use t_phys_data
       use t_physical_property
+      use t_zonal_drift_extern_magne
 !
-      type(conductive_property), intent(in) :: cd_prop
-!
+      real(kind = kreal), intent(in) :: time_init
       type(sph_rj_grid), intent(in) ::  sph_rj
       type(field_component_address), intent(in) :: iref_cmp
       type(base_field_address), intent(in) :: ipol_base
+      type(conductive_property), intent(in) :: cd_prop
 !
-      type(phys_data), intent(inout) :: ref_field, rj_fld
+      type(given_external_field), intent(inout) :: exten_field
+      type(phys_data), intent(inout) :: ref_field
+      type(phys_data), intent(inout) :: rj_fld
       logical, intent(inout) :: flag_ref
 !
 !
       if((iref_cmp%i_magne_x*ipol_base%i_back_B) .eq. 0) return
       flag_ref = .TRUE.
 !
-      if(ref_field%iflag_update(iref_cmp%i_magne_x) .le. 0) then
+      if(cd_prop%iflag_ext_magne_file .gt. 0) then
+        call load_init_evoleved_extern_B(cd_prop, exten_field)
+        call set_zonal_drift_extern_B(time_init, sph_rj, ipol_base,     &
+     &                                cd_prop, exten_field, rj_fld)
+!
+      else if(ref_field%iflag_update(iref_cmp%i_magne_x) .le. 0) then
         call set_constant_external_magne(sph_rj, cd_prop%ex_magne,      &
      &      ref_field%d_fld(1,iref_cmp%i_magne_x),                      &
      &      ref_field%d_fld(1,iref_cmp%i_magne_y),                      &
      &      ref_field%d_fld(1,iref_cmp%i_magne_z))
-      end if
 !
-      call copy_external_magne_to_rj(sph_rj,                            &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_x),                        &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_y),                        &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_z),                        &
-     &    rj_fld%d_fld(1,ipol_base%i_back_B))
+        call copy_external_magne_to_rj(sph_rj,                          &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_x),                      &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_y),                      &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_z),                      &
+     &      rj_fld%d_fld(1,ipol_base%i_back_B))
+      end if
 !
       end subroutine init_sph_contant_ext_magne
 !
