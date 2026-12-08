@@ -117,10 +117,8 @@
       allocate( fld_IO%num_comp_IO(fld_IO%num_field_IO) )
       allocate( fld_IO%istack_comp_IO(0:fld_IO%num_field_IO) )
       allocate( fld_IO%fld_name(fld_IO%num_field_IO) )
-!
-      if(fld_IO%num_field_IO .gt. 0)                                    &
-     &           fld_IO%num_comp_IO(1:fld_IO%num_field_IO) = 0
-      fld_IO%istack_comp_IO(0:fld_IO%num_field_IO) = -1
+      if(fld_IO%num_field_IO .gt. 0) fld_IO%num_comp_IO = 0
+      fld_IO%istack_comp_IO = -1
 !
       end subroutine alloc_phys_name_IO
 !

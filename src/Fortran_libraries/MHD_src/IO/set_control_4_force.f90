@@ -315,7 +315,7 @@
 !
       if(cd_prop%iflag_magneto_cv .gt. id_turn_OFF) then
         cd_prop%iflag_ext_magne_file                                    &
-     &        = mcv_ctl%ext_B_file_prefix_ctl%iflag
+     &        = mcv_ctl%ext_B_file_name_ctl%iflag
         iflag = cd_prop%iflag_ext_magne_file                            &
      &         + mcv_ctl%ext_magne%icou
         if(iflag .eq. 0) then
@@ -323,8 +323,8 @@
           call calypso_MPI_abort(ierr_force, e_message)
 !
         else if(cd_prop%iflag_ext_magne_file .gt. 0) then
-          cd_prop%ext_magne_file_prefix                                 &
-     &         = mcv_ctl%ext_B_file_prefix_ctl%charavalue
+          cd_prop%ext_magne_file_name                                   &
+     &         = mcv_ctl%ext_B_file_name_ctl%charavalue
         else if(mcv_ctl%ext_magne%icou .gt. 0) then
           do i = 1, mcv_ctl%ext_magne%num
             if(cmp_no_case(mcv_ctl%ext_magne%c_tbl(i),'X')              &
@@ -349,7 +349,7 @@
      &              cd_prop%omega_external_B
         if(cd_prop%iflag_ext_magne_file .gt. 0) write(*,*)              &
      &             'file prefix for external B: ',                      &
-     &              cd_prop%ext_magne_file_prefix
+     &              cd_prop%ext_magne_file_name
         write(*,'(a,1p3E25.15e3)') 'ex_magne ', cd_prop%ex_magne
       end if
 !

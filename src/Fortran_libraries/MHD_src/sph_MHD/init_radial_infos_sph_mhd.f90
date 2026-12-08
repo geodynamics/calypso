@@ -26,6 +26,7 @@
 !!        type(fdm_matrices), intent(inout) :: r_e2n_1st
 !!        type(sph_rotation), intent(inout) :: omega_sph
 !!        type(radial_reference_field), intent(inout) :: refs
+!!        type(given_external_field), intent(inout) :: exten_field
 !!        type(MHD_evolution_param), intent(inout) :: MHD_prop
 !!        type(sph_MHD_boundary_data), intent(inout) :: sph_MHD_bc
 !!        type(phys_data), intent(inout) :: rj_fld
@@ -196,6 +197,7 @@
       use calypso_mpi_int
       use t_time_data
       use t_file_IO_parameter
+      use t_zonal_drift_extern_magne
       use sph_mhd_rst_IO_control
       use reference_sources_from_d_rj
       use init_reference_scalar
@@ -302,8 +304,7 @@
      &    refs%iref_base%i_light_source, refs%r_itp,                    &
      &    refs%ref_field, sph_MHD_bc%bcs_C, flag_write_ref)
 !
-!
-      call init_sph_constant_ext_magne(MHD_prop%cd_prop, sph%sph_rj,    &
+      call init_sph_contant_ext_magne(MHD_prop%cd_prop, sph%sph_rj,     &
      &    refs%iref_cmp, ipol%base, refs%ref_field, rj_fld,             &
      &    flag_write_ref)
 !

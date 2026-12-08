@@ -43,7 +43,7 @@
 !!      filtered_induction_ctl   Off
 !!
 !!      magneto_cv_ctl            On
-!!      external_B_file_prefix    'external_field'
+!!      external_B_file_name     'external_field.fst'
 !!      external_ang_freq         0.3
 !!
 !!      array ext_magne_vec   3
@@ -81,7 +81,7 @@
         type(read_character_item) :: magneto_cv
 !
 !>        Structure for file name of external magnetic field file
-        type(read_character_item) :: ext_B_file_prefix_ctl
+        type(read_character_item) :: ext_B_file_name_ctl
 !>        Structure for angular frequency of external magnetic field
         type(read_real_item) ::      ext_B_omega_ctl
 !>        Structure for external magnetic field control
@@ -104,7 +104,7 @@
       character(len=kchara), parameter, private                         &
      &        :: hd_magne_vect =   'ext_magne_vec'
       character(len=kchara), parameter, private                         &
-     &        :: hd_ext_B_prefix = 'external_B_file_prefix'
+     &        :: hd_ext_B_prefix = 'external_B_file_name'
       character(len=kchara), parameter, private                         &
      &        :: hd_ext_B_omega =  'external_ang_freq'
 !
@@ -140,7 +140,7 @@
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_magneto_cv, mcv_ctl%magneto_cv)
         call read_chara_ctl_type(c_buf, hd_ext_B_prefix,                &
-     &                           mcv_ctl%ext_B_file_prefix_ctl)
+     &                           mcv_ctl%ext_B_file_name_ctl)
         call read_chara_ctl_type(c_buf, hd_filetered_induction,         &
      &                           mcv_ctl%filterd_induction_ctl)
       end do
@@ -196,7 +196,7 @@
 !
       call init_chara_ctl_item_label(hd_magneto_cv, mcv_ctl%magneto_cv)
       call init_chara_ctl_item_label(hd_ext_B_prefix,                   &
-     &                               mcv_ctl%ext_B_file_prefix_ctl)
+     &                               mcv_ctl%ext_B_file_name_ctl)
       call init_chara_ctl_item_label(hd_filetered_induction,            &
      &                               mcv_ctl%filterd_induction_ctl)
 !
@@ -217,7 +217,7 @@
       mcv_ctl%filterd_induction_ctl%iflag = 0
       mcv_ctl%magneto_cv%iflag =            0
       mcv_ctl%ext_B_omega_ctl%iflag =       0
-      mcv_ctl%ext_B_file_prefix_ctl%iflag = 0
+      mcv_ctl%ext_B_file_name_ctl%iflag = 0
       mcv_ctl%i_magneto_ctl =               0
 !
       end subroutine dealloc_magneto_ctl

@@ -8,13 +8,17 @@
 !!
 !!
 !!@verbatim
-!!      subroutine init_sph_constant_ext_magne(cd_prop, sph_rj,         &
-!!     &          iref_cmp, ipol_base, ref_field, rj_fld)
+!!      subroutine init_sph_contant_ext_magne                           &
+!!     &         (time_init, cd_prop, sph_rj, iref_cmp, ipol_base,      &
+!!     &          exten_field, ref_field, rj_fld, flag_ref)
+!!        real(kind = kreal), intent(in) :: time_init
 !!        type(MHD_evolution_param), intent(in) :: cd_prop
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
 !!        type(field_component_address), intent(in) :: iref_cmp
 !!        type(base_field_address), intent(in) :: ipol_base
-!!        type(phys_data), intent(inout) :: ref_field, rj_fld
+!!        type(given_external_field), intent(inout) :: exten_field
+!!        type(phys_data), intent(inout) :: ref_field
+!!        type(phys_data), intent(inout) :: rj_fld
 !!        logical, intent(inout) :: flag_ref
 !!      subroutine copy_external_magne_to_rj(sph_rj,                    &
 !!     &          ext_bsx, ext_bsy, ext_bsz, ext_b_rj)
@@ -40,7 +44,7 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine init_sph_constant_ext_magne(cd_prop, sph_rj,           &
+      subroutine init_sph_contant_ext_magne(cd_prop, sph_rj,            &
      &          iref_cmp, ipol_base, ref_field, rj_fld, flag_ref)
 !
       use t_spheric_rj_data
@@ -48,14 +52,15 @@
       use t_field_component_labels
       use t_phys_data
       use t_physical_property
-!
-      type(conductive_property), intent(in) :: cd_prop
+      use t_zonal_drift_extern_magne
 !
       type(sph_rj_grid), intent(in) ::  sph_rj
       type(field_component_address), intent(in) :: iref_cmp
       type(base_field_address), intent(in) :: ipol_base
+      type(conductive_property), intent(in) :: cd_prop
 !
-      type(phys_data), intent(inout) :: ref_field, rj_fld
+      type(phys_data), intent(inout) :: ref_field
+      type(phys_data), intent(inout) :: rj_fld
       logical, intent(inout) :: flag_ref
 !
 !
@@ -67,15 +72,15 @@
      &      ref_field%d_fld(1,iref_cmp%i_magne_x),                      &
      &      ref_field%d_fld(1,iref_cmp%i_magne_y),                      &
      &      ref_field%d_fld(1,iref_cmp%i_magne_z))
+!
+        call copy_external_magne_to_rj(sph_rj,                          &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_x),                      &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_y),                      &
+     &      ref_field%d_fld(1,iref_cmp%i_magne_z),                      &
+     &      rj_fld%d_fld(1,ipol_base%i_back_B))
       end if
 !
-      call copy_external_magne_to_rj(sph_rj,                            &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_x),                        &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_y),                        &
-     &    ref_field%d_fld(1,iref_cmp%i_magne_z),                        &
-     &    rj_fld%d_fld(1,ipol_base%i_back_B))
-!
-      end subroutine init_sph_constant_ext_magne
+      end subroutine init_sph_contant_ext_magne
 !
 !  -------------------------------------------------------------------
 !  -------------------------------------------------------------------

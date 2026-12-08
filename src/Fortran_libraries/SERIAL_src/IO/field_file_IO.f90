@@ -36,6 +36,9 @@
 !
       use t_time_data
       use t_field_data_IO
+      use time_data_IO
+      use field_data_IO
+      use set_parallel_file_name
 !
       implicit none
 !
@@ -49,8 +52,6 @@
      &         (file_name, id_rank, t_IO, fld_IO)
 !
       use transfer_to_long_integers
-      use time_data_IO
-      use field_data_IO
 !
       integer, intent(in) :: id_rank
       character(len=kchara), intent(in) :: file_name
@@ -82,7 +83,6 @@
 !
       use skip_comment_f
       use transfer_to_long_integers
-      use field_data_IO
 !
       integer, intent(in) :: id_rank
       character(len=kchara), intent(in) :: file_name
@@ -124,8 +124,6 @@
 !
       use skip_comment_f
       use transfer_to_long_integers
-      use time_data_IO
-      use field_data_IO
 !
       integer, intent(in) :: id_rank
       character(len=kchara), intent(in) :: file_name
@@ -166,8 +164,6 @@
 !
       use skip_comment_f
       use transfer_to_long_integers
-      use time_data_IO
-      use field_data_IO
 !
       integer, intent(in) :: id_rank
       character(len=kchara), intent(in) :: file_name
@@ -213,8 +209,6 @@
 !
       use skip_comment_f
       use transfer_to_long_integers
-      use time_data_IO
-      use field_data_IO
 !
       integer, intent(in) :: id_rank
       character(len=kchara), intent(in) :: file_name
@@ -248,7 +242,7 @@
      &                     fld_IO%num_field_IO, fld_IO%num_comp_IO,     &
      &                     fld_IO%fld_name, iend)
       if(iend .gt. 0) return
-      close (id_phys_file)
+     close (id_phys_file)
 !
       end subroutine read_and_allocate_step_head
 !

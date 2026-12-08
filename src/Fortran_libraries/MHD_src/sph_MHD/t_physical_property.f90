@@ -33,7 +33,7 @@
       use m_constants
 !
       use m_property_flags
-!
+
       implicit  none
 !
 !>     Character flag for no gravity
@@ -198,11 +198,11 @@
 !>        Read external magnetic field file flag
         integer(kind = kint) :: iflag_ext_magne_file = id_turn_OFF
 !>        External magnetic field file prefix
-        character(len = kchara) :: ext_magne_file_prefix
+        character(len = kchara) :: ext_magne_file_name
 !
-!>       external magnetic field (Constant)
+!>        External magnetic field (Constant)
         real(kind = kreal) :: ex_magne(3) = (/zero, zero, zero/)
-!>       Anglar frequency of external magnetic field (Constant)
+!>        Anglar frequency of external magnetic field (Constant)
         real(kind = kreal) :: omega_external_B = zero
 !
 !>        Force flag for induction

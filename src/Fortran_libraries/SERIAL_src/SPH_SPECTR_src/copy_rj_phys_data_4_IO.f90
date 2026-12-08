@@ -62,11 +62,11 @@
       call alloc_phys_name_IO(fld_IO)
 !
       fld_IO%num_comp_IO(1:num_fld)                                     &
-     &             = rj_fld%num_component(1:num_fld)
+     &             =   rj_fld%num_component(1:num_fld)
       fld_IO%istack_comp_IO(0:num_fld)                                  &
      &             = rj_fld%istack_component(0:num_fld)
       fld_IO%fld_name(1:num_fld)                                        &
-     &             = rj_fld%phys_name(1:num_fld)
+     &             =   rj_fld%phys_name(1:num_fld)
 !
       end subroutine copy_rj_phys_name_to_IO
 !

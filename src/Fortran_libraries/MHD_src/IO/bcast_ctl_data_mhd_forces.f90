@@ -121,7 +121,7 @@
       call bcast_ctl_array_cr(mcv_ctl%ext_magne)
       call bcast_ctl_type_c1(mcv_ctl%magneto_cv)
       call bcast_ctl_type_c1(mcv_ctl%filterd_induction_ctl)
-      call bcast_ctl_type_c1(mcv_ctl%ext_B_file_prefix_ctl)
+      call bcast_ctl_type_c1(mcv_ctl%ext_B_file_name_ctl)
       call bcast_ctl_type_r1(mcv_ctl%ext_B_omega_ctl)
 !
       call calypso_mpi_bcast_character                                  &

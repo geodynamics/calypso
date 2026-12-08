@@ -42,7 +42,7 @@
       use t_phys_data
       use t_phys_address
       use t_radial_reference_field
-      use t_radial_field_data_IO
+      use t_field_data_IO
       use t_time_data
       use t_control_parameter
 !
@@ -129,7 +129,7 @@
 !
       use calypso_mpi
       use t_time_data
-      use radial_field_file_IO
+      use field_file_IO
 !
       use copy_rj_phys_data_4_IO
       use set_sph_extensions
@@ -137,7 +137,7 @@
       type(radial_reference_field), intent(inout) :: refs
 !
       type(time_data) :: time_IO
-      type(radial_field_IO) :: ref_fld_IO
+      type(field_IO) :: ref_fld_IO
 !
 !
       if(my_rank .ne. 0) return
@@ -147,16 +147,17 @@
       time_IO%dt = zero
 !
 !
-      call copy_radial_fld_name_to_IO                                   &
+      call copy_rj_phys_name_to_IO                                      &
      &   (refs%ref_field%num_phys_viz, refs%ref_field, ref_fld_IO)
-      call alloc_radial_fld_data_IO(ref_fld_IO)
-      call copy_radial_fld_data_to_IO                                   &
+      call alloc_phys_data_IO(ref_fld_IO)
+      call copy_rj_phys_data_to_IO                                      &
      &   (refs%ref_field%num_phys_viz, refs%ref_field, ref_fld_IO)
 !
-      call write_step_radial_field_file(refs%ref_output_IO%file_prefix, &
-     &                                  my_rank, time_IO, ref_fld_IO)
+      call write_step_field_file(refs%ref_output_IO%file_prefix,        &
+     &                           my_rank, time_IO, ref_fld_IO)
 !
-      call dealloc_radial_field_IO(ref_fld_IO)
+      call dealloc_phys_data_IO(ref_fld_IO)
+      call dealloc_phys_name_IO(ref_fld_IO)
 !
       end subroutine output_reference_field
 !
@@ -203,7 +204,7 @@
 !
       use calypso_mpi
       use t_file_IO_parameter
-      use radial_field_file_IO
+      use field_file_IO
       use interpolate_reference_data
       use fill_scalar_field
 !
@@ -216,14 +217,13 @@
       type(phys_data), intent(inout) :: ref_field
 !
       type(time_data) :: time_IO
-      type(radial_field_IO) :: ref_fld_IO
-      integer(kind = kint) :: lm_radial_fld(2)
+      type(field_IO) :: ref_fld_IO
       integer(kind = kint) :: iend
 !
 !
       if(ref_file_IO%iflag_IO .eq. 0) return
 !
-      call read_and_alloc_step_radial_fld(ref_file_IO%file_prefix,      &
+      call read_and_alloc_step_field(ref_file_IO%file_prefix,           &
      &    my_rank, time_IO, ref_fld_IO, iend)
       if(iend .gt. 0) call calypso_mpi_abort(iend,                      &
      &                                       'Read file failed')
@@ -235,86 +235,25 @@
         call interepolate_one_ref_field(ref_fld_IO, r_itp,              &
      &      ref_field%n_point, n_scalar, phys_name,                     &
      &      ref_field%iflag_update(iref_in),                            &
-     &      ref_field%d_fld(1,iref_in), lm_radial_fld)
+     &      ref_field%d_fld(1,iref_in))
       end if
 !
       if(iref_src .gt. 0) then
         call interepolate_one_ref_field(ref_fld_IO, r_itp,              &
      &      ref_field%n_point, n_scalar, source_name,                   &
      &      ref_field%iflag_update(iref_src),                           &
-     &      ref_field%d_fld(1,iref_src), lm_radial_fld)
+     &      ref_field%d_fld(1,iref_src))
       end if
       call dealloc_original_sph_data(r_itp)
 !
       call dealloc_radial_interpolate(r_itp)
       call dealloc_org_radius_interpolate(r_itp)
 !
-      call dealloc_radial_field_IO(ref_fld_IO)
+      call dealloc_phys_data_IO(ref_fld_IO)
+      call dealloc_phys_name_IO(ref_fld_IO)
 !
       end subroutine load_sph_reference_two_field
 !
 ! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine copy_radial_fld_name_to_IO(num_fld, rj_fld, ref_fld_IO)
-!
-      integer(kind = kint), intent(in) :: num_fld
-      type(phys_data), intent(in) :: rj_fld
-      type(radial_field_IO), intent(inout) :: ref_fld_IO
-!
-!
-      ref_fld_IO%nri_IO =          rj_fld%n_point
-      ref_fld_IO%num_r_fld_IO =    num_fld
-      ref_fld_IO%ntot_r_comp_IO =  rj_fld%ntot_phys
-!
-      call alloc_radial_fld_name_IO(ref_fld_IO)
-!
-      ref_fld_IO%num_r_comp_IO(1:num_fld)                               &
-     &             = rj_fld%num_component(1:num_fld)
-      ref_fld_IO%istack_r_comp_IO(0:num_fld)                            &
-     &             = rj_fld%istack_component(0:num_fld)
-      ref_fld_IO%radial_fld_name(1:num_fld)                             &
-     &             = rj_fld%phys_name(1:num_fld)
-!
-      ref_fld_IO%l_radial_field(1:num_fld) = 0
-      ref_fld_IO%m_radial_field(1:num_fld) = 0
-!
-      end subroutine copy_radial_fld_name_to_IO
-!
-! -------------------------------------------------------------------
-!
-      subroutine copy_radial_fld_data_to_IO(num_fld, rj_fld,            &
-     &                                      ref_fld_IO)
-!
-      type(phys_data), intent(in) :: rj_fld
-      integer(kind = kint), intent(in) :: num_fld
-      type(radial_field_IO), intent(inout) :: ref_fld_IO
-!
-      integer(kind = kint) :: i_fld, ist, jst
-!
-!
-      do i_fld = 1, num_fld
-        ist = rj_fld%istack_component(i_fld-1)
-        jst = ref_fld_IO%istack_r_comp_IO(i_fld-1)
-        if (rj_fld%num_component(i_fld) .eq. n_vector) then
-!$omp parallel workshare
-          ref_fld_IO%radial_fld_IO(1:rj_fld%n_point,jst+1)              &
-     &       = rj_fld%d_fld(1:rj_fld%n_point,ist+1)
-          ref_fld_IO%radial_fld_IO(1:rj_fld%n_point,jst+2)              &
-     &       = rj_fld%d_fld(1:rj_fld%n_point,ist+3)
-          ref_fld_IO%radial_fld_IO(1:rj_fld%n_point,jst+3)              &
-     &       = rj_fld%d_fld(1:rj_fld%n_point,ist+2)
-!$omp end parallel workshare
-        else
-!$omp parallel workshare
-          ref_fld_IO%radial_fld_IO(1:rj_fld%n_point,jst+1)              &
-     &       = rj_fld%d_fld(1:rj_fld%n_point,ist+1)
-!$omp end parallel workshare
-        end if
-      end do
-!
-      end subroutine copy_radial_fld_data_to_IO
-!
-! -------------------------------------------------------------------
 !
       end module radial_reference_field_IO
