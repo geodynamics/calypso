@@ -22,7 +22,7 @@
 !! =======================================================
 !!    example of control section
 !!
-!!  begin num_grid_sph
+!!  begin shell_define_ctl
 !!! ----------------------------------------------------------------
 !!!   sph_center_coef_ctl:  grid type for spherical harmonics data
 !!!         no_pole:      Coefficients on spherical shell only
@@ -88,7 +88,7 @@
 !!      meridional_layering_ctl          1   6
 !!      meridional_layering_ctl          6  13
 !!    end array meridional_layering_ctl
-!!  end num_grid_sph
+!!  end shell_define_ctl
 !!
 !! =======================================================
 !!@endverbatim

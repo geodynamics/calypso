@@ -59,7 +59,7 @@ begin MHD_control
       num_horizontal_domain_ctl     2
     end num_domain_ctl
 !
-    begin num_grid_sph
+    begin shell_define_ctl
       truncation_level_ctl      31
 !
       ngrid_meridonal_ctl      48
@@ -69,7 +69,7 @@ begin MHD_control
       num_fluid_grid_ctl     48
       fluid_core_size_ctl   1.0
       ICB_to_CMB_ratio_ctl  0.35
-    end num_grid_sph
+    end shell_define_ctl
   end spherical_shell_ctl
 !
   begin model

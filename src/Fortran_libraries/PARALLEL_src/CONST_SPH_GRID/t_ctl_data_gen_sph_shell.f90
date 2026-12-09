@@ -39,7 +39,7 @@
 !!      ...
 !!    end num_domain_ctl
 !!
-!!    begin num_grid_sph
+!!    begin shell_define_ctl
 !!      sph_coef_type_ctl       no_pole
 !!      sph_grid_type_ctl       no_pole
 !!      truncation_level_ctl     4
@@ -47,7 +47,7 @@
 !!      ngrid_meridonal_ctl     12
 !!      ngrid_zonal_ctl         24
 !!      ...
-!!    end num_grid_sph
+!!    end shell_define_ctl
 !!
 !! =======================================================
 !!@endverbatim

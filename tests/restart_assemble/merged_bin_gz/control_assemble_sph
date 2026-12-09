@@ -23,7 +23,7 @@ begin assemble_control
       num_horizontal_domain_ctl     2
     end num_domain_ctl
 !
-    begin num_grid_sph
+    begin shell_define_ctl
       truncation_level_ctl      7
 !
       ngrid_meridonal_ctl      12
@@ -34,7 +34,7 @@ begin assemble_control
       fluid_core_size_ctl   1.0
       ICB_to_CMB_ratio_ctl  0.35
       Min_radius_ctl        0.0
-    end num_grid_sph
+    end shell_define_ctl
   end new_spherical_shell_ctl
 !
   begin control

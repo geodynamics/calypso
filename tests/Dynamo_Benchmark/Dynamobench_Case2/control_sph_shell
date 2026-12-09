@@ -22,7 +22,7 @@ begin spherical_shell_ctl
     end array num_domain_spectr
   end num_domain_ctl
 !
-  begin num_grid_sph
+  begin shell_define_ctl
     truncation_level_ctl      31
 !
     ngrid_meridonal_ctl      48
@@ -34,5 +34,5 @@ begin spherical_shell_ctl
     ICB_to_CMB_ratio_ctl  0.35
     Min_radius_ctl        0.0
     Max_radius_ctl        2.0
-  end num_grid_sph
+  end shell_define_ctl
 end spherical_shell_ctl

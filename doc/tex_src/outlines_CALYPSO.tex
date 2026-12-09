@@ -66,7 +66,7 @@ begin MHD_control
   end data_files_def
 !
   begin spherical_shell_ctl
-    begin num_grid_sph
+    begin shell_define_ctl
       truncation_level_ctl     4
       ngrid_meridonal_ctl     12
       ngrid_zonal_ctl         24
@@ -79,7 +79,7 @@ begin MHD_control
         r_layer    4  1.538461538462
       end array r_layer
 !
-    end num_grid_sph
+    end shell_define_ctl
   end spherical_shell_ctl
 end MHD_control
 \end{verbatim}

@@ -110,7 +110,8 @@
      &    SPH_model%sph_MHD_bc)
 !
       call init_reference_fields                                        &
-     &   (SPH_MHD%sph, SPH_MHD%ipol, SPH_WK%r_2nd, SPH_model%refs,      &
+     &   (MHD_step%init_d, SPH_MHD%sph, SPH_MHD%ipol,                   &
+     &    SPH_WK%r_2nd, SPH_model%refs, SPH_MHD%exten_field,            &
      &    SPH_MHD%fld, SPH_model%MHD_prop, SPH_model%sph_MHD_bc)
 
 ! ---------------------------------
