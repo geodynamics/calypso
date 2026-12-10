@@ -8,10 +8,11 @@
 !!
 !!@verbatim
 !!      subroutine const_second_fdm_coefs(id_check, sph_params, sph_rj, &
-!!     &                                  fdm_2nd)
+!!     &                                  dr_noeq, fdm_2nd)
 !!        integer(kind = kint), intent(in) :: id_check
 !!        type(sph_shell_parameters), intent(in) :: sph_params
 !!        type(sph_rj_grid), intent(in) ::  sph_rj
+!!        type(noequi_radius_func), intent(in) :: dr_noeq
 !!        type(fdm_matrices), intent(inout) :: fdm_2nd
 !!      subroutine cal_second_fdm_node(i_th, kr_in, kr_out,             &
 !!     &          sph_rj, fdm_2nd, d_rj, dfdr_rj)
@@ -68,13 +69,15 @@
 !  -------------------------------------------------------------------
 !
       subroutine const_second_fdm_coefs(id_check, sph_params, sph_rj,   &
-     &                                  fdm_2nd)
+     &                                  dr_noeq, fdm_2nd)
 !
+      use t_noequidistant_radius_func
       use set_radius_func_noequi
 !
       integer(kind = kint), intent(in) :: id_check
       type(sph_shell_parameters), intent(in) :: sph_params
       type(sph_rj_grid), intent(in) ::  sph_rj
+      type(noequi_radius_func), intent(in) :: dr_noeq
 !
       type(fdm_matrices), intent(inout) :: fdm_2nd
 !
@@ -88,7 +91,8 @@
       mat_fdm(1:3,1:3,1:sph_rj%nidx_rj(1)) = 0.0d0
 !
       call nod_r_2nd_fdm_coefs_nonequi(sph_params%nlayer_ICB,           &
-     &    sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r, mat_fdm)
+     &    sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r,                     &
+     &    dr_noeq%dr_1d_rj, mat_fdm)
 !
       call copy_second_fdm_node                                         &
      &   (sph_rj%nidx_rj(1), mat_fdm, fdm_2nd%fdm)

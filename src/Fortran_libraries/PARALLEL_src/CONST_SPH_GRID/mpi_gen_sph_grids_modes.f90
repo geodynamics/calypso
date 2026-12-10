@@ -111,7 +111,7 @@
 !
       call copy_each_sph_param_from_ctl                                 &
      &   (sph_maker%sph_tmp, sph%sph_params, sph%sph_rtp, sph%sph_rj)
-      call copy_each_global_sph_resolution (sph_maker%sph_tmp,          &
+      call copy_each_global_sph_resolution(sph_maker%sph_tmp,           &
      &    sph%sph_rtp, sph%sph_rtm, sph%sph_rlm, sph%sph_rj)
       call calypso_mpi_barrier
 !

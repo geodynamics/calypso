@@ -241,7 +241,7 @@
       call write_control_platforms                                      &
      &   (id_control, hd_org_data, MHD_ctl%org_plt, level)
 !
-      call sel_write_ctl_gen_shell_grids(id_control,                    &
+      call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
      &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, level)
 !
       call write_sph_mhd_model(id_control, MHD_ctl%model_ctl, level)

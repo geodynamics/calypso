@@ -32,9 +32,10 @@
 !!        type(sph_MHD_boundary_data), intent(inout) :: sph_MHD_bc
 !!        type(phys_data), intent(inout) :: rj_fld
 !!
-!!      subroutine set_delta_r_4_sph_mhd(sph_params, sph_rj)
+!!      subroutine init_delta_r_4_sph_mhd(sph_params, sph_rj, dr_noeq)
 !!        type(sph_rj_grid), intent(in) :: sph_rj
 !!        type(sph_shell_parameters), intent(in) :: sph_params
+!!        type(noequi_radius_func), intent(inout) :: dr_noeq
 !!      subroutine r_diffusivity_w_ICB_reduction(sph_params, scl_prop,  &
 !!     &          iref_radius, iref_diffusivity, iref_grad_diffuse,     &
 !!     &          ref_field)
@@ -74,6 +75,7 @@
       use t_phys_data
       use t_work_4_sph_trans
       use t_physical_property
+      use t_noequidistant_radius_func
 !
       implicit none
 !
@@ -101,11 +103,13 @@
       type(sph_rotation), intent(inout) :: omega_sph
       type(MHD_evolution_param), intent(inout) :: MHD_prop
 !
+      type(noequi_radius_func) :: dr_noeq
       integer(kind = kint), parameter :: id_check = 50
 !
 !
-      if (iflag_debug.gt.0) write(*,*) 'set_delta_r_4_sph_mhd'
-      call set_delta_r_4_sph_mhd(sph%sph_params, sph%sph_rj)
+      if (iflag_debug.gt.0) write(*,*) 'init_delta_r_4_sph_mhd'
+      call alloc_noequi_radius_func(sph%sph_rj%nidx_rj(1), dr_noeq)
+      call init_delta_r_4_sph_mhd(sph%sph_params, sph%sph_rj, dr_noeq)
 !
 !*  ----------  rotation of earth  ---------------
       if(iflag_debug .ge. iflag_routine_msg)                            &
@@ -122,9 +126,10 @@
 !*  ---------- Finite differnce coefficients  ---------------
       if(iflag_debug .gt. 0) write(*,*) 'const_second_fdm_coefs'
       if(iflag_debug .ge. iflag_full_msg)                               &
-    &                    open(id_check, file='FDM.dat')
+     &                    open(id_check, file='FDM.dat')
       call const_second_fdm_coefs(id_check, sph%sph_params, sph%sph_rj, &
-     &                            r_2nd)
+     &                            dr_noeq, r_2nd)
+      call dealloc_noequi_radius_func(dr_noeq)
 !
       if (iflag_debug.gt.0) write(*,*) 'const_first_fdm_ele_to_node'
       call const_first_fdm_ele_to_node(id_check, sph%sph_rj, r_e2n_1st)
@@ -173,21 +178,27 @@
 !  -------------------------------------------------------------------
 !  -------------------------------------------------------------------
 !
-      subroutine set_delta_r_4_sph_mhd(sph_params, sph_rj)
+      subroutine init_delta_r_4_sph_mhd(sph_params, sph_rj, dr_noeq)
 !
       use set_radius_func_noequi
 !
       type(sph_rj_grid), intent(in) :: sph_rj
       type(sph_shell_parameters), intent(in) :: sph_params
 !
+      type(noequi_radius_func), intent(inout) :: dr_noeq
+!
 !   Choose radial grid mode
       if (iflag_debug .ge. iflag_routine_msg)                           &
      &      write(*,*) 'set_dr_for_nonequi'
-      call allocate_dr_rj_noequi(sph_rj%nidx_rj(1))
       call set_dr_for_nonequi(sph_params%nlayer_CMB,                    &
-     &    sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r)
-!*
-      end subroutine set_delta_r_4_sph_mhd
+     &                        sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r, &
+     &                        dr_noeq%dr_1d_rj)
+      if(iflag_debug .eq. iflag_full_msg) then
+        call check_radial_func_rj                                       &
+     &     (sph_rj%nidx_rj(1), sph_rj%radius_1d_rj_r, dr_noeq)
+      end if
+!
+      end subroutine init_delta_r_4_sph_mhd
 !
 !  -------------------------------------------------------------------
 !

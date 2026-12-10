@@ -165,7 +165,7 @@
 !>        Number of moridional layering for outer core
         type(ctl_array_i2) :: med_layer_list_ctl
 !
-        integer(kind = kint) :: i_shell_def =   0
+        logical :: flag_shell_def = .FALSE.
       end type sphere_data_control
 !
 !  ---------------------------------------------------------------------

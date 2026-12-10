@@ -13,6 +13,16 @@
 !!        type(sphere_domain_control), intent(in) :: sdctl
 !!        type(sph_grids), intent(inout) :: sph
 !!        type(construct_spherical_grid), intent(inout) :: gen_sph
+!!      subroutine set_ctl_radius_4_shell                               &
+!!     &         (spctl, sph_params, sph_rtp, sph_rj,                   &
+!!     &          added_radial_grp, s3d_radius, ierr)
+!!        type(sphere_data_control), intent(in) :: spctl
+!!        type(sph_shell_parameters), intent(inout) :: sph_params
+!!        type(sph_rtp_grid), intent(inout) :: sph_rtp
+!!        type(sph_rj_grid), intent(inout) :: sph_rj
+!!        type(spheric_global_radius), intent(inout) :: s3d_radius
+!!        type(layering_group_list), intent(inout) :: added_radial_grp
+!!        integer(kind = kint), intent(inout) :: ierr
 !!@endverbatim
 !
       module set_ctl_4_shell_grids
@@ -35,7 +45,7 @@
       character(len=kchara), parameter :: cflag_SGS_t = 'SGS_theta'
 !
       private :: cflag_SGS_r, cflag_SGS_t
-      private :: set_ctl_radius_4_shell, set_control_4_SGS_shell
+      private :: set_control_4_SGS_shell
 !
 !  ---------------------------------------------------------------------
 !

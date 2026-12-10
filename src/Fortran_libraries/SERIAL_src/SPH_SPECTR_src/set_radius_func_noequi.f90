@@ -8,19 +8,29 @@
 !!@brief  Set radial informations for non-equidistance grid
 !!
 !!@verbatim
-!!      subroutine allocate_dr_rj_noequi(nri)
-!!      subroutine deallocate_dr_rj_noequi
-!!
-!!      subroutine set_dr_for_equidist                                  &
-!!     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r)
-!!      subroutine set_dr_for_nonequi(nlayer_CMB, nri, radius_1d_rj_r)
+!!      subroutine set_dr_for_equidist(nlayer_ICB, nlayer_CMB, nri,     &
+!!     &                               radius_1d_rj_r, dr_1d_rj)
+!!      subroutine set_dr_for_nonequi(nlayer_CMB, nri, radius_1d_rj_r,  &
+!!     &                              dr_1d_rj)
+!!        integer(kind = kint), intent(in) :: nlayer_ICB
+!!        integer(kind = kint), intent(in) :: nlayer_CMB
+!!        integer(kind = kint), intent(in) :: nri
+!!        real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!!        real(kind = kreal), intent(inout) :: dr_1d_rj(nri)
 !!
 !!      subroutine nod_r_2nd_fdm_coefs_equi                             &
-!!     &         (nlayer_ICB, nri, radius_1d_rj_r, mat_fdm_2)
+!!     &         (nlayer_ICB, nri, radius_1d_rj_r, dr_1d_rj, mat_fdm_2)
 !!      subroutine nod_r_2nd_fdm_coefs_nonequi                          &
-!!     &         (nlayer_ICB, nri, radius_1d_rj_r, mat_fdm_2)
+!!     &         (nlayer_ICB, nri, radius_1d_rj_r, dr_1d_rj, mat_fdm_2)
+!!        integer(kind = kint), intent(in) :: nlayer_ICB, nri
+!!        real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!!        real(kind = kreal), intent(in) :: dr_1d_rj(nri)
+!!        real(kind = kreal), intent(inout) :: mat_fdm_2(3,3,nri)
 !!
 !!      subroutine nod_r_2nd_fdm_coef_noequi(kr, dr_p1, dr_n1, mat_fdm)
+!!        integer(kind = kint), intent(in) :: kr
+!!        real(kind = kreal), intent(in) :: dr_p1, dr_n1
+!!        real(kind = kreal), intent(inout) :: mat_fdm(3,3)
 !!*
 !!***********************************************************************
 !!
@@ -46,63 +56,21 @@
 !
       implicit none
 !
-!>      1d @f$ \Delta r @f$ for @f$ f(r,j) @f$
-!!@n@see  set_radius_func_cheby or set_radius_func_cheby
-      real(kind = kreal), allocatable :: dr_1d_rj(:)
-!
-      private :: dr_1d_rj
-      private :: check_radial_func_rj
-!
 !  -------------------------------------------------------------------
 !
       contains
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine allocate_dr_rj_noequi(nri)
+      subroutine set_dr_for_equidist(nlayer_ICB, nlayer_CMB, nri,       &
+     &                               radius_1d_rj_r, dr_1d_rj)
 !
-      integer(kind = kint), intent(in) :: nri
-!
-!
-      allocate(dr_1d_rj(nri))
-      if(nri .gt. 0) dr_1d_rj = 0.0d0
-!
-      end subroutine allocate_dr_rj_noequi
-!
-! ----------------------------------------------------------------------
-!
-      subroutine deallocate_dr_rj_noequi
-!
-!
-      deallocate(dr_1d_rj)
-!
-      end subroutine deallocate_dr_rj_noequi
-!
-! ----------------------------------------------------------------------
-!
-      subroutine check_radial_func_rj(nri, radius_1d_rj_r)
-!
+      integer(kind = kint), intent(in) :: nlayer_ICB
+      integer(kind = kint), intent(in) :: nlayer_CMB
       integer(kind = kint), intent(in) :: nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
 !
-      integer(kind = kint) :: k
-!
-!
-      write(*,*) 'k, r, dr_1d_rj'
-      do k = 1, nri
-        write(*,'(i16, 1p4e20.12)') k, radius_1d_rj_r(k), dr_1d_rj(k)
-      end do
-!
-      end subroutine check_radial_func_rj
-!
-! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine set_dr_for_equidist                                    &
-     &         (nlayer_ICB, nlayer_CMB, nri, radius_1d_rj_r)
-!
-      integer(kind = kint), intent(in) :: nlayer_ICB, nlayer_CMB, nri
-      real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+      real(kind = kreal), intent(inout) :: dr_1d_rj(nri)
 !
       real(kind = kreal) ::  shell
       integer(kind = kint) :: kr, nele_shell
@@ -127,10 +95,14 @@
 !
 !  -------------------------------------------------------------------
 !
-      subroutine set_dr_for_nonequi(nlayer_CMB, nri, radius_1d_rj_r)
+      subroutine set_dr_for_nonequi(nlayer_CMB, nri, radius_1d_rj_r,    &
+     &                              dr_1d_rj)
 !
-      integer(kind = kint), intent(in) :: nlayer_CMB, nri
+      integer(kind = kint), intent(in) :: nlayer_CMB
+      integer(kind = kint), intent(in) :: nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+!
+      real(kind = kreal), intent(inout) :: dr_1d_rj(nri)
 !
       integer(kind = kint) :: kr
 !
@@ -154,20 +126,18 @@
 !*
       dr_1d_rj(1) = radius_1d_rj_r(2) - radius_1d_rj_r(1)
 !
-      if(iflag_debug .eq. iflag_full_msg) then
-        call check_radial_func_rj(nri, radius_1d_rj_r)
-      end if
-!
       end subroutine set_dr_for_nonequi
 !
 !  -------------------------------------------------------------------
 !  -------------------------------------------------------------------
 !
       subroutine nod_r_2nd_fdm_coefs_equi                               &
-     &         (nlayer_ICB, nri, radius_1d_rj_r, mat_fdm_2)
+     &         (nlayer_ICB, nri, radius_1d_rj_r, dr_1d_rj, mat_fdm_2)
 !
       integer(kind = kint), intent(in) :: nlayer_ICB, nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+      real(kind = kreal), intent(in) :: dr_1d_rj(nri)
+!
       real(kind = kreal), intent(inout) :: mat_fdm_2(3,3,nri)
 !
       integer(kind = kint) :: kr
@@ -191,10 +161,11 @@
 ! -----------------------------------------------------------------------
 !
       subroutine nod_r_2nd_fdm_coefs_nonequi                            &
-     &         (nlayer_ICB, nri, radius_1d_rj_r, mat_fdm_2)
+     &         (nlayer_ICB, nri, radius_1d_rj_r, dr_1d_rj, mat_fdm_2)
 !
       integer(kind = kint), intent(in) :: nlayer_ICB, nri
       real(kind = kreal), intent(in) :: radius_1d_rj_r(nri)
+      real(kind = kreal), intent(in) :: dr_1d_rj(nri)
 !
       real(kind = kreal), intent(inout) :: mat_fdm_2(3,3,nri)
 !

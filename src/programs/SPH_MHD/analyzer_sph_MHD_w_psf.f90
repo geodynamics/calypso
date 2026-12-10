@@ -154,8 +154,8 @@
 !
         if (iflag_debug.eq.1) write(*,*) 'SPH_analyze_MHD'
         call SPH_analyze_MHD(MHDMs%MHD_files, iflag_finish,             &
-     &     MHDMs%SPH_model, MHDMs%MHD_step, MHDMs%MHD_IO%rst_IO,        &
-     &     MHDMs%SPH_MHD, MHDMs%SPH_WK, MHDMs%m_SR)
+     &      MHDMs%SPH_model, MHDMs%MHD_step, MHDMs%MHD_IO%rst_IO,       &
+     &      MHDMs%SPH_MHD, MHDMs%SPH_WK, MHDMs%m_SR)
 !*
 !*  -----------  output field data --------------
 !*

@@ -39,6 +39,7 @@
       use t_SPH_mesh_field_data
       use t_FEM_mesh_field_data
       use t_boundary_data_sph_MHD
+      use t_zonal_drift_extern_magne
       use t_work_SPH_MHD
       use t_sph_mhd_monitor_data_IO
       use t_mesh_SR
@@ -184,6 +185,10 @@
      &   (SPH_MHD%sph%sph_rj, SPH_model%sph_MHD_bc%sph_bc_B,            &
      &    SPH_MHD%ipol%base%i_magne, SPH_MHD%ipol%base%i_current,       &
      &    SPH_MHD%fld)
+!
+      call set_zonal_drift_extern_B                                     &
+     &   (MHD_step%time_d%time, SPH_MHD%sph%sph_rj, SPH_MHD%ipol%base,  &
+     &    SPH_model%MHD_prop%cd_prop, SPH_MHD%exten_field, SPH_MHD%fld)
 !
       if (iflag_debug.eq.1) write(*,*)' sync_temp_by_per_temp_sph'
       call sync_temp_by_per_temp_sph                                    &

@@ -7,13 +7,51 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
-!!      subroutine init_ctl_shell_define_label(hd_block, spctl)
-!!      subroutine read_control_shell_define                            &
-!!     &         (id_control, hd_block, spctl, c_buf)
+!!      subroutine sel_read_ctl_file_shell_define(id_control, hd_block, &
+!!     &                                          file_name, spctl,     &
+!!     &                                          c_buf, error_file)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
+!!        character(len=kchara), intent(inout) :: file_name
+!!        type(sphere_data_control), intent(inout), target :: spctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        logical, intent(inout) :: error_file
+!!      subroutine read_ctl_file_shell_define(id_control, file_name,    &
+!!     &                                      hd_block, spctl)
+!!      subroutine read_control_shell_define(id_control, hd_block,      &
+!!     &                                     spctl, c_buf)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        character(len=kchara), intent(in) :: file_name
 !!        type(sphere_data_control), intent(inout) :: spctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
+!!
+!!      subroutine sel_write_ctl_file_shell_define(id_control, hd_block,&
+!!     &                                        file_name, spctl, c_buf)
+!!      subroutine write_ctl_file_shell_define(id_control, file_name,   &
+!!     &                                       spctl)
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        character(len=kchara), intent(in) :: file_name
+!!        type(sphere_data_control), intent(inout), target :: spctl
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!
+!!      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+!!      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+!!      subroutine read_control_shell_items_c(id_control,               &
+!!     &                                      c_spctl, c_buf)
+!!      subroutine write_control_shell_define_c(id_control,             &
+!!     &                                        c_spctl, c_buf)
+!!      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+!!        logical, intent(in) :: flag
+!!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!        type(c_ptr) :: c_spctl
+!!
+!!      subroutine init_ctl_shell_define_label(hd_block, spctl)
+!!        character(len=kchara), intent(in) :: hd_block
+!!        type(sphere_data_control), intent(inout) :: spctl
 !!      subroutine write_control_shell_define(id_control, spctl, level)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(sphere_data_control), intent(in) :: spctl
@@ -95,6 +133,8 @@
 !
       module ctl_data_sphere_model_IO
 !
+      use iso_c_binding
+!
       use m_precision
       use t_control_array_character
       use t_control_array_real
@@ -103,6 +143,7 @@
       use t_control_array_integer2
       use t_control_array_intreal
       use t_ctl_data_4_sphere_model
+      use t_read_control_elements
 !
       implicit  none
 !
@@ -120,7 +161,7 @@
       character(len=kchara), parameter, private                         &
      &      ::  hd_phi_symmetry = 'longitude_symmetry_ctl'
       character(len=kchara), parameter, private                         &
-     &      ::  hd_sph_c_type =   'sph_center_coef_ctl'
+     &      ::  hd_sph_ctr_type = 'sph_center_coef_ctl'
       character(len=kchara), parameter, private                         &
      &      ::  hd_sph_g_type =   'sph_grid_type_ctl'
 !
@@ -163,7 +204,7 @@
       character(len=kchara), parameter, private                         &
      &      ::  hd_sph_ctl_type =   'sph_coef_type_ctl'
 !
-!
+      private :: read_control_shell_items
 !
 !  ---------------------------------------------------------------------
 !
@@ -171,96 +212,265 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_shell_define                              &
-     &         (id_control, hd_block, spctl, c_buf)
+      subroutine sel_read_ctl_file_shell_define(id_control, hd_block,   &
+     &                                          file_name, spctl,       &
+     &                                          c_buf, error_file)
 !
-      use m_machine_parameter
-      use t_read_control_elements
-      use skip_comment_f
+      use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
+!
+      character(len=kchara), intent(inout) :: file_name
+      type(sphere_data_control), intent(inout), target :: spctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+      logical, intent(inout) :: error_file
+!
+!
+      call select_read_control_block(id_control, hd_block, file_name,  &
+     &                               c_loc(spctl), c_buf, error_file,  &
+     &                               read_control_shell_items_c,       &
+     &                               init_shell_define_ctl_c,          &
+     &                               set_sphere_data_ctl_flag_c,       &
+     &                               exit_sphere_data_ctl_flag_c)
+!
+      end subroutine sel_read_ctl_file_shell_define
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_file_shell_define(id_control, file_name,      &
+     &                                      hd_block, spctl)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(sphere_data_control), intent(inout), target :: spctl
+!
+!
+      call read_control_file(id_control, file_name,                     &
+     &                       hd_block, c_loc(spctl),                    &
+     &                       read_control_shell_items_c,                &
+     &                       init_shell_define_ctl_c,                   &
+     &                       set_sphere_data_ctl_flag_c,                &
+     &                       exit_sphere_data_ctl_flag_c)
+!
+      end subroutine read_ctl_file_shell_define
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_shell_define(id_control, hd_block,        &
+     &                                     spctl, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(sphere_data_control), intent(inout), target :: spctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_block_loop(id_control, hd_block,                &
+     &                             c_loc(spctl), c_buf,                 &
+     &                             read_control_shell_items_c,          &
+     &                             set_sphere_data_ctl_flag_c,          &
+     &                             exit_sphere_data_ctl_flag_c)
+!
+      end subroutine read_control_shell_define
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine sel_write_ctl_file_shell_define(id_control, hd_block,  &
+     &                                        file_name, spctl, c_buf)
+!
+      use select_control_block_IO
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+      character(len=kchara), intent(in) :: file_name
+      type(sphere_data_control), intent(in), target :: spctl
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+     call select_write_control_block(id_control, hd_block, file_name,   &
+    &                                c_loc(spctl), c_buf,               &
+    &                                write_control_shell_define_c)
+!
+      end subroutine sel_write_ctl_file_shell_define
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_ctl_file_shell_define(id_control, file_name,     &
+     &                                       spctl)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+      type(sphere_data_control), intent(in), target :: spctl
+!
+!
+      call write_control_file(id_control, file_name, c_loc(spctl),      &
+     &                        write_control_shell_define_c)
+!
+      end subroutine write_ctl_file_shell_define
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+!
+      logical, intent(in) :: flag
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      spctl%flag_shell_def = flag
+!
+      end subroutine set_sphere_data_ctl_flag_c
+!
+!  ---------------------------------------------------------------------
+!
+      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+!
+      type(c_ptr) :: c_spctl
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      exit_sphere_data_ctl_flag_c = spctl%flag_shell_def
+!
+      end function exit_sphere_data_ctl_flag_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_shell_items_c(id_control,                 &
+     &                                      c_spctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call read_control_shell_items(id_control, spctl, c_buf)
+!
+      end subroutine read_control_shell_items_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine write_control_shell_define_c(id_control,               &
+     &                                        c_spctl, c_buf)
+!
+      integer(kind = kint), intent(in) :: id_control
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call write_control_shell_define(id_control, spctl, c_buf%level)
+!
+      end subroutine write_control_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+!
+      character(len=kchara), intent(in) :: hd_block
+      type(c_ptr) :: c_spctl
+!
+      type(sphere_data_control), pointer :: spctl
+!
+      call c_f_pointer(c_spctl, spctl)
+      call init_ctl_shell_define_label(hd_block, spctl)
+!
+      end subroutine init_shell_define_ctl_c
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine read_control_shell_items(id_control, spctl, c_buf)
+!
+      use m_machine_parameter
+      use skip_comment_f
+!
+      integer(kind = kint), intent(in) :: id_control
 !
       type(sphere_data_control), intent(inout) :: spctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(spctl%i_shell_def .gt. 0) return
-      spctl%block_name = hd_block
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_i_r(id_control, hd_numlayer_shell,        &
+     &                            spctl%radius_ctl, c_buf)
+      call read_control_array_c_i(id_control, hd_bc_sph,                &
+     &                            spctl%radial_grp_ctl, c_buf)
+      call read_control_array_r1(id_control, hd_add_external_layer,     &
+     &                           spctl%add_ext_layer_ctl, c_buf)
 !
 !
-        call read_control_array_i_r(id_control,                         &
-     &      hd_numlayer_shell, spctl%radius_ctl, c_buf)
-        call read_control_array_c_i(id_control,                         &
-     &      hd_bc_sph, spctl%radial_grp_ctl, c_buf)
-        call read_control_array_r1(id_control,                          &
-     &      hd_add_external_layer, spctl%add_ext_layer_ctl, c_buf)
+      call read_chara_ctl_type(c_buf, hd_sph_ctr_type,                  &
+     &                         spctl%sph_coef_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_sph_ctl_type,                  &
+     &                         spctl%sph_coef_type_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_sph_g_type,                    &
+     &                         spctl%sph_grid_type_ctl)
+      call read_chara_ctl_type(c_buf, hd_r_grid_type,                   &
+     &                         spctl%radial_grid_type_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_phi_symmetry,                &
+     &                           spctl%phi_symmetry_ctl)
+      call read_integer_ctl_type(c_buf, hd_sph_truncate,                &
+     &                           spctl%ltr_ctl)
+      call read_integer_ctl_type(c_buf, hd_ntheta_shell,                &
+     &                           spctl%ngrid_elevation_ctl)
+      call read_integer_ctl_type(c_buf, hd_nphi_shell,                  &
+     &                           spctl%ngrid_azimuth_ctl)
+!
+      call read_integer_ctl_type(c_buf, hd_n_fluid_grid,                &
+     &                           spctl%num_fluid_grid_ctl)
+      call read_integer_ctl_type(c_buf, hd_cheby_increment,             &
+     &                           spctl%increment_cheby_ctl)
 !
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_sph_c_type, spctl%sph_coef_type_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_sph_ctl_type, spctl%sph_coef_type_ctl)
+      call read_real_ctl_type(c_buf, hd_Min_radius,                     &
+     &                        spctl%Min_radius_ctl)
+      call read_real_ctl_type(c_buf, hd_ICB_radius,                     &
+     &                        spctl%ICB_radius_ctl)
+      call read_real_ctl_type(c_buf, hd_CMB_radius,                     &
+     &                        spctl%CMB_radius_ctl)
+      call read_real_ctl_type(c_buf, hd_Max_radius,                     &
+     &                        spctl%Max_radius_ctl)
 !
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_sph_g_type, spctl%sph_grid_type_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_r_grid_type, spctl%radial_grid_type_ctl)
+      call read_real_ctl_type(c_buf, hd_shell_size,                     &
+     &                        spctl%fluid_core_size_ctl)
+      call read_real_ctl_type(c_buf, hd_shell_ratio,                    &
+     &                        spctl%ICB_to_CMB_ratio_ctl)
 !
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_phi_symmetry, spctl%phi_symmetry_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_sph_truncate, spctl%ltr_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_ntheta_shell, spctl%ngrid_elevation_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_nphi_shell, spctl%ngrid_azimuth_ctl)
+      call read_integer_ctl_type(c_buf, hd_num_radial_grp,              &
+     &                           spctl%num_radial_layer_ctl)
+      call read_integer_ctl_type(c_buf, hd_num_med_grp,                 &
+     &                           spctl%num_med_layer_ctl)
 !
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_n_fluid_grid, spctl%num_fluid_grid_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_cheby_increment, spctl%increment_cheby_ctl)
+      call read_control_array_i2(id_control, hd_list_radial_grp,        &
+     &                           spctl%radial_layer_list_ctl, c_buf)
+      call read_control_array_i2(id_control, hd_list_med_grp,           &
+     &                           spctl%med_layer_list_ctl, c_buf)
 !
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_Min_radius, spctl%Min_radius_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_ICB_radius, spctl%ICB_radius_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_CMB_radius, spctl%CMB_radius_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_Max_radius, spctl%Max_radius_ctl)
-!
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_shell_size, spctl%fluid_core_size_ctl)
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_shell_ratio, spctl%ICB_to_CMB_ratio_ctl)
-!
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_num_radial_grp, spctl%num_radial_layer_ctl)
-        call read_integer_ctl_type                                      &
-     &     (c_buf, hd_num_med_grp, spctl%num_med_layer_ctl)
-!
-        call read_control_array_i2(id_control,                          &
-     &      hd_list_radial_grp, spctl%radial_layer_list_ctl, c_buf)
-        call read_control_array_i2(id_control,                          &
-     &      hd_list_med_grp, spctl%med_layer_list_ctl, c_buf)
-      end do
-      spctl%i_shell_def = 1
-!
-      end subroutine read_control_shell_define
+      end subroutine read_control_shell_items
 !
 !   --------------------------------------------------------------------
 !
       subroutine write_control_shell_define(id_control, spctl, level)
 !
       use m_machine_parameter
-      use t_read_control_elements
       use write_control_elements
       use skip_comment_f
 !
@@ -272,10 +482,9 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(spctl%i_shell_def .le. 0) return
+      if(spctl%flag_shell_def .eqv. .FALSE.) return
 !
-      maxlen = len_trim(hd_sph_c_type)
-      maxlen = max(maxlen, len_trim(hd_sph_c_type))
+      maxlen = len_trim(hd_sph_ctr_type)
       maxlen = max(maxlen, len_trim(hd_sph_g_type))
       maxlen = max(maxlen, len_trim(hd_r_grid_type))
 !
@@ -301,56 +510,56 @@
       level = write_begin_flag_for_ctl(id_control, level,               &
      &                                 spctl%block_name)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spctl%sph_coef_type_ctl)
+     &                          spctl%sph_coef_type_ctl)
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spctl%sph_grid_type_ctl)
+     &                          spctl%sph_grid_type_ctl)
 !
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%ltr_ctl)
+     &                            spctl%ltr_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%phi_symmetry_ctl)
+     &                            spctl%phi_symmetry_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%ngrid_elevation_ctl)
+     &                            spctl%ngrid_elevation_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%ngrid_azimuth_ctl)
+     &                            spctl%ngrid_azimuth_ctl)
 !
       call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    spctl%radial_grid_type_ctl)
+     &                          spctl%radial_grid_type_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%num_fluid_grid_ctl)
+     &                          spctl%num_fluid_grid_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%increment_cheby_ctl)
+     &                          spctl%increment_cheby_ctl)
 !
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%fluid_core_size_ctl)
+     &                         spctl%fluid_core_size_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%ICB_to_CMB_ratio_ctl)
+     &                         spctl%ICB_to_CMB_ratio_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%Min_radius_ctl)
+     &                         spctl%Min_radius_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%ICB_radius_ctl)
+     &                         spctl%ICB_radius_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%CMB_radius_ctl)
+     &                         spctl%CMB_radius_ctl)
       call write_real_ctl_type(id_control, level, maxlen,               &
-     &    spctl%Max_radius_ctl)
+     &                         spctl%Max_radius_ctl)
 !
       call write_control_array_i_r(id_control, level,                   &
-     &    spctl%radius_ctl)
+     &                             spctl%radius_ctl)
       call write_control_array_r1(id_control, level,                    &
-     &    spctl%add_ext_layer_ctl)
+     &                            spctl%add_ext_layer_ctl)
 !
       call write_control_array_c_i(id_control, level,                   &
-     &    spctl%radial_grp_ctl)
+     &                             spctl%radial_grp_ctl)
 !
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%num_radial_layer_ctl)
+     &                            spctl%num_radial_layer_ctl)
       call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    spctl%num_med_layer_ctl)
+     &                            spctl%num_med_layer_ctl)
 !
       call write_control_array_i2(id_control, level,                    &
-     &    spctl%radial_layer_list_ctl)
+     &                            spctl%radial_layer_list_ctl)
       call write_control_array_i2(id_control, level,                    &
-     &    spctl%med_layer_list_ctl)
+     &                            spctl%med_layer_list_ctl)
       level =  write_end_flag_for_ctl(id_control, level,                &
      &                                spctl%block_name)
 !
@@ -367,59 +576,56 @@
 !
       spctl%block_name = hd_block
 !
-        call init_i_r_array_label                                       &
-     &     (hd_numlayer_shell, spctl%radius_ctl)
-        call init_c_i_array_label                                       &
-     &     (hd_bc_sph, spctl%radial_grp_ctl)
-        call init_real_ctl_array_label                                  &
-     &     (hd_add_external_layer, spctl%add_ext_layer_ctl)
+      call init_i_r_array_label(hd_numlayer_shell, spctl%radius_ctl)
+      call init_c_i_array_label(hd_bc_sph, spctl%radial_grp_ctl)
+      call init_real_ctl_array_label(hd_add_external_layer,             &
+     &                               spctl%add_ext_layer_ctl)
 !
 !
-        call init_chara_ctl_item_label                                  &
-     &     (hd_sph_c_type, spctl%sph_coef_type_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_sph_g_type, spctl%sph_grid_type_ctl)
-        call init_chara_ctl_item_label                                  &
-     &     (hd_r_grid_type, spctl%radial_grid_type_ctl)
+      call init_chara_ctl_item_label(hd_sph_ctr_type,                   &
+     &                               spctl%sph_coef_type_ctl)
+      call init_chara_ctl_item_label(hd_sph_g_type,                     &
+     &                               spctl%sph_grid_type_ctl)
+      call init_chara_ctl_item_label(hd_r_grid_type,                    &
+     &                               spctl%radial_grid_type_ctl)
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_phi_symmetry, spctl%phi_symmetry_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_sph_truncate, spctl%ltr_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_ntheta_shell, spctl%ngrid_elevation_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_nphi_shell, spctl%ngrid_azimuth_ctl)
+      call init_int_ctl_item_label(hd_phi_symmetry,                     &
+     &                             spctl%phi_symmetry_ctl)
+      call init_int_ctl_item_label(hd_sph_truncate, spctl%ltr_ctl)
+      call init_int_ctl_item_label(hd_ntheta_shell,                     &
+     &                             spctl%ngrid_elevation_ctl)
+      call init_int_ctl_item_label(hd_nphi_shell,                       &
+     &                             spctl%ngrid_azimuth_ctl)
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_n_fluid_grid, spctl%num_fluid_grid_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_cheby_increment, spctl%increment_cheby_ctl)
+      call init_int_ctl_item_label(hd_n_fluid_grid,                     &
+     &                             spctl%num_fluid_grid_ctl)
+      call init_int_ctl_item_label(hd_cheby_increment,                  &
+     &                             spctl%increment_cheby_ctl)
 !
 !
-        call init_real_ctl_item_label                                   &
-     &     (hd_Min_radius, spctl%Min_radius_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_ICB_radius, spctl%ICB_radius_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_CMB_radius, spctl%CMB_radius_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_Max_radius, spctl%Max_radius_ctl)
+      call init_real_ctl_item_label(hd_Min_radius,                      &
+     &                              spctl%Min_radius_ctl)
+      call init_real_ctl_item_label(hd_ICB_radius,                      &
+     &                              spctl%ICB_radius_ctl)
+      call init_real_ctl_item_label(hd_CMB_radius,                      &
+     &                              spctl%CMB_radius_ctl)
+      call init_real_ctl_item_label(hd_Max_radius,                      &
+     &                              spctl%Max_radius_ctl)
 !
-        call init_real_ctl_item_label                                   &
-     &     (hd_shell_size, spctl%fluid_core_size_ctl)
-        call init_real_ctl_item_label                                   &
-     &     (hd_shell_ratio, spctl%ICB_to_CMB_ratio_ctl)
+      call init_real_ctl_item_label(hd_shell_size,                      &
+     &                              spctl%fluid_core_size_ctl)
+      call init_real_ctl_item_label(hd_shell_ratio,                     &
+     &                              spctl%ICB_to_CMB_ratio_ctl)
 !
-        call init_int_ctl_item_label                                    &
-     &     (hd_num_radial_grp, spctl%num_radial_layer_ctl)
-        call init_int_ctl_item_label                                    &
-     &     (hd_num_med_grp, spctl%num_med_layer_ctl)
+      call init_int_ctl_item_label(hd_num_radial_grp,                   &
+     &                             spctl%num_radial_layer_ctl)
+      call init_int_ctl_item_label(hd_num_med_grp,                      &
+     &                             spctl%num_med_layer_ctl)
 !
-        call init_int2_ctl_array_label                                  &
-     &     (hd_list_radial_grp, spctl%radial_layer_list_ctl)
-        call init_int2_ctl_array_label                                  &
-     &     (hd_list_med_grp, spctl%med_layer_list_ctl)
+      call init_int2_ctl_array_label(hd_list_radial_grp,                &
+     &                               spctl%radial_layer_list_ctl)
+      call init_int2_ctl_array_label(hd_list_med_grp,                   &
+     &                               spctl%med_layer_list_ctl)
 !
       end subroutine init_ctl_shell_define_label
 !

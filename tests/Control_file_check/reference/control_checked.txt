@@ -1,4 +1,5 @@
 !   Control block spherical_shell_ctl is read from: sph_lm63_r80c_6/control_resolution
+!     Control for shell_define_ctl is included.
 !   Control for cross_section_ctl No.    1 is read from: controls/control_section_cmb
 !     Control for surface_define is read from: controls/control_surface_CMB
 !     Control for output_field_define is included.

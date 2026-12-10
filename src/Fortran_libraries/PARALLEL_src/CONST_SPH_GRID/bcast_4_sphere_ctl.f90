@@ -63,7 +63,7 @@
       use t_ctl_data_4_sphere_model
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(sphere_data_control), intent(inout) :: spctl
@@ -103,7 +103,7 @@
 !
       call calypso_mpi_bcast_character(spctl%block_name,                &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(spctl%i_shell_def, 0)
+      call calypso_mpi_bcast_one_logical(spctl%flag_shell_def, 0)
 !
       end subroutine bcast_ctl_4_shell_define
 !

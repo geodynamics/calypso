@@ -19,10 +19,11 @@
 !!        logical, intent(inout) :: error_file
 !!
 !!      subroutine sel_write_ctl_gen_shell_grids                        &
-!!     &         (id_control, file_name, psph_ctl, level)
-!!      subroutine write_ctl_file_gen_shell_grids(id_control, file_name,&
-!!     &                                          psph_ctl)
+!!     &         (id_control, hd_block, file_name, psph_ctl, level)
+!!      subroutine write_ctl_file_gen_shell_grids(id_control, hd_block, &
+!!     &                                          file_name, psph_ctl)
 !!        integer(kind = kint), intent(in) :: id_control
+!!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(in) :: file_name
 !!        type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !!        integer(kind = kint), intent(inout) :: level
@@ -71,8 +72,8 @@
       character(len=kchara), parameter, private                         &
      &      :: hd_sph_shell = 'spherical_shell_ctl'
 !
-      private :: read_ctl_file_gen_shell_grids
       private :: write_ctl_file_gen_shell_grids
+      private :: read_ctl_file_gen_shell_grids
 !
 !   --------------------------------------------------------------------
 !
@@ -102,13 +103,14 @@
      &                                  file_name, error_file)
         if(error_file) return
         call read_ctl_file_gen_shell_grids(id_control+2, file_name,     &
-     &                                     hd_block, psph_ctl, c_buf)
+     &                                     hd_block, psph_ctl,          &
+     &                                     c_buf, error_file)
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
         call write_included_message(hd_block, c_buf%level)
         call read_parallel_shell_ctl                                    &
-     &     (id_control, hd_block, psph_ctl, c_buf)
+     &     (id_control, hd_block, psph_ctl, c_buf, error_file)
       end if
 !
       end subroutine sel_read_ctl_gen_shell_grids
@@ -116,13 +118,14 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_ctl_file_gen_shell_grids(id_control, file_name,   &
-     &          hd_block, psph_ctl, c_buf)
+     &          hd_block, psph_ctl, c_buf, error_file)
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
+      logical, intent(inout) :: error_file
 !
 !
       c_buf%level = c_buf%level + 1
@@ -135,9 +138,9 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_parallel_shell_ctl(id_control, hd_block,              &
-     &                               psph_ctl, c_buf)
+     &                               psph_ctl, c_buf, error_file)
         call read_parallel_shell_ctl(id_control, hd_sph_shell,          &
-     &                               psph_ctl, c_buf)
+     &                               psph_ctl, c_buf, error_file)
         if(psph_ctl%iflag_sph_shell .gt. 0) exit
       end do
 !
@@ -147,14 +150,15 @@
       end subroutine read_ctl_file_gen_shell_grids
 !
 ! -----------------------------------------------------------------------
-!   --------------------------------------------------------------------
+! -----------------------------------------------------------------------
 !
       subroutine sel_write_ctl_gen_shell_grids                          &
-     &         (id_control, file_name, psph_ctl, level)
+     &         (id_control, hd_block, file_name, psph_ctl, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
       character(len = kchara), intent(in) :: file_name
       type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !
@@ -162,30 +166,33 @@
 !
 !
       if(no_file_flag(file_name)) then
-        call write_parallel_shell_ctl(id_control, psph_ctl, level)
+        call write_parallel_shell_ctl(id_control, hd_block,             &
+     &                                psph_ctl, level)
       else if(id_control .eq. id_monitor) then
         write(*,'(4a)') '!  ', trim(psph_ctl%block_name),               &
      &           ' should be written to file ... ', trim(file_name)
-        call write_parallel_shell_ctl(id_control, psph_ctl, level)
+        call write_parallel_shell_ctl(id_control, hd_block,             &
+     &                                psph_ctl, level)
       else
         write(*,'(3a)') trim(psph_ctl%block_name),                      &
      &           ' is written to file ... ', trim(file_name)
         call write_file_name_for_ctl_line(id_control, level,            &
      &      psph_ctl%block_name, file_name)
-        call write_ctl_file_gen_shell_grids((id_control+2), file_name,  &
-     &                                      psph_ctl)
+        call write_ctl_file_gen_shell_grids((id_control+2), hd_block,   &
+     &                                       file_name, psph_ctl)
       end if
 !
       end subroutine sel_write_ctl_gen_shell_grids
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_ctl_file_gen_shell_grids(id_control, file_name,  &
-     &                                          psph_ctl)
+      subroutine write_ctl_file_gen_shell_grids(id_control, hd_block,   &
+     &                                          file_name, psph_ctl)
 !
       use delete_data_files
 !
       integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
       character(len = kchara), intent(in) :: file_name
       type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !
@@ -199,7 +206,8 @@
 !
       level = 0
       open(id_control, file = file_name)
-      call write_parallel_shell_ctl(id_control, psph_ctl, level)
+      call write_parallel_shell_ctl(id_control, hd_block,               &
+     &                              psph_ctl, level)
       close(id_control)
 !
       end subroutine write_ctl_file_gen_shell_grids
