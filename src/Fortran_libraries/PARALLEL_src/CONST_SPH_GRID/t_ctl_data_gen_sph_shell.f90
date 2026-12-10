@@ -109,7 +109,7 @@
       subroutine read_parallel_shell_ctl                                &
      &         (id_control, hd_block, psph_ctl, c_buf, error_file)
 !
-      use ctl_data_sphere_model_IO
+      use ctl_data_sphere_mdl_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
