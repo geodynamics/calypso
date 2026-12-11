@@ -147,7 +147,7 @@
       character(len=kchara), intent(in) :: file_name
       type(control_data_section_only), intent(in) :: sec_viz_ctl
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
       if(check_file_exist(file_name)) then
         write(*,*) 'File ', trim(file_name), ' exist. Continue?'
@@ -155,10 +155,10 @@
       end if
 !
       write(*,*) 'Write surfacing control file: ', trim(file_name)
-      level1 = 0
+      c_buf1%level = 0
       open (viz_ctl_file_code, file=file_name)
       call write_section_control_data                                   &
-     &   (viz_ctl_file_code, hd_viz_only_file, sec_viz_ctl, level1)
+     &   (viz_ctl_file_code, hd_viz_only_file, sec_viz_ctl, c_buf1)
       close(viz_ctl_file_code)
 !
       end subroutine write_control_file_section_only
@@ -204,8 +204,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_section_control_data                             &
-     &         (id_control, hd_block, sec_viz_ctl, level)
+      subroutine write_section_control_data(id_control, hd_block,       &
+     &                                      sec_viz_ctl, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -217,20 +217,23 @@
       character(len=kchara), intent(in) :: hd_block
       type(control_data_section_only), intent(in) :: sec_viz_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(sec_viz_ctl%i_viz_only_file .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_platforms                                      &
-     &   (id_control, hd_platform, sec_viz_ctl%sect_plt, level)
-      call write_control_time_step_data                                 &
-     &   (id_control, sec_viz_ctl%t_sect_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+      call write_control_platforms(id_control, hd_platform,             &
+     &                             sec_viz_ctl%sect_plt, c_buf%level)
+      call write_control_time_step_data(id_control,                     &
+     &                                  sec_viz_ctl%t_sect_ctl,         &
+     &                                  c_buf%level)
 !
-      call write_surfacing_controls                                     &
-     &   (id_control, hd_viz_ctl, sec_viz_ctl%surfacing_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      call write_surfacing_controls(id_control, hd_viz_ctl,             &
+     &                              sec_viz_ctl%surfacing_ctls, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_section_control_data
 !

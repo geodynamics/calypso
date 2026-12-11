@@ -6,11 +6,9 @@
 !   Control for cross_section_ctl No.    2 is read from: controls/control_section_z0
 !     Control for surface_define is included.
 !     Control block output_field_define is read from: controls/control_z_section_fields
-controls/control_z_section_fields
 !   Control for cross_section_ctl No.    3 is read from: controls/control_section_z0.3
 !     Control for surface_define is included.
 !     Control block output_field_define is read from: controls/control_z_section_fields
-controls/control_z_section_fields
 !   Control for cross_section_ctl No.    4 is read from: controls/control_section_icb
 !     Control for surface_define is read from: controls/control_surface_ICB
 !     Control for output_field_define is included.

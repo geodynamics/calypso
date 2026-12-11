@@ -53,6 +53,8 @@
          integer(kind = kint) :: level = 0
 !>     flag for end of file
          integer(kind = kint) :: iend = 0
+!>     flag for read file error
+         logical :: error_file = .FALSE.
       end type buffer_for_control
 !
 !   --------------------------------------------------------------------

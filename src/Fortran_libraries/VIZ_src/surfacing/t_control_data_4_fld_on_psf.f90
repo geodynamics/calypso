@@ -14,16 +14,15 @@
 !!        type(field_on_psf_ctl), intent(in) :: org_fld_on_iso_c
 !!        type(field_on_psf_ctl), intent(inout) :: new_fld_on_iso_c
 !!
-!!      subroutine read_fld_on_psf_control                              &
-!!     &         (id_control, hd_block, fld_on_psf_c, c_buf)
+!!      subroutine read_fld_on_psf_ctl_items(id_control,                &
+!!     &                                     fld_on_psf_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(field_on_psf_ctl), intent(inout) :: fld_on_psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_fld_on_psf_control                             &
-!!     &         (id_control, hd_block, fld_on_psf_c, level)
+!!      subroutine write_fld_on_psf_control(id_control,                 &
+!!     &                                    fld_on_psf_c, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(field_on_psf_ctl), intent(in) :: fld_on_psf_c
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -83,7 +82,7 @@
 !>        Structure for result type
         type(read_character_item) :: output_type_ctl
 !
-        integer (kind=kint) :: i_iso_result =    0
+        logical :: flag_field_on_psf = .FALSE.
       end type field_on_psf_ctl
 !
 !     3rd level for field_on_isosurf
@@ -112,13 +111,13 @@
       fld_on_psf_c%output_value_ctl%realvalue = 0.0d0
 !
       fld_on_psf_c%block_name = hd_block
-        call init_chara2_ctl_array_label                                &
-     &     (hd_iso_result_field, fld_on_psf_c%field_output_ctl)
+      call init_chara2_ctl_array_label(hd_iso_result_field,             &
+     &                                 fld_on_psf_c%field_output_ctl)
 !
-        call init_chara_ctl_item_label(hd_result_type,                  &
-     &      fld_on_psf_c%output_type_ctl)
-        call init_real_ctl_item_label(hd_result_value,                  &
-     &      fld_on_psf_c%output_value_ctl)
+      call init_chara_ctl_item_label(hd_result_type,                    &
+     &                               fld_on_psf_c%output_type_ctl)
+      call init_real_ctl_item_label(hd_result_value,                    &
+     &                              fld_on_psf_c%output_value_ctl)
 !
       end subroutine init_fld_on_psf_control
 !
@@ -136,7 +135,7 @@
       fld_on_psf_c%field_output_ctl%num =  0
       fld_on_psf_c%field_output_ctl%icou = 0
 !
-      fld_on_psf_c%i_iso_result =      0
+      fld_on_psf_c%flag_field_on_psf = .FALSE.
 !
       end subroutine dealloc_fld_on_psf_control
 !
@@ -156,64 +155,54 @@
       call dup_control_array_c2(org_fld_on_iso_c%field_output_ctl,      &
      &                          new_fld_on_iso_c%field_output_ctl)
 !
-      new_fld_on_iso_c%block_name =   org_fld_on_iso_c%block_name
-      new_fld_on_iso_c%i_iso_result = org_fld_on_iso_c%i_iso_result
+      new_fld_on_iso_c%block_name = org_fld_on_iso_c%block_name
+      new_fld_on_iso_c%flag_field_on_psf                                &
+     &                            = org_fld_on_iso_c%flag_field_on_psf
 !
       end subroutine dup_fld_on_psf_control
 !
 !  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
+!   --------------------------------------------------------------------
 !
-      subroutine read_fld_on_psf_control                                &
-     &         (id_control, hd_block, fld_on_psf_c, c_buf)
+      subroutine read_fld_on_psf_ctl_items(id_control,                  &
+     &                                     fld_on_psf_c, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(field_on_psf_ctl), intent(inout) :: fld_on_psf_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(fld_on_psf_c%i_iso_result .gt. 0) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_c2(id_control, hd_iso_result_field,       &
+     &                           fld_on_psf_c%field_output_ctl, c_buf)
+      call read_chara_ctl_type(c_buf, hd_result_type,                   &
+     &                         fld_on_psf_c%output_type_ctl)
+      call read_real_ctl_type(c_buf, hd_result_value,                   &
+     &                        fld_on_psf_c%output_value_ctl)
 !
-        call read_control_array_c2(id_control,                          &
-     &      hd_iso_result_field, fld_on_psf_c%field_output_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_result_type,                 &
-     &      fld_on_psf_c%output_type_ctl)
-!
-        call read_real_ctl_type(c_buf, hd_result_value,                 &
-     &      fld_on_psf_c%output_value_ctl)
-      end do
-      fld_on_psf_c%i_iso_result = 1
-!
-      end subroutine read_fld_on_psf_control
+      end subroutine read_fld_on_psf_ctl_items
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_fld_on_psf_control                               &
-     &         (id_control, hd_block, fld_on_psf_c, level)
+      subroutine write_fld_on_psf_control(id_control,                   &
+     &                                    fld_on_psf_c, level)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(field_on_psf_ctl), intent(in) :: fld_on_psf_c
+!
       integer(kind = kint), intent(inout) :: level
 !
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(fld_on_psf_c%i_iso_result .le. 0) return
+      if(fld_on_psf_c%flag_field_on_psf .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_result_type)
       maxlen = max(maxlen, len_trim(hd_result_value))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 fld_on_psf_c%block_name)
       call write_chara_ctl_type(id_control, level, maxlen,              &
      &    fld_on_psf_c%output_type_ctl)
 !
@@ -222,7 +211,8 @@
 !
       call write_control_array_c2(id_control, level,                    &
      &    fld_on_psf_c%field_output_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                fld_on_psf_c%block_name)
 !
       end subroutine write_fld_on_psf_control
 !

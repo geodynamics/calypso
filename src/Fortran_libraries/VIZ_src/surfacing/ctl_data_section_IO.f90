@@ -15,12 +15,12 @@
 !!        type(psf_ctl), intent(inout) :: psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout)  :: error_file
-!!      subroutine write_psf_control_data                               &
-!!     &         (id_control, hd_block, psf_c, level)
+!!      subroutine write_psf_control_data(id_control, hd_block,         &
+!!     &                                  psf_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(psf_ctl), intent(inout) :: psf_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!! example of control for Kemo's surface rendering
 !!
@@ -163,7 +163,7 @@
      &                                   psf_c, c_buf, error_file)
 !
       use ctl_file_section_def_IO
-      use ctl_file_field_on_psf_IO
+      use ctl_data_fld_on_psf_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
@@ -191,9 +191,9 @@
           if(error_file) return
         end if
 !
-        call sel_read_ctl_field_on_psf_file                             &
-     &     (id_control, hd_output_field, psf_c%fname_fld_on_psf,        &
-     &      psf_c%fld_on_psf_c, c_buf, error_file)
+        call sel_read_ctl_block_fld_on_psf(id_control, hd_output_field, &
+     &      psf_c%fname_fld_on_psf, psf_c%fld_on_psf_c,                 &
+     &      c_buf, error_file)
         if(error_file) return
 !
         call read_chara_ctl_type(c_buf, hd_psf_file_prefix,             &
@@ -212,18 +212,18 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_psf_control_data                                 &
-     &         (id_control, hd_block, psf_c, level)
+      subroutine write_psf_control_data(id_control, hd_block,           &
+     &                                  psf_c, c_buf)
 !
       use ctl_file_section_def_IO
-      use ctl_file_field_on_psf_IO
+      use ctl_data_fld_on_psf_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(psf_ctl), intent(in) :: psf_c
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -233,18 +233,21 @@
       maxlen = len_trim(hd_psf_file_prefix)
       maxlen = max(maxlen, len_trim(hd_psf_file_format))
 !
-      level =  write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    psf_c%psf_file_prefix_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    psf_c%psf_file_format_ctl)
+      c_buf%level =  write_begin_flag_for_ctl(id_control, c_buf%level,  &
+     &                                        hd_block)
+!
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          psf_c%psf_file_prefix_ctl)
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          psf_c%psf_file_format_ctl)
 !
       call sel_write_ctl_pvr_section_def(id_control, hd_surface_define, &
-     &    psf_c%fname_section_ctl, psf_c%psf_def_c, level)
-      call sel_write_ctl_field_on_psf_file(id_control, hd_output_field, &
-     &    psf_c%fname_fld_on_psf, psf_c%fld_on_psf_c, level)
+     &    psf_c%fname_section_ctl, psf_c%psf_def_c, c_buf%level)
+      call sel_write_ctl_block_fld_on_psf(id_control, hd_output_field,  &
+     &    psf_c%fname_fld_on_psf, psf_c%fld_on_psf_c, c_buf)
 !
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_psf_control_data
 !

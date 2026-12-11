@@ -14,12 +14,12 @@
 !!        type(iso_ctl), intent(inout) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_iso_control_data                               &
-!!     &         (id_control, hd_block, iso_c, level)
+!!      subroutine write_iso_control_data(id_control, hd_block,         &
+!!     &                                  iso_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(iso_ctl), intent(in) :: iso_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!     example of control for Kemo's surface rendering
@@ -117,7 +117,7 @@
      &                                   iso_c, c_buf, error_file)
 !
       use skip_comment_f
-      use ctl_file_field_on_psf_IO
+      use ctl_data_fld_on_psf_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -133,14 +133,14 @@
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_field_on_psf_file                             &
-     &     (id_control, hd_field_on_iso, iso_c%fname_fld_on_iso,        &
-     &      iso_c%fld_on_iso_c, c_buf, error_file)
+        call sel_read_ctl_block_fld_on_psf(id_control, hd_field_on_iso, &
+     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c,                 &
+     &      c_buf, error_file)
         if(error_file) return
 !
-        call sel_read_ctl_field_on_psf_file                             &
-     &     (id_control, hd_iso_result, iso_c%fname_fld_on_iso,          &
-     &      iso_c%fld_on_iso_c, c_buf, error_file)
+        call sel_read_ctl_block_fld_on_psf(id_control, hd_iso_result,   &
+     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c,                 &
+     &      c_buf, error_file)
         if(error_file) return
 !
         call read_iso_define_data                                       &
@@ -162,16 +162,17 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_iso_control_data                                 &
-     &         (id_control, hd_block, iso_c, level)
+      subroutine write_iso_control_data(id_control, hd_block,           &
+     &                                  iso_c, c_buf)
 !
       use write_control_elements
-      use ctl_file_field_on_psf_IO
+      use ctl_data_fld_on_psf_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(in) :: iso_c
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -181,17 +182,20 @@
       maxlen = len_trim(hd_isosurf_prefix)
       maxlen = max(maxlen, len_trim(hd_isosurf_format))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    iso_c%iso_file_head_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    iso_c%iso_file_format_ctl)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+!
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          iso_c%iso_file_head_ctl)
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+     &                          iso_c%iso_file_format_ctl)
 !
       call write_iso_define_data(id_control, hd_iso_define,             &
-     &                           iso_c%iso_def_c, level)
-      call sel_write_ctl_field_on_psf_file(id_control, hd_field_on_iso, &
-     &    iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &                           iso_c%iso_def_c, c_buf%level)
+      call sel_write_ctl_block_fld_on_psf(id_control, hd_field_on_iso,  &
+     &    iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_iso_control_data
 !

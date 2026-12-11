@@ -44,8 +44,8 @@
       write(id_monitor,'(a)') '!  '
       write(id_monitor,'(a)') '!  Checked control data'
       write(id_monitor,'(a)') '!  '
-      call write_sph_mhd_ctl_w_psf(id_monitor,                          &
-     &    MHD_ctl1, add_SMHD_ctl1, c_buf1%level)
+      call write_sph_mhd_ctl_w_psf                                      &
+     &   (id_monitor, MHD_ctl1, add_SMHD_ctl1, c_buf1)
 !
       stop '***** program finished *****'
 !

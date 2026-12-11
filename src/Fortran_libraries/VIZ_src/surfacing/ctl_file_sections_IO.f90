@@ -19,7 +19,7 @@
 !!        logical, intent(inout) :: error_file
 !!
 !!      subroutine write_files_4_psf_ctl                                &
-!!     &         (id_control, hd_block, psf_ctls, level)
+!!     &         (id_control, hd_block, psf_ctls, c_buf)
 !!      subroutine sel_write_control_4_psf_file(id_control, hd_block,   &
 !!     &          file_name, psf_ctl_struct, level)
 !!      subroutine write_control_4_psf_file(id_control, file_name,      &
@@ -29,7 +29,7 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(section_controls), intent(in) :: psf_ctls
 !!        type(psf_ctl), intent(in) :: psf_ctl_struct
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!    array cross_section_ctl
@@ -194,34 +194,36 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine write_files_4_psf_ctl                                  &
-     &         (id_control, hd_block, psf_ctls, level)
+      subroutine write_files_4_psf_ctl(id_control, hd_block,            &
+     &                                 psf_ctls, c_buf)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(section_controls), intent(in) :: psf_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
-      level = write_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_array_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
       do i = 1, psf_ctls%num_psf_ctl
         write(*,'(3a,i4)', ADVANCE='NO') '!  ', trim(hd_block),         &
      &                                   ' No. ', i
         call sel_write_control_4_psf_file(id_control, hd_block,         &
      &      psf_ctls%fname_psf_ctl(i), psf_ctls%psf_ctl_struct(i),      &
-     &      level)
+     &      c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                           c_buf%level, hd_block)
 !
       end subroutine write_files_4_psf_ctl
 !
 !   --------------------------------------------------------------------
 !
       subroutine sel_write_control_4_psf_file(id_control, hd_block,     &
-     &          file_name, psf_ctl_struct, level)
+     &          file_name, psf_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
@@ -232,21 +234,22 @@
       character(len = kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
       type(psf_ctl), intent(in) :: psf_ctl_struct
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(no_file_flag(file_name)) then
         write(*,'(a)') ' is included.'
         call write_psf_control_data(id_control, hd_block,               &
-     &                              psf_ctl_struct, level)
+     &                              psf_ctl_struct, c_buf)
       else if(id_control .eq. id_monitor) then
         write(*,'(2a)') ' should be written to file ... ',              &
      &                trim(file_name)
         call write_psf_control_data(id_control, hd_block,               &
-     &                              psf_ctl_struct, level)
+     &                              psf_ctl_struct, c_buf)
       else
         write(*,'(2a)') ' is written to file ... ', trim(file_name)
-        call write_file_name_for_ctl_line(id_control, level,            &
+        call write_file_name_for_ctl_line(id_control, c_buf%level,      &
      &                                    hd_block, file_name)
         call write_control_4_psf_file((id_control+2), file_name,        &
      &                                hd_block, psf_ctl_struct)
@@ -268,13 +271,13 @@
       character(len=kchara), intent(in) :: hd_block
       type(psf_ctl), intent(in) :: psf_ctl_struct
 !
-      integer(kind = kint) :: level
+      type(buffer_for_control) :: c_buf1
 !
 !
-      level = 0
+      c_buf1%level = 0
       open(id_control, file=file_name)
       call write_psf_control_data(id_control, hd_block,                 &
-     &                            psf_ctl_struct, level)
+     &                            psf_ctl_struct, c_buf1)
       close(id_control)
 !
       end subroutine write_control_4_psf_file

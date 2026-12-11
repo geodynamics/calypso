@@ -146,11 +146,11 @@
       logical, intent(inout) :: error_file
 !
 !
-      call select_read_control_block(id_control, hd_block, file_name,  &
-     &                               c_loc(spctl), c_buf, error_file,  &
-     &                               read_control_shell_items_c,       &
-     &                               init_shell_define_ctl_c,          &
-     &                               set_sphere_data_ctl_flag_c,       &
+      call select_read_control_block(id_control, hd_block, file_name,   &
+     &                               c_loc(spctl), c_buf, error_file,   &
+     &                               read_control_shell_items_c,        &
+     &                               init_shell_define_ctl_c,           &
+     &                               set_sphere_data_ctl_flag_c,        &
      &                               exit_sphere_data_ctl_flag_c)
 !
       end subroutine sel_read_ctl_file_shell_define

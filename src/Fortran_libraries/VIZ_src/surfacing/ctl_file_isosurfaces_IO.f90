@@ -18,8 +18,8 @@
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine write_files_4_iso_ctl                                &
-!!     &         (id_control, hd_block, iso_ctls, level)
+!!      subroutine write_files_4_iso_ctl(id_control, hd_block,          &
+!!     &                                 iso_ctls, c_buf)
 !!      subroutine sel_write_control_4_iso_file(id_control, hd_block,   &
 !!     &          file_name, iso_ctl_struct, level)
 !!      subroutine write_control_4_iso_file                             &
@@ -29,7 +29,7 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(isosurf_controls), intent(in) :: iso_ctls
 !!        type(iso_ctl), intent(in) :: iso_ctl_struct
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!    array isosurface_ctl     2
 !!      file   isosurface_ctl   'ctl_iso_p_n1e4'
@@ -56,6 +56,7 @@
       private :: hd_isosurf_ctl, hd_iso_ctl
 !
       private :: read_control_4_iso_file
+      private :: sel_write_control_4_iso_file
 !
 !   --------------------------------------------------------------------
 !
@@ -190,34 +191,39 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine write_files_4_iso_ctl                                  &
-     &         (id_control, hd_block, iso_ctls, level)
+      subroutine write_files_4_iso_ctl(id_control, hd_block,            &
+     &                                 iso_ctls, c_buf)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(isosurf_controls), intent(in) :: iso_ctls
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: i
 !
-      level = write_array_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_array_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+!
       do i = 1, iso_ctls%num_iso_ctl
         write(*,'(3a,i4)', ADVANCE='NO') '! ', trim(hd_block),          &
      &                                   ' No. ', i
         call sel_write_control_4_iso_file                               &
      &     (id_control, hd_block, iso_ctls%fname_iso_ctl(i),            &
-     &      iso_ctls%iso_ctl_struct(i), level)
+     &      iso_ctls%iso_ctl_struct(i), c_buf)
       end do
-      level = write_end_array_flag_for_ctl(id_control, level, hd_block)
+!
+      c_buf%level = write_end_array_flag_for_ctl(id_control,            &
+     &                                           c_buf%level, hd_block)
 !
       end subroutine write_files_4_iso_ctl
 !
 !   --------------------------------------------------------------------
 !
       subroutine sel_write_control_4_iso_file(id_control, hd_block,     &
-     &          file_name, iso_ctl_struct, level)
+     &          file_name, iso_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
@@ -228,22 +234,23 @@
       character(len = kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(in) :: iso_ctl_struct
-      integer(kind = kint), intent(inout) :: level
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(no_file_flag(file_name)) then
         write(*,'(a)') ' is included.'
         call write_iso_control_data(id_control, hd_block,               &
-     &                              iso_ctl_struct, level)
+     &                              iso_ctl_struct, c_buf)
       else if(id_control .eq. id_monitor) then
         write(*,'(2a)')                                                 &
      &            ' should be written to file ... ', trim(file_name)
         call write_iso_control_data(id_control, hd_block,               &
-     &                              iso_ctl_struct, level)
+     &                              iso_ctl_struct, c_buf)
       else
         write(*,'(3a)')  trim(hd_block),                                &
      &            ' is written to file ... ', trim(file_name)
-        call write_file_name_for_ctl_line(id_control, level,            &
+        call write_file_name_for_ctl_line(id_control, c_buf%level,      &
      &                                    hd_block, file_name)
         call write_control_4_iso_file((id_control+2), file_name,        &
      &                                hd_block, iso_ctl_struct)
@@ -265,13 +272,13 @@
       character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(in) :: iso_ctl_struct
 !
-      integer(kind = kint) :: level
+      type(buffer_for_control) :: c_buf1
 !
 !
-      level = 0
+      c_buf1%level = 0
       open(id_control, file=file_name)
-      call write_iso_control_data                                       &
-     &   (id_control, hd_block, iso_ctl_struct, level)
+      call write_iso_control_data(id_control, hd_block,                 &
+     &                            iso_ctl_struct, c_buf1)
       close(id_control)
 !
       end subroutine write_control_4_iso_file

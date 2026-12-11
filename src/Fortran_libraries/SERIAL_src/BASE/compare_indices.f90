@@ -78,7 +78,7 @@
 !$omp end parallel workshare
       size(1:numdir) = vmax(1:numdir) - vmin(1:numdir)
 !
-      scale = 0.0d0
+      scale = diff_limit**2
       do icomp = 1, numdir
         scale = scale + vmax(icomp)**2
       end do
@@ -93,7 +93,7 @@
           if((abs(diff) / scale) .gt. diff_limit) then
             write(*,*) icomp, '-component of ', trim(fld_name),         &
      &                ' at ', inod, ' is different: ', diff, ' data: ', &
-     &               d_fld2(inod,icomp), d_fld1(inod,icomp)
+     &               d_fld2(inod,icomp), d_fld1(inod,icomp), diff_limit, scale
             icount_error = icount_error + 1
           end if
         end do

@@ -15,12 +15,12 @@
 !!        type(sph_dynamo_section_controls), intent(inout) :: zm_sects
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
-!!      subroutine write_dynamo_sects_control                           &
-!!     &         (id_control, hd_block, zm_sects, level)
+!!      subroutine write_dynamo_sects_control(id_control, hd_block,     &
+!!     &                                      zm_sects, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_dynamo_section_controls), intent(in) :: zm_sects
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_dynamo_sects_control(zm_sects)
 !!        type(sph_dynamo_section_controls), intent(in) :: zm_sects
 !!
@@ -123,8 +123,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_dynamo_sects_control                             &
-     &         (id_control, hd_block, zm_sects, level)
+      subroutine write_dynamo_sects_control(id_control, hd_block,       &
+     &                                      zm_sects, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
@@ -133,20 +133,24 @@
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(sph_dynamo_section_controls), intent(in) :: zm_sects
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(zm_sects%i_viz_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       hd_block)
+!
       call write_crustal_filtering_ctl(id_control,                      &
-     &    zm_sects%crust_filter_ctl, level)
+     &    zm_sects%crust_filter_ctl, c_buf%level)
 !
       call write_single_sect_ctl(id_control, hd_zm_section,             &
-     &    zm_sects%zm_psf_ctls, level)
+     &    zm_sects%zm_psf_ctls, c_buf)
       call write_single_sect_ctl(id_control, hd_zRMS_section,           &
-     &    zm_sects%zRMS_psf_ctls, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &    zm_sects%zRMS_psf_ctls, c_buf)
+!
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      hd_block)
 !
       end subroutine write_dynamo_sects_control
 !
@@ -225,8 +229,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_single_sect_ctl                                  &
-     &          (id_control, hd_section, psf_ctls, level)
+      subroutine write_single_sect_ctl(id_control, hd_section,          &
+     &                                 psf_ctls, c_buf)
 !
       use t_control_data_sections
       use ctl_file_sections_IO
@@ -234,12 +238,12 @@
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_section
       type(section_controls), intent(in) :: psf_ctls
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(psf_ctls%num_psf_ctl .le. 0) return
       call sel_write_control_4_psf_file(id_control, hd_section,         &
-     &    psf_ctls%fname_psf_ctl(1), psf_ctls%psf_ctl_struct(1), level)
+     &    psf_ctls%fname_psf_ctl(1), psf_ctls%psf_ctl_struct(1), c_buf)
 !
       end subroutine write_single_sect_ctl
 !

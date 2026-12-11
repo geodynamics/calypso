@@ -152,7 +152,7 @@
 !
       use t_control_data_4_fld_on_psf
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -165,7 +165,8 @@
 !
       call calypso_mpi_bcast_character(fld_on_psf_c%block_name,         &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(fld_on_psf_c%i_iso_result, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (fld_on_psf_c%flag_field_on_psf, 0)
 !
       end subroutine bcast_fld_on_psf_control
 !
