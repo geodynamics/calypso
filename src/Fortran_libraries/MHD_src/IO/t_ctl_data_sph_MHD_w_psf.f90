@@ -214,17 +214,15 @@
      &     (id_control, hd_pick_sph, MHD_ctl%smonitor_ctl, c_buf)
 !
         call s_read_surfacing_controls(id_control, hd_viz_ctl,          &
-     &      add_SMHD_ctl%surfacing_ctls, c_buf, c_buf%error_file)
+     &      add_SMHD_ctl%surfacing_ctls, c_buf)
         if(c_buf%error_file) return
 !
-        call read_dynamo_sects_control                                  &
-     &     (id_control, hd_dynamo_viz_ctl, add_SMHD_ctl%zm_sects,       &
-     &      c_buf, c_buf%error_file)
+        call read_dynamo_sects_control(id_control, hd_dynamo_viz_ctl,   &
+     &                                 add_SMHD_ctl%zm_sects, c_buf)
         if(c_buf%error_file) return
 !
-        call read_dynamo_sects_control                                  &
-     &     (id_control, hd_zm_viz_ctl, add_SMHD_ctl%zm_sects,           &
-     &      c_buf, c_buf%error_file)
+        call read_dynamo_sects_control(id_control, hd_zm_viz_ctl,       &
+     &                                 add_SMHD_ctl%zm_sects, c_buf)
         if(c_buf%error_file) return
       end do
       MHD_ctl%i_mhd_ctl = 1

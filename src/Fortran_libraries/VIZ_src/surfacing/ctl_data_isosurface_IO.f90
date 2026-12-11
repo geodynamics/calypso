@@ -8,12 +8,11 @@
 !!@verbatim
 !!      subroutine init_iso_ctl_stract(hd_block, iso_c)
 !!      subroutine s_read_iso_control_data(id_control, hd_block,        &
-!!     &                                   iso_c, c_buf, error_file)
+!!     &                                   iso_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(iso_ctl), intent(inout) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine write_iso_control_data(id_control, hd_block,         &
 !!     &                                  iso_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
@@ -114,7 +113,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine s_read_iso_control_data(id_control, hd_block,          &
-     &                                   iso_c, c_buf, error_file)
+     &                                   iso_c, c_buf)
 !
       use skip_comment_f
       use ctl_data_fld_on_psf_IO_wrap
@@ -123,7 +122,6 @@
       character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(inout) :: iso_c
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
@@ -134,14 +132,12 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call sel_read_ctl_block_fld_on_psf(id_control, hd_field_on_iso, &
-     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c,                 &
-     &      c_buf, error_file)
-        if(error_file) return
+     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
+        if(c_buf%error_file) return
 !
         call sel_read_ctl_block_fld_on_psf(id_control, hd_iso_result,   &
-     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c,                 &
-     &      c_buf, error_file)
-        if(error_file) return
+     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
+        if(c_buf%error_file) return
 !
         call read_iso_define_data                                       &
      &     (id_control, hd_iso_define, iso_c%iso_def_c, c_buf)

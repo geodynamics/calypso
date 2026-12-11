@@ -8,16 +8,15 @@
 !!
 !!@verbatim
 !!      subroutine init_parallel_shell_ctl_label(hd_block, psph_ctl)
-!!      subroutine read_parallel_shell_ctl                              &
-!!     &         (id_control, hd_block, psph_ctl, c_buf, error_file)
+!!      subroutine read_parallel_shell_ctl(id_control, hd_block,        &
+!!     &                                   psph_ctl, c_buf)
 !!      subroutine read_parallel_shell_ctl_items(id_control, hd_block,  &
-!!     &                                    psph_ctl, c_buf, error_file)
+!!     &                                         psph_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
 !!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) ::                   error_file
 !!
 !!      subroutine write_parallel_shell_ctl(id_control, hd_block,       &
 !!     &                                    psph_ctl, level)
@@ -108,8 +107,8 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_parallel_shell_ctl                                &
-     &         (id_control, hd_block, psph_ctl, c_buf, error_file)
+      subroutine read_parallel_shell_ctl(id_control, hd_block,          &
+     &                                   psph_ctl, c_buf)
 !
       use ctl_data_sphere_mdl_IO_wrap
 !
@@ -118,7 +117,6 @@
 !
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) ::                   error_file
 !
 !
       if(psph_ctl%iflag_sph_shell .gt. 0) return
@@ -132,10 +130,12 @@
      &     (id_control, hd_FEM_mesh, psph_ctl%Fmesh_ctl, c_buf)
 !
         call sel_read_ctl_file_shell_define(id_control, hd_sph_def,     &
-     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
+     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
+        if(c_buf%error_file) return
+!
         call sel_read_ctl_file_shell_define(id_control, hd_shell_def,   &
-     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
-        if(error_file) return
+     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
+        if(c_buf%error_file) return
 !
         call read_control_shell_domain                                  &
      &     (id_control, hd_domains_sph, psph_ctl%sdctl, c_buf)
@@ -147,7 +147,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_parallel_shell_ctl_items(id_control, hd_block,    &
-     &                                    psph_ctl, c_buf, error_file)
+     &                                         psph_ctl, c_buf)
 !
       use ctl_data_sphere_mdl_IO_wrap
 !
@@ -156,17 +156,18 @@
 !
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) ::                   error_file
 !
 !
       call read_FEM_mesh_control(id_control, hd_FEM_mesh,               &
      &                           psph_ctl%Fmesh_ctl, c_buf)
 !
       call sel_read_ctl_file_shell_define(id_control, hd_sph_def,       &
-     &    psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
+     &    psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
+      if(c_buf%error_file) return
+!
       call sel_read_ctl_file_shell_define(id_control, hd_shell_def,     &
-     &    psph_ctl%spctl_file, psph_ctl%spctl, c_buf, error_file)
-      if(error_file) return
+     &    psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
+      if(c_buf%error_file) return
 !
       call read_control_shell_domain(id_control, hd_domains_sph,        &
      &                               psph_ctl%sdctl, c_buf)

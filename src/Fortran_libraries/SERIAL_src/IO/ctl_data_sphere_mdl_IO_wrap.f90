@@ -8,14 +8,12 @@
 !!
 !!@verbatim
 !!      subroutine sel_read_ctl_file_shell_define(id_control, hd_block, &
-!!     &                                          file_name, spctl,     &
-!!     &                                          c_buf, error_file)
+!!     &                                        file_name, spctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(sphere_data_control), intent(inout), target :: spctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!        logical, intent(inout) :: error_file
 !!      subroutine read_ctl_file_shell_define(id_control, file_name,    &
 !!     &                                      hd_block, spctl)
 !!      subroutine read_control_shell_define(id_control, hd_block,      &
@@ -132,8 +130,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine sel_read_ctl_file_shell_define(id_control, hd_block,   &
-     &                                          file_name, spctl,       &
-     &                                          c_buf, error_file)
+     &                                        file_name, spctl, c_buf)
 !
       use select_control_block_IO
 !
@@ -143,11 +140,10 @@
       character(len=kchara), intent(inout) :: file_name
       type(sphere_data_control), intent(inout), target :: spctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       call select_read_control_block(id_control, hd_block, file_name,   &
-     &                               c_loc(spctl), c_buf, error_file,   &
+     &                               c_loc(spctl), c_buf,               &
      &                               read_control_shell_items_c,        &
      &                               init_shell_define_ctl_c,           &
      &                               set_sphere_data_ctl_flag_c,        &

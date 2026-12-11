@@ -9,17 +9,15 @@
 !!
 !!@verbatim
 !!      subroutine select_read_control_block(id_ctl, hd_block,          &
-!!     &                                     file_name, ctl_item_c,     &
-!!     &                                     c_buf, error_file,         &
-!!     &                                     read_control_block_items,  &
-!!     &                                     init_control_block_label,  &
-!!     &                                     set_exit_block_flag,       &
-!!     &                                     exit_block_flag)
+!!     &                                   file_name, ctl_item_c, c_buf,&
+!!     &                                   read_control_block_items,    &
+!!     &                                   init_control_block_label,    &
+!!     &                                   set_exit_block_flag,         &
+!!     &                                   exit_block_flag)
 !!        integer(kind = kint), intent(in) ::        id_ctl
 !!        character(len=kchara), intent(in) ::       hd_block
 !!        character(len = kchara), intent(inout) ::  file_name
 !!        type(buffer_for_control), intent(inout) :: c_buf
-!!        logical, intent(inout) ::                  error_file
 !!        type(c_ptr) ::                             ctl_item_c
 !!        interface
 !!          subroutine read_control_block_items(id_ctl,                 &
@@ -81,12 +79,11 @@
 !   --------------------------------------------------------------------
 !
       subroutine select_read_control_block(id_ctl, hd_block,            &
-     &                                     file_name, ctl_item_c,       &
-     &                                     c_buf, error_file,           &
-     &                                     read_control_block_items,    &
-     &                                     init_control_block_label,    &
-     &                                     set_exit_block_flag,         &
-     &                                     exit_block_flag)
+     &                                   file_name, ctl_item_c, c_buf,  &
+     &                                   read_control_block_items,      &
+     &                                   init_control_block_label,      &
+     &                                   set_exit_block_flag,           &
+     &                                   exit_block_flag)
 !
       use m_precision
       use write_control_elements
@@ -98,7 +95,6 @@
       character(len=kchara), intent(in) ::        hd_block
       character(len = kchara), intent(inout) ::   file_name
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) ::                   error_file
       type(c_ptr) ::                              ctl_item_c
 !
 !
@@ -140,8 +136,8 @@
         file_name = third_word(c_buf)
 !
         call write_one_ctl_file_message(hd_block, c_buf%level,          &
-     &                                  file_name, error_file)
-        if(error_file) return
+     &                                  file_name, c_buf%error_file)
+        if(c_buf%error_file) return
         id_new = id_ctl + 2
         call read_control_file(id_new, file_name, hd_block, ctl_item_c, &
      &                         read_control_block_items,                &

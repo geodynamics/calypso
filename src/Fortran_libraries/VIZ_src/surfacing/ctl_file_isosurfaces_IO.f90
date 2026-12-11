@@ -8,8 +8,6 @@
 !!@verbatim
 !!      subroutine read_files_4_iso_ctl(id_control, hd_block,           &
 !!     &                                iso_ctls, c_buf, error_file)
-!!      subroutine sel_read_control_4_iso_file(id_control, hd_block,    &
-!!     &          file_name, iso_ctl_struct, c_buf, error_file)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
@@ -55,6 +53,7 @@
      &             :: hd_iso_ctl = 'isosurf_rendering'
       private :: hd_isosurf_ctl, hd_iso_ctl
 !
+      private :: sel_read_control_4_iso_file
       private :: read_control_4_iso_file
       private :: sel_write_control_4_iso_file
 !
@@ -65,7 +64,7 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_files_4_iso_ctl(id_control, hd_block,             &
-     &                                iso_ctls, c_buf, error_file)
+     &                                iso_ctls, c_buf)
 !
       use t_read_control_elements
       use ctl_data_isosurface_IO
@@ -77,7 +76,6 @@
 !
       type(isosurf_controls), intent(inout) :: iso_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
       integer(kind = kint) :: n_append
 !
@@ -98,9 +96,8 @@
      &       (hd_block, iso_ctls%num_iso_ctl, c_buf%level)
           call sel_read_control_4_iso_file(id_control, hd_block,        &
      &        iso_ctls%fname_iso_ctl(iso_ctls%num_iso_ctl),             &
-     &        iso_ctls%iso_ctl_struct(iso_ctls%num_iso_ctl),            &
-     &        c_buf, error_file)
-          if(error_file) return
+     &        iso_ctls%iso_ctl_struct(iso_ctls%num_iso_ctl), c_buf)
+          if(c_buf%error_file) return
         end if
       end do
 !
@@ -109,7 +106,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine sel_read_control_4_iso_file(id_control, hd_block,      &
-     &          file_name, iso_ctl_struct, c_buf, error_file)
+     &          file_name, iso_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use ctl_data_isosurface_IO
@@ -122,25 +119,24 @@
       character(len = kchara), intent(inout) :: file_name
       type(iso_ctl), intent(inout) :: iso_ctl_struct
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       if(check_file_flag(c_buf, hd_block)) then
         file_name = third_word(c_buf)
 !
-        call check_write_ctl_file_message(file_name, error_file)
-        if(error_file) return
+        call check_write_ctl_file_message(file_name, c_buf%error_file)
+        if(c_buf%error_file) return
 !
         call read_control_4_iso_file((id_control+2), file_name,         &
-     &      hd_block, iso_ctl_struct, c_buf, error_file)
-        if(error_file) return
+     &                               hd_block, iso_ctl_struct, c_buf)
+        if(c_buf%error_file) return
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
         write(*,'(a)') ' is included'
         call s_read_iso_control_data(id_control, hd_block,              &
-     &                               iso_ctl_struct, c_buf, error_file)
-        if(error_file) return
+     &                               iso_ctl_struct, c_buf)
+        if(c_buf%error_file) return
       end if
 !
       end subroutine sel_read_control_4_iso_file
@@ -148,7 +144,7 @@
 !   --------------------------------------------------------------------
 !
       subroutine read_control_4_iso_file(id_control, file_name,         &
-     &          hd_block, iso_ctl_struct, c_buf, error_file)
+     &          hd_block, iso_ctl_struct, c_buf)
 !
       use t_read_control_elements
       use t_control_data_4_iso
@@ -159,7 +155,6 @@
       character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(inout) :: iso_ctl_struct
       type(buffer_for_control), intent(inout) :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       c_buf%level = c_buf%level + 1
@@ -170,16 +165,16 @@
         if(c_buf%iend .gt. 0) exit
 !
         call s_read_iso_control_data(id_control, hd_block,              &
-     &                               iso_ctl_struct, c_buf, error_file)
-        if(error_file) return
+     &                               iso_ctl_struct, c_buf)
+        if(c_buf%error_file) return
 !
         call s_read_iso_control_data(id_control, hd_isosurf_ctl,        &
-     &                               iso_ctl_struct, c_buf, error_file)
-        if(error_file) return
+     &                               iso_ctl_struct, c_buf)
+        if(c_buf%error_file) return
 !
         call s_read_iso_control_data(id_control, hd_iso_ctl,            &
-     &                               iso_ctl_struct, c_buf, error_file)
-        if(error_file) return
+     &                               iso_ctl_struct, c_buf)
+        if(c_buf%error_file) return
         if(iso_ctl_struct%i_iso_ctl .gt. 0) exit
       end do
       close(id_control)

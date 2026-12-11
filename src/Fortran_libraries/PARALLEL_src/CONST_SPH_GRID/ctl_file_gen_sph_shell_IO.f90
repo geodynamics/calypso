@@ -9,8 +9,6 @@
 !!@verbatim
 !!      subroutine sel_read_ctl_gen_shell_grids(id_control, hd_block,   &
 !!     &          file_name, psph_ctl, c_buf)
-!!      subroutine read_ctl_file_gen_shell_grids(id_control, file_name, &
-!!     &          hd_block, psph_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len = kchara), intent(inout) :: file_name
@@ -101,29 +99,27 @@
      &                                  file_name, c_buf%error_file)
         if(c_buf%error_file) return
         call read_ctl_file_gen_shell_grids(id_control+2, file_name,     &
-     &                                     hd_block, psph_ctl,          &
-     &                                     c_buf, c_buf%error_file)
+     &                                     hd_block, psph_ctl, c_buf)
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
         call write_included_message(hd_block, c_buf%level)
-        call read_parallel_shell_ctl                                    &
-     &     (id_control, hd_block, psph_ctl, c_buf, c_buf%error_file)
+        call read_parallel_shell_ctl(id_control, hd_block,              &
+     &                               psph_ctl, c_buf)
       end if
 !
       end subroutine sel_read_ctl_gen_shell_grids
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_ctl_file_gen_shell_grids(id_control, file_name,   &
-     &          hd_block, psph_ctl, c_buf, error_file)
+      subroutine read_ctl_file_gen_shell_grids                          &
+     &         (id_control, file_name, hd_block, psph_ctl, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
-      logical, intent(inout) :: error_file
 !
 !
       c_buf%level = c_buf%level + 1
@@ -136,9 +132,9 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
         call read_parallel_shell_ctl(id_control, hd_block,              &
-     &                               psph_ctl, c_buf, error_file)
+     &                               psph_ctl, c_buf)
         call read_parallel_shell_ctl(id_control, hd_sph_shell,          &
-     &                               psph_ctl, c_buf, error_file)
+     &                               psph_ctl, c_buf)
         if(psph_ctl%iflag_sph_shell .gt. 0) exit
       end do
 !
