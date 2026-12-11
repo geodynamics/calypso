@@ -68,16 +68,15 @@
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
 !
-      logical :: error_file = .FALSE.
       type(buffer_for_control) :: c_buf1
 !
 !
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       c_buf1%level = 0
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,          &
-     &      add_SMHD_ctl, c_buf1, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
+        call read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,           &
+     &                                    add_SMHD_ctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
 !
@@ -102,16 +101,14 @@
       character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
 !
-      logical :: error_file = .FALSE.
       type(buffer_for_control) :: c_buf1
 !
 !
-      error_file = .FALSE.
+      c_buf1%error_file = .FALSE.
       c_buf1%level = 0
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_noviz(file_name, MHD_ctl,           &
-     &                                    c_buf1, error_file)
-        if(error_file) call calypso_mpi_abort(ierr_file,                &
+        call read_control_4_sph_MHD_noviz(file_name, MHD_ctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
 !
