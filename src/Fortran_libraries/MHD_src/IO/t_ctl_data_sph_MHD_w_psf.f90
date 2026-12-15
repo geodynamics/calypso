@@ -176,7 +176,7 @@
       use ctl_data_sph_monitor_IO
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -199,7 +199,7 @@
         call read_control_platforms                                     &
      &     (id_control, hd_org_data, MHD_ctl%org_plt, c_buf)
 !
-        call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
+        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
      &      MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
 !
@@ -238,7 +238,7 @@
       use ctl_data_sph_monitor_IO
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
 !
       use write_control_elements
 !
@@ -258,8 +258,8 @@
       call write_control_platforms(id_control, hd_org_data,             &
      &                             MHD_ctl%org_plt, c_buf%level)
 !
-      call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
-     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf%level)
+      call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
+     &    MHD_ctl%fname_psph, MHD_ctl%psph_ctl, c_buf)
 !
       call write_sph_mhd_model(id_control, MHD_ctl%model_ctl,           &
      &                         c_buf%level)
@@ -290,7 +290,6 @@
       use ctl_data_sph_monitor_IO
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
-      use ctl_file_gen_sph_shell_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(mhd_simulation_control), intent(inout) :: MHD_ctl

@@ -235,7 +235,7 @@
       &                                   mgd_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -269,10 +269,10 @@
         call read_newrst_control                                        &
      &     (id_control, hd_newrst_magne, mgd_ctl, c_buf)
 !
-        call sel_read_ctl_gen_shell_grids(id_control, hd_orgsph_shell,  &
+        call sel_read_ctl_block_sph_grids(id_control, hd_orgsph_shell,  &
      &      mgd_ctl%fname_src_psph_ctl,  mgd_ctl%src_psph_ctl, c_buf)
         if(c_buf%error_file) return
-        call sel_read_ctl_gen_shell_grids(id_control, hd_newsph_shell,  &
+        call sel_read_ctl_block_sph_grids(id_control, hd_newsph_shell,  &
      &      mgd_ctl%fname_asbl_psph_ctl, mgd_ctl%asbl_psph_ctl, c_buf)
         if(c_buf%error_file) return
 !

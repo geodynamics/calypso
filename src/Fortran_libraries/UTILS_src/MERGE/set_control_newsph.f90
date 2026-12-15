@@ -156,7 +156,7 @@
 !
 !   set spherical shell parameters
 !
-      if(mgd_ctl%src_psph_ctl%iflag_sph_shell .gt. 0) then
+      if(mgd_ctl%src_psph_ctl%flag_sph_shell) then
         org_sph_maker%make_SPH_flag =    .TRUE.
         org_sph_maker%mesh_output_flag = .FALSE.
 !

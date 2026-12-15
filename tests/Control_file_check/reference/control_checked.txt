@@ -1,22 +1,22 @@
 !   Control block spherical_shell_ctl is read from: sph_lm63_r80c_6/control_resolution
-!     Control for shell_define_ctl is included.
-!   Control for cross_section_ctl No.    1 is read from: controls/control_section_cmb
-!     Control for surface_define is read from: controls/control_surface_CMB
-!     Control for output_field_define is included.
-!   Control for cross_section_ctl No.    2 is read from: controls/control_section_z0
-!     Control for surface_define is included.
+!     Control block shell_define_ctl is included.
+!   Control block cross_section_ctl No.    1 is read from: controls/control_section_cmb
+!     Control block surface_define is read from: controls/control_surface_CMB
+!     Control block output_field_define is included.
+!   Control block cross_section_ctl No.    2 is read from: controls/control_section_z0
+!     Control block surface_define is included.
 !     Control block output_field_define is read from: controls/control_z_section_fields
-!   Control for cross_section_ctl No.    3 is read from: controls/control_section_z0.3
-!     Control for surface_define is included.
+!   Control block cross_section_ctl No.    3 is read from: controls/control_section_z0.3
+!     Control block surface_define is included.
 !     Control block output_field_define is read from: controls/control_z_section_fields
-!   Control for cross_section_ctl No.    4 is read from: controls/control_section_icb
-!     Control for surface_define is read from: controls/control_surface_ICB
-!     Control for output_field_define is included.
-!   Control for isosurface_ctl No.    1 is read from: controls/control_isosurf_t0.25
-!     Control for field_on_isosurf is included.
-!   Control for zonal_mean_section_ctl No.    1 is read from: controls/control_zonal_mean
-!     Control for surface_define is read from: controls/control_surface_y0
-!     Control for output_field_define is included.
+!   Control block cross_section_ctl No.    4 is read from: controls/control_section_icb
+!     Control block surface_define is read from: controls/control_surface_ICB
+!     Control block output_field_define is included.
+!   Control block isosurface_ctl No.    1 is read from: controls/control_isosurf_t0.25
+!     Control block field_on_isosurf is included.
+!   Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
+!     Control block surface_define is read from: controls/control_surface_y0
+!     Control block output_field_define is included.
 !  
 !  Checked control data
 !  
@@ -30,7 +30,7 @@ begin  MHD_control
     restart_file_fmt_ctl            merged_bin_gz
     field_file_fmt_ctl              merged_VTK_gz
   end  data_files_def
-!  spherical_shell_ctl should be written to file ... sph_lm63_r80c_6/control_resolution
+! Control block spherical_shell_ctl should be written to file ... sph_lm63_r80c_6/control_resolution
   begin  spherical_shell_ctl
     begin  num_domain_ctl
       num_radial_domain_ctl                         2
@@ -197,7 +197,7 @@ begin  MHD_control
       end  induction
     end  coefficients_ctl
     begin  temperature_define
-      ref_temp_ctl                       none
+      ref_temp_ctl                none
     end  temperature_define
   end  model
   begin  control
@@ -225,9 +225,9 @@ begin  MHD_control
     end  time_loop_ctl
   end  control
   begin  sph_monitor_ctl
-    volume_average_prefix           'monitor/sph_ave_volume'
-    volume_pwr_spectr_prefix        'monitor/sph_pwr_volume'
-    volume_pwr_spectr_format        gzip
+    volume_average_prefix              'monitor/sph_ave_volume'
+    volume_pwr_spectr_prefix           'monitor/sph_pwr_volume'
+    volume_pwr_spectr_format           gzip
     begin  gauss_coefficient_ctl
       gauss_coefs_prefix          'monitor/gauss_coefs_Re'
       gauss_coefs_format          gzip
@@ -237,19 +237,19 @@ begin  MHD_control
         pick_gauss_coef_degree_ctl                     3
       end  array  pick_gauss_coef_degree_ctl
     end  gauss_coefficient_ctl
-    nusselt_number_prefix           'monitor/Nusselt'
-    nusselt_number_format           gzip
-    nusselt_number_prefix           'monitor/Nusselt'
-    nusselt_number_format           gzip
+    nusselt_number_prefix              'monitor/Nusselt'
+    nusselt_number_format              gzip
+    nusselt_number_prefix              'monitor/Nusselt'
+    nusselt_number_format              gzip
     array  fields_on_circle_ctl
     end  array  fields_on_circle_ctl
   end  sph_monitor_ctl
   begin  visual_control
     array  cross_section_ctl
-!  cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
+!  cross_section_ctl No.    1! Control block cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
       begin  cross_section_ctl
-        section_file_prefix            'sections/cmb'
-        section_file_format          PSF_gz
+        section_file_prefix      'sections/cmb'
+        section_file_format      PSF_gz
 !  surface_define should be written to file ... controls/control_surface_CMB
         begin  surface_define
           section_method      equation
@@ -266,6 +266,7 @@ begin  MHD_control
             coefs_ctl  const      -2.366700000000000E+000
           end  array  coefs_ctl
         end  surface_define
+! Control block output_field_define is included.
         begin  output_field_define
           array  output_field
             output_field  temperature               scalar
@@ -276,10 +277,10 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
+!  cross_section_ctl No.    2! Control block cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
       begin  cross_section_ctl
-        section_file_prefix            'sections/equator'
-        section_file_format          UDT_gz
+        section_file_prefix      'sections/equator'
+        section_file_format      UDT_gz
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -295,7 +296,7 @@ begin  MHD_control
             coefs_ctl  const       0.000000000000000E+000
           end  array  coefs_ctl
         end  surface_define
-!  output_field_define should be written to file ... controls/control_z_section_fields
+! Control block output_field_define should be written to file ... controls/control_z_section_fields
         begin  output_field_define
           array  output_field
             output_field  temperature     scalar
@@ -307,10 +308,10 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
+!  cross_section_ctl No.    3! Control block cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
       begin  cross_section_ctl
-        section_file_prefix            'sections/z0.3'
-        section_file_format          UDT_gzip
+        section_file_prefix      'sections/z0.3'
+        section_file_format      UDT_gzip
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -326,7 +327,7 @@ begin  MHD_control
             coefs_ctl  const      -3.000000000000000E-001
           end  array  coefs_ctl
         end  surface_define
-!  output_field_define should be written to file ... controls/control_z_section_fields
+! Control block output_field_define should be written to file ... controls/control_z_section_fields
         begin  output_field_define
           array  output_field
             output_field  temperature     scalar
@@ -338,10 +339,10 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
+!  cross_section_ctl No.    4! Control block cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
       begin  cross_section_ctl
-        section_file_prefix            'sections/icb'
-        section_file_format          UDT_gz
+        section_file_prefix      'sections/icb'
+        section_file_format      UDT_gz
 !  surface_define should be written to file ... controls/control_surface_ICB
         begin  surface_define
           section_method      equation
@@ -358,6 +359,7 @@ begin  MHD_control
             coefs_ctl  const      -2.900000000000000E-001
           end  array  coefs_ctl
         end  surface_define
+! Control block output_field_define is included.
         begin  output_field_define
           array  output_field
             output_field  magnetic_field  spherical_vector
@@ -368,10 +370,10 @@ begin  MHD_control
       end  cross_section_ctl
     end  array  cross_section_ctl
     array  isosurface_ctl
-! isosurface_ctl No.    1 should be written to file ... controls/control_isosurf_t0.25
+! Control block isosurface_ctl No.    1 should be written to file ... controls/control_isosurf_t0.25
       begin  isosurface_ctl
         isosurface_file_prefix      'isosurfaces/iso_temp'
-        isosurface_file_format       VTK_gz
+        isosurface_file_format      VTK_gz
         begin  isosurf_define
           isosurf_field          temperature
           isosurf_component      scalar
@@ -380,6 +382,7 @@ begin  MHD_control
             isosurf_area_ctl      outer_core
           end  array  isosurf_area_ctl
         end  isosurf_define
+! Control block field_on_isosurf is included.
         begin  field_on_isosurf
           array  output_field
             output_field  velocity        vector
@@ -393,10 +396,10 @@ begin  MHD_control
     begin  crustal_filtering_ctl
       truncation_degree_ctl                    13
     end  crustal_filtering_ctl
- should be written to file ... controls/control_zonal_mean
+! Control block zonal_mean_section_ctl No.    1 should be written to file ... controls/control_zonal_mean
     begin  zonal_mean_section_ctl
-      section_file_prefix            'sections/zm_y0'
-      section_file_format          PSF_gz
+      section_file_prefix      'sections/zm_y0'
+      section_file_format      PSF_gz
 !  surface_define should be written to file ... controls/control_surface_y0
       begin  surface_define
         section_method      equation
@@ -413,6 +416,7 @@ begin  MHD_control
           coefs_ctl  const       0.000000000000000E+000
         end  array  coefs_ctl
       end  surface_define
+! Control block output_field_define is included.
       begin  output_field_define
         array  output_field
           output_field  temperature                 scalar

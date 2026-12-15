@@ -63,7 +63,7 @@
 !   set spherical shell parameters
 !
       ierr = 0
-      if(psph_ctl%iflag_sph_shell .gt. 0) then
+      if(psph_ctl%flag_sph_shell) then
         sph_maker%make_SPH_flag = .TRUE.
         sph_maker%mesh_output_flag = .TRUE.
 !

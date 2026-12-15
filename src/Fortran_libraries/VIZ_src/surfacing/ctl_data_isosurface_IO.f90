@@ -9,14 +9,13 @@
 !!      subroutine init_iso_ctl_stract(hd_block, iso_c)
 !!      subroutine s_read_iso_control_data(id_control, hd_block,        &
 !!     &                                   iso_c, c_buf)
+!!      subroutine read_iso_control_items(id_control, iso_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(iso_ctl), intent(inout) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_iso_control_data(id_control, hd_block,         &
-!!     &                                  iso_c, c_buf)
+!!      subroutine write_iso_control_data(id_control, iso_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(iso_ctl), intent(in) :: iso_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
@@ -125,47 +124,63 @@
 !
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(iso_c%i_iso_ctl.gt.0) return
+      if(iso_c%flag_iso_ctl) return
       do
         call load_one_line_from_control(id_control, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call sel_read_ctl_block_fld_on_psf(id_control, hd_field_on_iso, &
-     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_ctl_block_fld_on_psf(id_control, hd_iso_result,   &
-     &      iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_iso_define_data                                       &
-     &     (id_control, hd_iso_define, iso_c%iso_def_c, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_isosurf_prefix,              &
-     &      iso_c%iso_file_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_isosurf_format,              &
-     &      iso_c%iso_file_format_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_iso_file_head,               &
-     &      iso_c%iso_file_head_ctl)
-        call read_chara_ctl_type(c_buf, hd_iso_out_type,                &
-     &      iso_c%iso_file_format_ctl)
+        call read_iso_control_items(id_control, iso_c, c_buf)
       end do
-      iso_c%i_iso_ctl = 1
+      iso_c%flag_iso_ctl = .TRUE.
 !
       end subroutine s_read_iso_control_data
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_iso_control_data(id_control, hd_block,           &
-     &                                  iso_c, c_buf)
+      subroutine read_iso_control_items(id_control, iso_c, c_buf)
+!
+      use skip_comment_f
+      use ctl_data_fld_on_psf_IO_wrap
+!
+      integer(kind = kint), intent(in) :: id_control
+      type(iso_ctl), intent(inout) :: iso_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call sel_read_ctl_block_fld_on_psf(id_control, hd_field_on_iso, &
+     &                                   iso_c%fname_fld_on_iso,      &
+     &                                   iso_c%fld_on_iso_c, c_buf)
+      if(c_buf%error_file) return
+!
+      call sel_read_ctl_block_fld_on_psf(id_control, hd_iso_result,   &
+     &                                   iso_c%fname_fld_on_iso,      &
+     &                                   iso_c%fld_on_iso_c, c_buf)
+      if(c_buf%error_file) return
+!
+      call read_iso_define_data(id_control, hd_iso_define,            &
+     &                          iso_c%iso_def_c, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_isosurf_prefix,              &
+     &                         iso_c%iso_file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_isosurf_format,              &
+     &                         iso_c%iso_file_format_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_iso_file_head,               &
+     &                         iso_c%iso_file_head_ctl)
+      call read_chara_ctl_type(c_buf, hd_iso_out_type,                &
+     &                         iso_c%iso_file_format_ctl)
+!
+      end subroutine read_iso_control_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_iso_control_data(id_control, iso_c, c_buf)
 !
       use write_control_elements
       use ctl_data_fld_on_psf_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(iso_ctl), intent(in) :: iso_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -173,13 +188,13 @@
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(iso_c%i_iso_ctl .le. 0) return
+      if(iso_c%flag_iso_ctl .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_isosurf_prefix)
       maxlen = max(maxlen, len_trim(hd_isosurf_format))
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control,                &
-     &                                       c_buf%level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       iso_c%block_name)
 !
       call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &                          iso_c%iso_file_head_ctl)
@@ -190,8 +205,8 @@
      &                           iso_c%iso_def_c, c_buf%level)
       call sel_write_ctl_block_fld_on_psf(id_control, hd_field_on_iso,  &
      &    iso_c%fname_fld_on_iso, iso_c%fld_on_iso_c, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
-     &                                      c_buf%level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      iso_c%block_name)
 !
       end subroutine write_iso_control_data
 !
@@ -207,12 +222,12 @@
       call init_iso_define_control(hd_iso_define, iso_c%iso_def_c)
       call init_fld_on_psf_control(hd_field_on_iso, iso_c%fld_on_iso_c)
 !
-        call init_chara_ctl_item_label(hd_isosurf_prefix,               &
-     &      iso_c%iso_file_head_ctl)
-        call init_chara_ctl_item_label(hd_iso_file_head,                &
-     &      iso_c%iso_file_head_ctl)
-        call init_chara_ctl_item_label(hd_isosurf_format,               &
-     &      iso_c%iso_file_format_ctl)
+      call init_chara_ctl_item_label(hd_isosurf_prefix,                 &
+     &                               iso_c%iso_file_head_ctl)
+      call init_chara_ctl_item_label(hd_iso_file_head,                  &
+     &                               iso_c%iso_file_head_ctl)
+      call init_chara_ctl_item_label(hd_isosurf_format,                 &
+     &                               iso_c%iso_file_format_ctl)
 !
       end subroutine init_iso_ctl_stract
 !

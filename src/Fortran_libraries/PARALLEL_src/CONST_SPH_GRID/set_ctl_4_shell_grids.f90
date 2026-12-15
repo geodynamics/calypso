@@ -197,9 +197,12 @@
           added_radial_grp%nlayer = added_radial_grp%nlayer - 1
         else
           icou = icou + 1
-          added_radial_grp%istart(icou) = spctl%radial_grp_ctl%ivec(i)
-          added_radial_grp%iend(icou) =   spctl%radial_grp_ctl%ivec(i)
-          added_radial_grp%name(icou) =   spctl%radial_grp_ctl%c_tbl(i)
+          added_radial_grp%ist_lgrp(icou)                               &
+     &          = spctl%radial_grp_ctl%ivec(i)
+          added_radial_grp%iend_lgrp(icou)                              &
+     &          = spctl%radial_grp_ctl%ivec(i)
+          added_radial_grp%name_lgrp(icou)                              &
+     &          = spctl%radial_grp_ctl%c_tbl(i)
         end if
       end do
 !
@@ -329,8 +332,8 @@
         write(*,*) 'icou, kr_sph_boundary, sph_bondary_name',           &
      &             added_radial_grp%nlayer
         do icou = 1, added_radial_grp%nlayer
-          write(*,*) icou, added_radial_grp%istart(icou),               &
-     &               trim(added_radial_grp%name(icou))
+          write(*,*) icou, added_radial_grp%ist_lgrp(icou),             &
+     &               trim(added_radial_grp%name_lgrp(icou))
         end do
       end if
 !

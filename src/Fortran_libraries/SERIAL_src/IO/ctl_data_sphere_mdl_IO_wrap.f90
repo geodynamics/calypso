@@ -15,9 +15,7 @@
 !!        type(sphere_data_control), intent(inout), target :: spctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine read_ctl_file_shell_define(id_control, file_name,    &
-!!     &                                      hd_block, spctl)
-!!      subroutine read_control_shell_define(id_control, hd_block,      &
-!!     &                                     spctl, c_buf)
+!!     &                                      hd_block, spctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
@@ -113,9 +111,13 @@
       use iso_c_binding
 !
       use m_precision
+      use m_constants
       use t_ctl_data_4_sphere_model
 !
       implicit  none
+!
+      private :: read_ctl_file_shell_define_c
+      private :: read_ctl_data_shell_define_c
 !
       private :: set_sphere_data_ctl_flag_c
       private :: exit_sphere_data_ctl_flag_c
@@ -142,19 +144,17 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(id_control, hd_block, file_name,   &
-     &                               c_loc(spctl), c_buf,               &
-     &                               read_control_shell_items_c,        &
-     &                               init_shell_define_ctl_c,           &
-     &                               set_sphere_data_ctl_flag_c,        &
-     &                               exit_sphere_data_ctl_flag_c)
+      call select_read_control_block(iminus, id_control, hd_block,      &
+     &                               file_name, c_loc(spctl), c_buf,    &
+     &                               read_ctl_file_shell_define_c,      &
+     &                               read_ctl_data_shell_define_c)
 !
       end subroutine sel_read_ctl_file_shell_define
 !
 !  ---------------------------------------------------------------------
 !
       subroutine read_ctl_file_shell_define(id_control, file_name,      &
-     &                                      hd_block, spctl)
+     &                                      hd_block, spctl, c_buf)
 !
       use control_file_IO_wrapper
 !
@@ -163,38 +163,13 @@
       character(len=kchara), intent(in) :: hd_block
 !
       type(sphere_data_control), intent(inout), target :: spctl
-!
-!
-      call read_control_file(id_control, file_name,                     &
-     &                       hd_block, c_loc(spctl),                    &
-     &                       read_control_shell_items_c,                &
-     &                       init_shell_define_ctl_c,                   &
-     &                       set_sphere_data_ctl_flag_c,                &
-     &                       exit_sphere_data_ctl_flag_c)
-!
-      end subroutine read_ctl_file_shell_define
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine read_control_shell_define(id_control, hd_block,        &
-     &                                     spctl, c_buf)
-!
-      use control_block_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(sphere_data_control), intent(inout), target :: spctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_block_loop(id_control, hd_block,                &
-     &                             c_loc(spctl), c_buf,                 &
-     &                             read_control_shell_items_c,          &
-     &                             set_sphere_data_ctl_flag_c,          &
-     &                             exit_sphere_data_ctl_flag_c)
+      call read_ctl_file_shell_define_c(id_control, file_name,          &
+     &                                  hd_block, c_loc(spctl), c_buf)
 !
-      end subroutine read_control_shell_define
+      end subroutine read_ctl_file_shell_define
 !
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
@@ -212,9 +187,10 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-     call select_write_control_block(id_control, hd_block, file_name,   &
-    &                                c_loc(spctl), c_buf,               &
-    &                                write_control_shell_define_c)
+     call select_write_control_block(iminus, id_control, hd_block,      &
+    &                                file_name, c_loc(spctl), c_buf,    &
+    &                                write_control_shell_define_c,      &
+    &                                exit_sphere_data_ctl_flag_c)
 !
       end subroutine sel_write_ctl_file_shell_define
 !
@@ -238,26 +214,72 @@
 !  ---------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine set_sphere_data_ctl_flag_c(flag, c_spctl)
+      subroutine read_ctl_file_shell_define_c(id_control, file_name,    &
+     &                                        hd_block, blk_ptr, c_buf)
+!
+      use control_file_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: file_name
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_file(id_control, file_name,                     &
+     &                       hd_block, blk_ptr, c_buf,                  &
+     &                       read_ctl_data_shell_define_c,              &
+     &                       init_shell_define_ctl_c,                   &
+     &                       exit_sphere_data_ctl_flag_c)
+!
+      end subroutine read_ctl_file_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_ctl_data_shell_define_c(id_control, hd_block,     &
+     &                                        blk_ptr, c_buf)
+!
+      use control_block_IO_wrapper
+!
+      integer(kind = kint), intent(in) :: id_control
+      character(len=kchara), intent(in) :: hd_block
+!
+      type(buffer_for_control), intent(inout)  :: c_buf
+      type(c_ptr) :: blk_ptr
+!
+!
+      call read_control_block_loop(id_control, hd_block,                &
+     &                             blk_ptr, c_buf,                      &
+     &                             read_control_shell_items_c,          &
+     &                             set_sphere_data_ctl_flag_c,          &
+     &                             exit_sphere_data_ctl_flag_c)
+!
+      end subroutine read_ctl_data_shell_define_c
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine set_sphere_data_ctl_flag_c(flag, blk_ptr)
 !
       logical, intent(in) :: flag
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       spctl%flag_shell_def = flag
 !
       end subroutine set_sphere_data_ctl_flag_c
 !
 !  ---------------------------------------------------------------------
 !
-      logical function exit_sphere_data_ctl_flag_c(c_spctl)
+      logical function exit_sphere_data_ctl_flag_c(blk_ptr)
 !
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       exit_sphere_data_ctl_flag_c = spctl%flag_shell_def
 !
       end function exit_sphere_data_ctl_flag_c
@@ -265,17 +287,17 @@
 !  ---------------------------------------------------------------------
 !
       subroutine read_control_shell_items_c(id_control,                 &
-     &                                      c_spctl, c_buf)
+     &                                      blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call read_control_shell_items(id_control, spctl, c_buf)
 !
       end subroutine read_control_shell_items_c
@@ -283,33 +305,33 @@
 !  ---------------------------------------------------------------------
 !
       subroutine write_control_shell_define_c(id_control,               &
-     &                                        c_spctl, c_buf)
+     &                                        blk_ptr, c_buf)
 !
       use ctl_data_sphere_model_IO
 !
       integer(kind = kint), intent(in) :: id_control
       type(buffer_for_control), intent(inout)  :: c_buf
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call write_control_shell_define(id_control, spctl, c_buf%level)
 !
       end subroutine write_control_shell_define_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine init_shell_define_ctl_c(hd_block, c_spctl)
+      subroutine init_shell_define_ctl_c(hd_block, blk_ptr)
 !
       use ctl_data_sphere_model_IO
 !
       character(len=kchara), intent(in) :: hd_block
-      type(c_ptr) :: c_spctl
+      type(c_ptr) :: blk_ptr
 !
       type(sphere_data_control), pointer :: spctl
 !
-      call c_f_pointer(c_spctl, spctl)
+      call c_f_pointer(blk_ptr, spctl)
       call init_ctl_shell_define_label(hd_block, spctl)
 !
       end subroutine init_shell_define_ctl_c

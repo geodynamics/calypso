@@ -37,7 +37,7 @@
       use t_ctl_data_gen_sph_shell
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_4_platform_ctl
 !
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
@@ -45,9 +45,9 @@
 !
       call calypso_mpi_bcast_character(psph_ctl%block_name,             &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(psph_ctl%iflag_sph_shell, 0)
+      call calypso_mpi_bcast_one_logical(psph_ctl%flag_sph_shell, 0)
 !
-      if(psph_ctl%iflag_sph_shell .eq. 0) return
+      if(psph_ctl%flag_sph_shell .eqv. .FALSE.) return
 !
       call bcast_FEM_mesh_control(psph_ctl%Fmesh_ctl)
       call bcast_ctl_4_shell_define(psph_ctl%spctl)

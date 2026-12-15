@@ -120,17 +120,18 @@
 !
       do inum = 1, r_layer_grp%nlayer
         call set_stack_sph_grp_by_list(icou,                            &
-     &      r_layer_grp%istart(inum), r_layer_grp%iend(inum),           &
+     &      r_layer_grp%ist_lgrp(inum), r_layer_grp%iend_lgrp(inum),    &
      &      sph_rtp%nidx_rtp(1), sph_rtp%idx_gl_1d_rtp_r,               &
-     &      r_layer_grp%name(inum), radial_rtp_grp%num_grp,             &
+     &      r_layer_grp%name_lgrp(inum), radial_rtp_grp%num_grp,        &
      &      radial_rtp_grp%istack_grp, radial_rtp_grp%grp_name)
       end do
 !
       do inum = 1, added_radial_grp%nlayer
         call set_stack_sph_grp_by_list(icou,                            &
-     &      added_radial_grp%istart(inum), added_radial_grp%iend(inum), &
+     &      added_radial_grp%ist_lgrp(inum),                            &
+     &      added_radial_grp%iend_lgrp(inum),                           &
      &      sph_rtp%nidx_rtp(1), sph_rtp%idx_gl_1d_rtp_r,               &
-     &      added_radial_grp%name(inum), radial_rtp_grp%num_grp,        &
+     &      added_radial_grp%name_lgrp(inum), radial_rtp_grp%num_grp,   &
      &      radial_rtp_grp%istack_grp, radial_rtp_grp%grp_name)
       end do
 !
@@ -202,9 +203,10 @@
 !
       do inum = 1, added_radial_grp%nlayer
         call set_stack_sph_grp_direct(icou,                             &
-     &      added_radial_grp%istart(inum), added_radial_grp%iend(inum), &
+     &      added_radial_grp%ist_lgrp(inum),                            &
+     &      added_radial_grp%iend_lgrp(inum),                           &
      &      sph_rj%ist_rj(1), sph_rj%ied_rj(1),                         &
-     &      added_radial_grp%name(inum), radial_rj_grp%num_grp,         &
+     &      added_radial_grp%name_lgrp(inum), radial_rj_grp%num_grp,    &
      &      radial_rj_grp%istack_grp, radial_rj_grp%grp_name)
       end do
 !
@@ -227,9 +229,10 @@
       icou = 0
       do inum = 1, med_layer_grp%nlayer
         call set_stack_sph_grp_direct                                   &
-     &     (icou, med_layer_grp%istart(inum), med_layer_grp%iend(inum), &
+     &     (icou, med_layer_grp%ist_lgrp(inum),                         &
+     &      med_layer_grp%iend_lgrp(inum),                              &
      &      sph_rtp%ist_rtp(2), sph_rtp%ied_rtp(2),                     &
-     &      med_layer_grp%name(inum), theta_rtp_grp%num_grp,            &
+     &      med_layer_grp%name_lgrp(inum), theta_rtp_grp%num_grp,       &
      &      theta_rtp_grp%istack_grp, theta_rtp_grp%grp_name)
       end do
 !

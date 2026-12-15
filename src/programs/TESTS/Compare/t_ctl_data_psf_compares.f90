@@ -80,20 +80,21 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control, izero, c_buf1)
       if(my_rank .eq. 0) then
-        open(id_control, file = fname_ctl_psf_compare, status='old')
+        open(c_buf1%id_file, file=fname_ctl_psf_compare, status='old')
         do
           call load_one_line_from_control                               &
-     &       (id_control, hd_compare_psf_file, c_buf1)
+     &       (c_buf1%id_file, hd_compare_psf_file, c_buf1)
           if(c_buf1%iend .gt. 0) exit
 !
           call read_ctl_data_psf_compares                               &
-     &       (id_control, hd_compare_psf_file, psf_compares, c_buf1)
+     &       (c_buf1%id_file, hd_compare_psf_file,                      &
+     &        psf_compares, c_buf1)
 !
           if(psf_compares%i_psf_compare_list .gt. 0) exit
         end do
-        close(id_control)
+        close(c_buf1%id_file)
       end if
       if(c_buf1%iend .gt. 0) stop 'control file is broken'
 !

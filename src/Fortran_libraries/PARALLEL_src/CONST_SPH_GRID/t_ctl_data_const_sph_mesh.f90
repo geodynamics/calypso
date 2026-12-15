@@ -105,7 +105,7 @@
       character(len=kchara), intent(in) :: file_name
       type(sph_mesh_generation_ctl), intent(in) :: gen_SPH_ctl
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
       if(check_file_exist(file_name)) then
@@ -114,10 +114,11 @@
       end if
 !
       write(*,*) 'Write control file: ', trim(file_name)
-      open(control_file_code, file = file_name, status='old' )
+      open(control_file_code, file = file_name, status='old')
+      c_buf1%level = 1
       call write_sph_shell_define_ctl                                   &
      &   (control_file_code, gen_SPH_ctl%hd_mesh_generation,            &
-     &    gen_SPH_ctl, level1)
+     &    gen_SPH_ctl, c_buf1)
       close(control_file_code)
 !
       end subroutine write_control_4_const_shell
@@ -129,7 +130,7 @@
      &                                     gen_SPH_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -151,7 +152,7 @@
         call read_control_platforms                                     &
      &     (id_control, hd_platform, gen_SPH_ctl%plt, c_buf)
 !
-        call sel_read_ctl_gen_shell_grids(id_control, hd_sph_shell,     &
+        call sel_read_ctl_block_sph_grids(id_control, hd_sph_shell,     &
      &      gen_SPH_ctl%fname_psph, gen_SPH_ctl%psph_ctl, c_buf)
         if(c_buf%error_file) return
       end do
@@ -161,27 +162,31 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_shell_define_ctl                             &
-     &         (id_control, hd_block, gen_SPH_ctl, level)
+      subroutine write_sph_shell_define_ctl(id_control, hd_block,       &
+     &                                      gen_SPH_ctl, c_buf)
 !
       use ctl_data_platforms_IO
-      use ctl_file_gen_sph_shell_IO
+      use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
       type(sph_mesh_generation_ctl), intent(in) :: gen_SPH_ctl
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(gen_SPH_ctl%i_sph_mesh_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level = write_begin_flag_for_ctl(id_control,                &
+     &                                       c_buf%level, hd_block)
+!
       call write_control_platforms                                      &
-     &   (id_control, hd_platform, gen_SPH_ctl%plt, level)
-      call sel_write_ctl_gen_shell_grids(id_control, hd_sph_shell,      &
-     &    gen_SPH_ctl%fname_psph, gen_SPH_ctl%psph_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+     &   (id_control, hd_platform, gen_SPH_ctl%plt, c_buf%level)
+      call sel_write_ctl_block_sph_grids(id_control, hd_sph_shell,      &
+     &    gen_SPH_ctl%fname_psph, gen_SPH_ctl%psph_ctl, c_buf)
+!
+      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
+     &                                      c_buf%level, hd_block)
 !
       end subroutine write_sph_shell_define_ctl
 !

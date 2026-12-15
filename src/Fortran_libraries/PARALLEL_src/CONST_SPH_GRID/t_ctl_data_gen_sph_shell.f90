@@ -8,9 +8,7 @@
 !!
 !!@verbatim
 !!      subroutine init_parallel_shell_ctl_label(hd_block, psph_ctl)
-!!      subroutine read_parallel_shell_ctl(id_control, hd_block,        &
-!!     &                                   psph_ctl, c_buf)
-!!      subroutine read_parallel_shell_ctl_items(id_control, hd_block,  &
+!!      subroutine read_parallel_shell_ctl_items(id_control,            &
 !!     &                                         psph_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
@@ -18,10 +16,9 @@
 !!        type(parallel_sph_shell_control), intent(inout) :: psph_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
-!!      subroutine write_parallel_shell_ctl(id_control, hd_block,       &
+!!      subroutine write_parallel_shell_ctl(id_control,                 &
 !!     &                                    psph_ctl, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -85,7 +82,7 @@
         type(sphere_domain_control) :: sdctl
 !
 !>        Integer flag to defined spherical shell
-        integer (kind=kint) :: iflag_sph_shell = 0
+        logical :: flag_sph_shell = .FALSE.
       end type parallel_sph_shell_control
 !
 !   Labels
@@ -107,52 +104,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_parallel_shell_ctl(id_control, hd_block,          &
-     &                                   psph_ctl, c_buf)
-!
-      use ctl_data_sphere_mdl_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(parallel_sph_shell_control), intent(inout) :: psph_ctl
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(psph_ctl%iflag_sph_shell .gt. 0) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
-!
-        call read_FEM_mesh_control                                      &
-     &     (id_control, hd_FEM_mesh, psph_ctl%Fmesh_ctl, c_buf)
-!
-        call sel_read_ctl_file_shell_define(id_control, hd_sph_def,     &
-     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
-        if(c_buf%error_file) return
-!
-        call sel_read_ctl_file_shell_define(id_control, hd_shell_def,   &
-     &      psph_ctl%spctl_file, psph_ctl%spctl, c_buf)
-        if(c_buf%error_file) return
-!
-        call read_control_shell_domain                                  &
-     &     (id_control, hd_domains_sph, psph_ctl%sdctl, c_buf)
-      end do
-      psph_ctl%iflag_sph_shell = 1
-!
-      end subroutine read_parallel_shell_ctl
-!
-!   --------------------------------------------------------------------
-!
-      subroutine read_parallel_shell_ctl_items(id_control, hd_block,    &
+      subroutine read_parallel_shell_ctl_items(id_control,              &
      &                                         psph_ctl, c_buf)
 !
       use ctl_data_sphere_mdl_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -176,29 +133,30 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_parallel_shell_ctl(id_control, hd_block,         &
+      subroutine write_parallel_shell_ctl(id_control,                   &
      &                                    psph_ctl, level)
 !
       use ctl_data_sphere_model_IO
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(parallel_sph_shell_control), intent(in) :: psph_ctl
 !
       integer(kind = kint), intent(inout) :: level
 !
 !
-      if(psph_ctl%iflag_sph_shell .le. 0) return
+      if(psph_ctl%flag_sph_shell .eqv. .FALSE.) return
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
+      level = write_begin_flag_for_ctl(id_control, level,               &
+     &                                 psph_ctl%block_name)
       call write_FEM_mesh_control                                       &
      &   (id_control, psph_ctl%Fmesh_ctl, level)
       call write_control_shell_domain                                   &
      &   (id_control, psph_ctl%sdctl, level)
       call write_control_shell_define                                   &
      &   (id_control, psph_ctl%spctl, level)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      level =  write_end_flag_for_ctl(id_control, level,                &
+     &                                psph_ctl%block_name)
 !
       end subroutine write_parallel_shell_ctl
 !
@@ -226,7 +184,7 @@
       type(parallel_sph_shell_control), intent(inout) :: psph_ctl
 !
 !
-      psph_ctl%iflag_sph_shell = 0
+      psph_ctl%flag_sph_shell = .FALSE.
 !
       call reset_FEM_mesh_control(psph_ctl%Fmesh_ctl)
       call dealloc_control_shell_define(psph_ctl%spctl)

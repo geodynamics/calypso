@@ -26,7 +26,7 @@
 !!    begin surface_define
 !!      section_method    equation
 !!  
-!!      array coefs_ctl  10
+!!      array coefs_ctl
 !!        coefs_ctl  x2     1.0
 !!        coefs_ctl  y2     1.0
 !!        coefs_ctl  z2     0.0
@@ -39,15 +39,15 @@
 !!        coefs_ctl  const  1.0
 !!      end array coefs_ctl
 !!  
-!!      array section_area_ctl 1
-!!        section_area_ctl   outer_core   end
+!!      array section_area_ctl
+!!        section_area_ctl   outer_core
 !!      end array section_area_ctl
 !!    end surface_define
 !!  
 !!    begin output_field_define
-!!      array  output_field   2
-!!        output_field    velocity         vector   end
-!!        output_field    magnetic_field   radial   end
+!!      array  output_field
+!!        output_field    velocity         vector
+!!        output_field    magnetic_field   radial
 !!      end  array output_field
 !!    end output_field_define
 !!  end  cross_section_ctl
@@ -151,9 +151,7 @@
         type(read_character_item) :: psf_file_format_ctl
 !
 !     Top level
-        integer (kind=kint) :: i_psf_ctl = 0
-!     2nd level for cross_section_ctl
-        integer (kind=kint) :: i_output_field =   0
+        logical :: flag_psf_ctl = .FALSE.
       end type psf_ctl
 !
 !  ---------------------------------------------------------------------
@@ -173,8 +171,7 @@
       psf_c%psf_file_prefix_ctl%iflag = 0
       psf_c%psf_file_format_ctl%iflag = 0
 !
-      psf_c%i_psf_ctl =        0
-      psf_c%i_output_field =   0
+      psf_c%flag_psf_ctl = .FALSE.
 !
       end subroutine dealloc_cont_dat_4_psf
 !
@@ -199,8 +196,7 @@
       new_psf_c%fname_section_ctl = org_psf_c%fname_section_ctl
       new_psf_c%fname_fld_on_psf =  org_psf_c%fname_fld_on_psf
       new_psf_c%block_name =        org_psf_c%block_name
-      new_psf_c%i_psf_ctl =         org_psf_c%i_psf_ctl
-      new_psf_c%i_output_field =    org_psf_c%i_output_field
+      new_psf_c%flag_psf_ctl =      org_psf_c%flag_psf_ctl
 !
       end subroutine dup_control_4_psf
 !

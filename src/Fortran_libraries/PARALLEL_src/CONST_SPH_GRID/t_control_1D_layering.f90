@@ -28,11 +28,11 @@
 !>        Number of groups
         integer(kind = kint) :: nlayer
 !>        global start address
-        integer(kind = kint), allocatable :: istart(:)
+        integer(kind = kint), allocatable :: ist_lgrp(:)
 !>        global end address
-        integer(kind = kint), allocatable :: iend(:)
+        integer(kind = kint), allocatable :: iend_lgrp(:)
 !>        name of group
-        character(len = kchara), allocatable :: name(:)
+        character(len = kchara), allocatable :: name_lgrp(:)
       end type layering_group_list
 !
 ! -----------------------------------------------------------------------
@@ -48,13 +48,13 @@
 !
 !
       layering%nlayer = num_layer
-      allocate(layering%istart(layering%nlayer))
-      allocate(layering%iend(layering%nlayer))
-      allocate(layering%name(layering%nlayer))
+      allocate(layering%ist_lgrp(layering%nlayer))
+      allocate(layering%iend_lgrp(layering%nlayer))
+      allocate(layering%name_lgrp(layering%nlayer))
 !
       if(layering%nlayer .le. 0) return
-      layering%istart = 0
-      layering%iend =   0
+      layering%ist_lgrp =  0
+      layering%iend_lgrp = 0
 !
       end subroutine alloc_layering_group
 !
@@ -65,8 +65,9 @@
       type(layering_group_list), intent(inout) :: layering
 !
 !
-      deallocate(layering%istart, layering%iend)
-      deallocate(layering%name)
+      deallocate(layering%ist_lgrp)
+      deallocate(layering%iend_lgrp)
+      deallocate(layering%name_lgrp)
 !
       end subroutine dealloc_layering_group
 !
@@ -89,17 +90,17 @@
       call alloc_layering_group(layer_list_ctl%num, layering)
 !
       do i = 1, layering%nlayer
-        layering%name(i) = append_index(i, name_prefix)
-        layering%istart(i) =  layer_list_ctl%int1(i)
-        layering%iend(i) =    layer_list_ctl%int2(i)
+        layering%name_lgrp(i) = append_index(i, name_prefix)
+        layering%ist_lgrp(i) =  layer_list_ctl%int1(i)
+        layering%iend_lgrp(i) = layer_list_ctl%int2(i)
       end do
 !
       end subroutine set_group_by_layering_list
 !
 !   --------------------------------------------------------------------
 !
-      subroutine set_group_by_equidivide                                &
-     &         (name_prefix, istart, iend, num_layer_ctl, layering)
+      subroutine set_group_by_equidivide(name_prefix, istart, iend,      &
+     &                                   num_layer_ctl, layering)
 !
       use t_control_array_integer
       use set_parallel_file_name
@@ -121,9 +122,9 @@
      &   istack_tmp, max_tmp)
 !
       do i = 1, layering%nlayer
-        layering%name(i) = append_index(i, name_prefix)
-        layering%istart(i) =  istack_tmp(i-1) + 1
-        layering%iend(i) =    istack_tmp(i)
+        layering%name_lgrp(i) = append_index(i, name_prefix)
+        layering%ist_lgrp(i) =  istack_tmp(i-1) + 1
+        layering%iend_lgrp(i) = istack_tmp(i)
       end do
       deallocate(istack_tmp)
 !
