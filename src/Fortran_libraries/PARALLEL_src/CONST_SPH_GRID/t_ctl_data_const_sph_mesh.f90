@@ -11,13 +11,12 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_control_4_const_shell(file_name,                &
-!!     &                                      gen_SPH_ctl, c_buf)
-!!        character(len=kchara), intent(in) :: file_name
+!!      subroutine read_control_4_const_shell(gen_SPH_ctl, c_buf)
 !!        type(sph_mesh_generation_ctl), intent(inout) :: gen_SPH_ctl
-!!      subroutine write_control_4_const_shell(file_name, gen_SPH_ctl)
-!!        character(len=kchara), intent(in) :: file_name
+!!        type(buffer_for_control), intent(inout) :: c_buf
+!!      subroutine write_control_4_const_shell(gen_SPH_ctl, c_buf)
 !!        type(sph_mesh_generation_ctl), intent(in) :: gen_SPH_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
 !
       module t_ctl_data_const_sph_mesh
@@ -33,8 +32,6 @@
 !
       implicit none
 !
-!
-      integer(kind=kint), parameter, private :: control_file_code = 11
 !
       type sph_mesh_generation_ctl
 !>        Block name
@@ -67,30 +64,27 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_4_const_shell(file_name,                  &
-     &                                      gen_SPH_ctl, c_buf)
-!
-      character(len=kchara), intent(in) :: file_name
+      subroutine read_control_4_const_shell(gen_SPH_ctl, c_buf)
 !
       type(sph_mesh_generation_ctl), intent(inout) :: gen_SPH_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
-      open(control_file_code, file = file_name, status='old')
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
 !
       do
         call load_one_line_from_control                                 &
-     &     (control_file_code, gen_SPH_ctl%hd_mesh_generation, c_buf)
+     &     (c_buf%id_file, gen_SPH_ctl%hd_mesh_generation, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_shell_define_ctl(control_file_code,               &
+        call read_sph_shell_define_ctl(c_buf%id_file,                   &
      &      gen_SPH_ctl%hd_mesh_generation, gen_SPH_ctl, c_buf)
         if(c_buf%error_file) return
         if(gen_SPH_ctl%i_sph_mesh_ctl .gt. 0) exit
       end do
 !
-      close(control_file_code)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
 !
@@ -98,28 +92,28 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine write_control_4_const_shell(file_name, gen_SPH_ctl)
+      subroutine write_control_4_const_shell(gen_SPH_ctl, c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(sph_mesh_generation_ctl), intent(in) :: gen_SPH_ctl
 !
-      type(buffer_for_control) :: c_buf1
+      type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write control file: ', trim(file_name)
-      open(control_file_code, file = file_name, status='old')
-      c_buf1%level = 1
+      c_buf%level = c_buf%level + 1
+      write(*,*) 'Write control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file=c_buf%file_name, status='old')
       call write_sph_shell_define_ctl                                   &
-     &   (control_file_code, gen_SPH_ctl%hd_mesh_generation,            &
-     &    gen_SPH_ctl, c_buf1)
-      close(control_file_code)
+     &   (c_buf%id_file, gen_SPH_ctl%hd_mesh_generation,                &
+     &    gen_SPH_ctl, c_buf)
+      close(c_buf%id_file)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine write_control_4_const_shell
 !

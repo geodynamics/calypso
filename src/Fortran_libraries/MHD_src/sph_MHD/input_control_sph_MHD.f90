@@ -21,6 +21,12 @@
 !!      subroutine input_control_4_SPH_MHD_nosnap                       &
 !!     &         (ctl_file_name, MHD_files, MHD_ctl, MHD_step,          &
 !!     &          SPH_model, SPH_WK, SPH_MHD)
+!!
+!!      subroutine save_control_4_sph_MHD_w_psf(file_name, MHD_ctl,     &
+!!     &                                        add_SMHD_ctl)
+!!      subroutine save_control_4_sph_MHD_noviz(file_name, MHD_ctl)
+!!        character(len=kchara), intent(in) :: file_name
+!!        type(mhd_simulation_control), intent(in) :: MHD_ctl
 !!@endverbatim
 !
 !
@@ -47,6 +53,8 @@
 !
       implicit none
 !
+      integer(kind = kint), parameter, private :: id_control_MHD = 11
+!
 ! ----------------------------------------------------------------------
 !
       contains
@@ -71,17 +79,18 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_MHD, file_name,           &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,           &
-     &                                    add_SMHD_ctl, c_buf1)
+        call read_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,        &
+     &                                    c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
-      end if
 !
-      if(c_buf1%iend .gt. 0) then
-        call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, trim(file_name))
+        if(c_buf1%iend .gt. 0) then
+          write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, e_message)
+        end if
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)
@@ -104,21 +113,70 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(id_control_MHD, file_name,           &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_4_sph_MHD_noviz(file_name, MHD_ctl, c_buf1)
+        call read_control_4_sph_MHD_noviz(MHD_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
+!
+        if(c_buf1%level .gt. 0) then
+          write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
+          call calypso_MPI_abort(ierr_file, e_message)
+       end if
       end if
 !
       call bcast_sph_mhd_control_data(MHD_ctl)
 !
-      if(c_buf1%level .gt. 0) then
-        call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, trim(file_name))
+      end subroutine load_control_4_sph_MHD_noviz
+!
+! ----------------------------------------------------------------------
+! ----------------------------------------------------------------------
+!
+      subroutine save_control_4_sph_MHD_w_psf(file_name, MHD_ctl,       &
+     &                                        add_SMHD_ctl)
+!
+      use m_error_IDs
+      use t_ctl_data_MHD
+      use t_ctl_data_sph_MHD_w_psf
+      use t_read_control_elements
+!
+      character(len=kchara), intent(in) :: file_name
+      type(mhd_simulation_control), intent(inout) :: MHD_ctl
+      type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_control_MHD, file_name,           &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,       &
+     &                                    c_buf1)
       end if
 !
-      end subroutine load_control_4_sph_MHD_noviz
+      end subroutine save_control_4_sph_MHD_w_psf
+!
+! ----------------------------------------------------------------------
+!
+      subroutine save_control_4_sph_MHD_noviz(file_name, MHD_ctl)
+!
+      use m_error_IDs
+      use t_ctl_data_MHD
+!
+      character(len=kchara), intent(in) :: file_name
+      type(mhd_simulation_control), intent(in) :: MHD_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(id_control_MHD, file_name,           &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_4_sph_MHD_noviz(MHD_ctl, c_buf1)
+      end if
+!
+      end subroutine save_control_4_sph_MHD_noviz
 !
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------

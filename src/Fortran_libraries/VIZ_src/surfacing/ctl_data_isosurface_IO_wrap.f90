@@ -21,7 +21,6 @@
 !!      subroutine sel_write_ctl_file_isosurface(icount, id_ctl,        &
 !!     &                                         hd_block, file_name,   &
 !!     &                                         iso_c, c_buf)
-!!      subroutine write_ctl_file_isosurface(id_ctl, file_name, iso_c)
 !!        integer(kind = kint), intent(in) :: icount
 !!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
@@ -139,39 +138,18 @@
       end subroutine sel_write_ctl_file_isosurface
 !
 !  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
-      subroutine write_ctl_file_isosurface(id_ctl, file_name, iso_c)
+      subroutine read_ctl_file_isosurface_c(hd_block, blk_ptr, c_buf)
 !
       use control_file_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
-      type(iso_ctl), intent(in), target :: iso_c
-!
-!
-      call write_control_file(id_ctl, file_name, c_loc(iso_c),          &
-     &                        write_isosurface_ctl_c)
-!
-      end subroutine write_ctl_file_isosurface
-!
-!  ---------------------------------------------------------------------
-!  ---------------------------------------------------------------------
-!
-      subroutine read_ctl_file_isosurface_c(id_ctl, file_name,          &
-     &                                      hd_block, blk_ptr, c_buf)
-!
-      use control_file_IO_wrapper
-!
-      integer(kind = kint), intent(in) :: id_ctl
-      character(len=kchara), intent(in) :: file_name
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout) :: c_buf
       type(c_ptr) :: blk_ptr
 !
-!
-      call read_control_file(id_ctl, file_name,                         &
-     &                       hd_block, blk_ptr, c_buf,                  &
+      call read_control_file(hd_block, blk_ptr, c_buf,                  &
      &                       read_ctl_data_isosurface_w_def,            &
      &                       init_isosurface_ctl_label_c,               &
      &                       exit_isosurface_ctl_flag_c)

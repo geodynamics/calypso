@@ -48,47 +48,6 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_files_4_iso_ctl(id_control, hd_block,             &
-     &                                iso_ctls, c_buf)
-!
-      use t_read_control_elements
-      use skip_comment_f
-      use write_control_elements
-      use ctl_data_isosurface_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
-      type(isosurf_controls), intent(inout) :: iso_ctls
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-      integer(kind = kint) :: n_append
-!
-      if(check_array_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      call alloc_iso_ctl_stract(iso_ctls)
-!
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_array_flag(c_buf, hd_block)) exit
-!
-        if(check_file_flag(c_buf, hd_block)                             &
-     &      .or. check_begin_flag(c_buf, hd_block)) then
-          n_append = iso_ctls%num_iso_ctl
-          call append_isosurface_control(n_append, hd_block, iso_ctls)
-!
-          call sel_read_ctl_file_isosurface                             &
-     &       (iso_ctls%num_iso_ctl, id_control, hd_block,               &
-     &        iso_ctls%fname_iso_ctl(iso_ctls%num_iso_ctl),             &
-     &        iso_ctls%iso_ctl_struct(iso_ctls%num_iso_ctl), c_buf)
-          if(c_buf%error_file) return
-        end if
-      end do
-!
-      end subroutine read_files_4_iso_ctl
-!
-!   --------------------------------------------------------------------
-!
       subroutine write_files_4_iso_ctl(id_control, hd_block,            &
      &                                 iso_ctls, c_buf)
 !

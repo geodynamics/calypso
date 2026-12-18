@@ -36,6 +36,7 @@
       module input_control_section_only
 !
       use m_precision
+      use m_constants
 !
       use m_machine_parameter
       use t_control_data_section_only
@@ -45,6 +46,9 @@
       use calypso_mpi
 !
       implicit  none
+!
+      integer(kind = kint), parameter, private                          &
+     &                      :: viz_ctl_file_code = 11
 !
       private :: bcast_section_control_data
       private :: set_control_params_4_sections
@@ -70,11 +74,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        call read_control_file_section_only                             &
-     &     (ctl_file_name, sec_viz_ctl, c_buf1)
+        call read_control_file_section_only(sec_viz_ctl, c_buf1)
         if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
      &                                        "Missing control file")
       end if
@@ -91,6 +94,27 @@
       if(ierr .gt. 0) call calypso_MPI_abort(ierr, e_message)
 !
       end subroutine s_input_control_section_only
+!
+!   --------------------------------------------------------------------
+!
+      subroutine save_control_section_only(ctl_file_name, sec_viz_ctl)
+!
+      use m_error_IDs
+      use t_read_control_elements
+!
+      character(len = kchara), intent(in) :: ctl_file_name
+      type(control_data_section_only), intent(in) :: sec_viz_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(viz_ctl_file_code, ctl_file_name,    &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call write_control_file_section_only(sec_viz_ctl, c_buf1)
+      end if
+!
+      end subroutine save_control_section_only
 !
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------

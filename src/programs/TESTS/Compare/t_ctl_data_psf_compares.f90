@@ -80,9 +80,10 @@
       type(buffer_for_control) :: c_buf1
 !
 !
-      call init_buffer_for_control(id_control, izero, c_buf1)
+      call init_buffer_for_control(id_control, fname_ctl_psf_compare,   &
+     &                             izero, c_buf1)
       if(my_rank .eq. 0) then
-        open(c_buf1%id_file, file=fname_ctl_psf_compare, status='old')
+        open(c_buf1%id_file, file=c_buf1%file_name, status='old')
         do
           call load_one_line_from_control                               &
      &       (c_buf1%id_file, hd_compare_psf_file, c_buf1)

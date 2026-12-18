@@ -88,8 +88,8 @@
      &                                     surfacing_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_sections_IO
-      use ctl_file_isosurfaces_IO
+      use ctl_array_sections_IO_wrap
+      use ctl_array_isosurfs_IO_wrap
       use skip_comment_f
 !
       integer(kind = kint), intent(in) :: id_control 
@@ -111,11 +111,11 @@
         if(check_end_flag(c_buf, hd_block)) exit
 !
 !
-        call read_files_4_psf_ctl(id_control, hd_section_ctl,           &
-     &                            surfacing_ctls%psf_s_ctls, c_buf)
+        call sel_read_section_ctl_array(id_control, hd_section_ctl,     &
+     &                                surfacing_ctls%psf_s_ctls, c_buf)
         if(c_buf%error_file) return
-        call read_files_4_iso_ctl(id_control, hd_isosurf_ctl,           &
-     &                            surfacing_ctls%iso_s_ctls, c_buf)
+        call sel_read_isosurfs_ctl_array(id_control, hd_isosurf_ctl,    &
+     &                                surfacing_ctls%iso_s_ctls, c_buf)
         if(c_buf%error_file) return
 !
         call read_real_ctl_type(c_buf, hd_delta_t_section,              &
@@ -145,8 +145,8 @@
      &                                    surfacing_ctls, c_buf)
 !
       use t_read_control_elements
-      use ctl_file_sections_IO
-      use ctl_file_isosurfaces_IO
+      use ctl_array_sections_IO_wrap
+      use ctl_array_isosurfs_IO_wrap
       use write_control_elements
       use skip_comment_f
 !
@@ -174,15 +174,15 @@
      &                         surfacing_ctls%delta_t_psf_s_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                            surfacing_ctls%i_step_psf_s_ctl)
-      call write_files_4_psf_ctl(id_control, hd_section_ctl,            &
-     &                           surfacing_ctls%psf_s_ctls, c_buf)
+      call sel_write_section_ctl_array(id_control, hd_section_ctl,      &
+     &                                surfacing_ctls%psf_s_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         surfacing_ctls%delta_t_iso_s_ctl)
       call write_integer_ctl_type(id_control, c_buf%level, maxlen,      &
      &                         surfacing_ctls%i_step_iso_s_ctl)
-      call write_files_4_iso_ctl(id_control, hd_isosurf_ctl,            &
-     &                           surfacing_ctls%iso_s_ctls, c_buf)
+      call sel_write_isosurfs_ctl_array(id_control, hd_isosurf_ctl,     &
+     &                                surfacing_ctls%iso_s_ctls, c_buf)
 !
       call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &                         surfacing_ctls%delta_t_ucd_s_ctl)
@@ -199,9 +199,6 @@
 !   --------------------------------------------------------------------
 !
       subroutine init_surfacing_ctl_label(hd_block, surfacing_ctls)
-!
-      use ctl_file_sections_IO
-      use ctl_file_isosurfaces_IO
 !
       character(len=kchara), intent(in) :: hd_block
       type(surfacing_controls), intent(inout) :: surfacing_ctls

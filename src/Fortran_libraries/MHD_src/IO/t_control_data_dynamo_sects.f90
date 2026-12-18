@@ -77,7 +77,6 @@
 !
       private :: hd_zm_section, hd_zRMS_section
       private :: hd_crustal_filtering
-      private :: read_single_sect_ctl, write_single_sect_ctl
 !
 !   --------------------------------------------------------------------
 !
@@ -90,6 +89,7 @@
 !
       use t_read_control_elements
       use skip_comment_f
+      use ctl_array_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -109,11 +109,11 @@
      &     (id_control, hd_crustal_filtering,                           &
      &      zm_sects%crust_filter_ctl, c_buf)
 !
-        call read_single_sect_ctl(id_control, hd_zm_section,            &
-     &                            zm_sects%zm_psf_ctls, c_buf)
+        call sel_read_single_section_ctl(id_control, hd_zm_section,     &
+     &                                   zm_sects%zm_psf_ctls, c_buf)
         if(c_buf%error_file) return
-        call read_single_sect_ctl(id_control, hd_zRMS_section,          &
-     &                            zm_sects%zRMS_psf_ctls, c_buf)
+        call sel_read_single_section_ctl(id_control, hd_zRMS_section,   &
+     &                                   zm_sects%zRMS_psf_ctls, c_buf)
         if(c_buf%error_file) return
       end do
       zm_sects%i_viz_ctl = 1
@@ -128,6 +128,7 @@
       use t_read_control_elements
       use write_control_elements
       use skip_comment_f
+      use ctl_array_sections_IO_wrap
 !
       integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
@@ -143,10 +144,10 @@
       call write_crustal_filtering_ctl(id_control,                      &
      &    zm_sects%crust_filter_ctl, c_buf%level)
 !
-      call write_single_sect_ctl(id_control, hd_zm_section,             &
-     &    zm_sects%zm_psf_ctls, c_buf)
-      call write_single_sect_ctl(id_control, hd_zRMS_section,           &
-     &    zm_sects%zRMS_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zm_section,      &
+     &                                  zm_sects%zm_psf_ctls, c_buf)
+      call sel_write_single_section_ctl(id_control, hd_zRMS_section,    &
+     &                                  zm_sects%zRMS_psf_ctls, c_buf)
 !
       c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
      &                                      hd_block)
@@ -182,64 +183,6 @@
       call dealloc_psf_ctl_stract(zm_sects%zRMS_psf_ctls)
 !
       end subroutine dealloc_dynamo_sects_control
-!
-!   --------------------------------------------------------------------
-!   --------------------------------------------------------------------
-!
-      subroutine read_single_sect_ctl(id_control, hd_section,           &
-     &                                psf_ctls, c_buf)
-!
-      use t_read_control_elements
-      use t_control_data_sections
-      use ctl_data_section_IO
-      use ctl_data_sections_IO_wrap
-      use skip_comment_f
-      use write_control_elements
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_section
-!
-      type(section_controls), intent(inout) :: psf_ctls
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(psf_ctls%num_psf_ctl .gt. 0) return
-!
-      if(check_file_flag(c_buf, hd_section)                             &
-     &     .or.  check_begin_flag(c_buf, hd_section)) then
-        psf_ctls%num_psf_ctl = 1
-        call alloc_psf_ctl_stract(psf_ctls)
-        call init_psf_ctl_stract(hd_section,                            &
-     &                           psf_ctls%psf_ctl_struct(1))
-        psf_ctls%fname_psf_ctl(1) = 'NO_FILE'
-!
-        call sel_reads_ctl_sectioninig(iminus, id_control, hd_section,  &
-     &      psf_ctls%fname_psf_ctl(psf_ctls%num_psf_ctl),               &
-     &      psf_ctls%psf_ctl_struct(psf_ctls%num_psf_ctl), c_buf)
-        if(c_buf%error_file) return
-      end if
-!
-      end subroutine read_single_sect_ctl
-!
-!   --------------------------------------------------------------------
-!
-      subroutine write_single_sect_ctl(id_control, hd_section,          &
-     &                                 psf_ctls, c_buf)
-!
-      use t_control_data_sections
-      use ctl_data_sections_IO_wrap
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len = kchara), intent(in) :: hd_section
-      type(section_controls), intent(in) :: psf_ctls
-      type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(psf_ctls%num_psf_ctl .le. 0) return
-      call sel_write_ctl_sectioning(ione, id_control, hd_section,       &
-     &    psf_ctls%fname_psf_ctl(1), psf_ctls%psf_ctl_struct(1), c_buf)
-!
-      end subroutine write_single_sect_ctl
 !
 !   --------------------------------------------------------------------
 !

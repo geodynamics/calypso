@@ -148,7 +148,7 @@
 !!@n      psf_area_ctl%c_tbl: Name of element group
         type(ctl_array_chara) :: psf_area_ctl
 !
-        integer (kind=kint) :: i_surface_define = 0
+        logical :: flag_surface_define = .FALSE.
       end type psf_define_ctl
 !
       character(len=kchara), parameter                                  &
@@ -186,7 +186,7 @@
       type(psf_define_ctl), intent(inout) :: psf_def_c
 !
 !
-      psf_def_c%i_surface_define = 0
+      psf_def_c%flag_surface_define = .FALSE.
 !
       psf_def_c%section_method_ctl%iflag =  0
 !
@@ -221,8 +221,9 @@
       type(psf_define_ctl), intent(inout) :: new_psf_def_c
 !
 !
-      new_psf_def_c%block_name =       org_psf_def_c%block_name
-      new_psf_def_c%i_surface_define = org_psf_def_c%i_surface_define
+      new_psf_def_c%block_name = org_psf_def_c%block_name
+      new_psf_def_c%flag_surface_define                                 &
+     &                         = org_psf_def_c%flag_surface_define
 !
       call copy_chara_ctl(org_psf_def_c%section_method_ctl,             &
      &                    new_psf_def_c%section_method_ctl)

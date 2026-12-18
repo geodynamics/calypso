@@ -93,6 +93,7 @@
 !
       if(exit_block_flag(ctl_item_c)) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
+      c_buf%level = c_buf%level + 1
       do
         call load_one_line_from_control(id_ctl, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
@@ -101,6 +102,7 @@
         call read_control_block_items(id_ctl, ctl_item_c, c_buf)
       end do
       call set_exit_block_flag(.TRUE., ctl_item_c)
+      c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_block_loop
 !

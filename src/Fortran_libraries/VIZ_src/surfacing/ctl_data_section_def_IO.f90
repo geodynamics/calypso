@@ -8,18 +8,17 @@
 !!
 !!@verbatim
 !!      subroutine init_psf_def_ctl_stract(hd_block, psf_def_c)
-!!      subroutine read_section_def_control                             &
-!!     &         (id_control, hd_block, psf_def_c, psf_def_c)
+!!      subroutine read_section_def_control_items(id_control,           &
+!!     &                                          psf_def_c, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(psf_define_ctl), intent(inout) :: psf_def_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_section_def_control                            &
-!!     &         (id_control, hd_block, psf_def_c, level)
+!!      subroutine write_section_def_control(id_control,                &
+!!     &                                     psf_def_c, level)
 !!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
 !!        type(psf_define_ctl), intent(in) :: psf_def_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!! example of control for Kemo's surface rendering
 !!
@@ -145,91 +144,81 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_section_def_control                               &
-     &         (id_control, hd_block, psf_def_c, c_buf)
+      subroutine read_section_def_control_items(id_control,             &
+     &                                          psf_def_c, c_buf)
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(psf_define_ctl), intent(inout) :: psf_def_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(psf_def_c%i_surface_define .gt. 0) return
+      call read_control_array_c_r(id_control, hd_coefs_ctl,             &
+     &                            psf_def_c%psf_coefs_ctl, c_buf)
+      call read_control_array_c_r(id_control, hd_center_ctl,            &
+     &                            psf_def_c%psf_center_ctl, c_buf)
+      call read_control_array_c_r(id_control, hd_normal_ctl,            &
+     &                             psf_def_c%psf_normal_ctl, c_buf)
+      call read_control_array_c_r(id_control, hd_axis_ctl,              &
+     &                             psf_def_c%psf_axis_ctl, c_buf)
 !
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_c1(id_control, hd_psf_area,               &
+     &                             psf_def_c%psf_area_ctl, c_buf)
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_coefs_ctl, psf_def_c%psf_coefs_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_center_ctl, psf_def_c%psf_center_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_normal_ctl, psf_def_c%psf_normal_ctl, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_axis_ctl, psf_def_c%psf_axis_ctl, c_buf)
+      call read_real_ctl_type(c_buf, hd_radius,                         &
+     &                        psf_def_c%radius_psf_ctl)
 !
-        call read_control_array_c1(id_control,                          &
-     &      hd_psf_area, psf_def_c%psf_area_ctl, c_buf)
+      call read_chara_ctl_type(c_buf, hd_section_method,                &
+     &                         psf_def_c%section_method_ctl)
+      call read_chara_ctl_type(c_buf, hd_group_name,                    &
+     &                         psf_def_c%psf_group_name_ctl)
 !
-        call read_real_ctl_type                                         &
-     &     (c_buf, hd_radius, psf_def_c%radius_psf_ctl)
-!
-        call read_chara_ctl_type(c_buf,                                 &
-     &      hd_section_method, psf_def_c%section_method_ctl)
-        call read_chara_ctl_type                                        &
-     &     (c_buf, hd_group_name, psf_def_c%psf_group_name_ctl)
-      end do
-      psf_def_c%i_surface_define = 1
-!
-      end subroutine read_section_def_control
+      end subroutine read_section_def_control_items
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_section_def_control                              &
-     &         (id_control, hd_block, psf_def_c, level)
+      subroutine write_section_def_control(id_control,                  &
+     &                                     psf_def_c, c_buf)
 !
       use write_control_elements
 !
       integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(psf_define_ctl), intent(in) :: psf_def_c
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(psf_def_c%i_surface_define .le. 0) return
+      if(psf_def_c%flag_surface_define .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_section_method)
       maxlen = max(maxlen, len_trim(hd_radius))
       maxlen = max(maxlen, len_trim(hd_group_name))
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c1(id_control, level,                    &
+      c_buf%level = write_begin_flag_for_ctl(id_control, c_buf%level,   &
+     &                                       psf_def_c%block_name)
+      call write_control_array_c1(id_control, c_buf%level,              &
      &    psf_def_c%psf_area_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    psf_def_c%section_method_ctl)
 !
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(id_control, c_buf%level,             &
      &    psf_def_c%psf_coefs_ctl)
 !
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(id_control, c_buf%level,             &
      &    psf_def_c%psf_normal_ctl)
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(id_control, c_buf%level,             &
      &    psf_def_c%psf_axis_ctl)
 !
-      call write_control_array_c_r(id_control, level,                   &
+      call write_control_array_c_r(id_control, c_buf%level,             &
      &    psf_def_c%psf_center_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(id_control, c_buf%level, maxlen,         &
      &    psf_def_c%radius_psf_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
      &    psf_def_c%psf_group_name_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
+      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+     &                                      psf_def_c%block_name)
 !
       end subroutine write_section_def_control
 !

@@ -21,6 +21,7 @@
 !
 !>      File name for control file
       character(len=kchara) :: MHD_ctl_name
+      integer(kind = kint), parameter :: id_control_MHD = 11
 !
       type(mhd_simulation_control) :: MHD_ctl1
       type(add_psf_sph_mhd_ctl) :: add_SMHD_ctl1
@@ -33,17 +34,17 @@
       end if
       call get_command_argument(1, MHD_ctl_name)
 !
-      c_buf1%error_file = .FALSE.
-      c_buf1%level = 0
-      call read_control_4_sph_MHD_w_psf                                 &
-     &   (MHD_ctl_name, MHD_ctl1, add_SMHD_ctl1, c_buf1)
+      call init_buffer_for_control(id_control_MHD, MHD_ctl_name,        &
+     &                             izero, c_buf1)
+      call read_control_4_sph_MHD_w_psf(MHD_ctl1, add_SMHD_ctl1,        &
+     &                                  c_buf1)
       if(c_buf1%error_file) stop 'Missing control file'
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !
 !
-      write(id_monitor,'(a)') '!  '
+      write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
       write(id_monitor,'(a)') '!  Checked control data'
-      write(id_monitor,'(a)') '!  '
+      write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
       call write_sph_mhd_ctl_w_psf                                      &
      &   (id_monitor, MHD_ctl1, add_SMHD_ctl1, c_buf1)
 !

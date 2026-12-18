@@ -68,12 +68,6 @@
       write(*,*) 'Simulation start: PE. ', my_rank
 !
       call read_control_assemble_sph(ctl_file_name, mgd_ctl_s)
-      call bcast_merge_control_data(mgd_ctl_s)
-!
-      if(mgd_ctl_s%i_assemble .ne. 1) then
-        call calypso_MPI_abort(mgd_ctl_s%i_assemble,                    &
-     &                         trim(ctl_file_name))
-      end if
 !
       call set_control_4_newsph(mgd_ctl_s, asbl_param_s, sph_asbl_s,    &
      &    sph_org_maker_s, sph_asbl_s%new_sph_data)

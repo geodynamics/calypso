@@ -7,13 +7,15 @@
 !>@brief  Control data for merge program
 !!
 !!@verbatim
-!!      subroutine read_control_4_merge(file_name, mgd_ctl)
-!!      subroutine read_control_assemble_sph(file_name,                 &
-!!     &                                     mgd_ctl, error_file)
+!!      subroutine read_control_assemble_sph(file_name, mgd_ctl)
 !!      subroutine reset_merge_control_data(mgd_ctl)
 !!        character (len = kchara), intent(in) :: file_name
 !!        type(control_data_4_merge), intent(inout) :: mgd_ctl
 !!        logical, intent(inout) :: error_file
+!!
+!!      subroutine sgl_read_control_4_merge(mgd_ctl, c_buf)
+!!        type(control_data_4_merge), intent(inout) :: mgd_ctl
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!@endverbatim
 !
 !
@@ -30,8 +32,6 @@
       use skip_comment_f
 !
       implicit none
-!
-      integer (kind = kint), parameter :: control_file_code = 13
 !
 !>        Structure for merged program control
       type control_data_4_merge
@@ -110,8 +110,6 @@
       character(len=kchara), parameter, private                         &
      &      :: hd_delta_to_compare =     'error_threshold_ctl'
 !
-      private :: control_file_code
-!
       private :: read_merge_control_data
       private :: read_newrst_control
       private :: read_merge_field_data, read_merge_step_data
@@ -122,111 +120,28 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_control_4_merge(file_name, mgd_ctl)
-!
-      use m_error_IDs
-      use calypso_mpi
-!
-      character (len = kchara), intent(in) :: file_name
-!
-      type(control_data_4_merge), intent(inout) :: mgd_ctl
-!
-      type(buffer_for_control) :: c_buf1
-!
-!
-      if(my_rank .eq. 0) then
-        c_buf1%error_file = .FALSE.
-        c_buf1%level = 0
-        call sgl_read_control_4_merge(file_name, mgd_ctl, c_buf1)
-        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
-     &                                      "Missing control file")
-      end if
-!
-      end subroutine read_control_4_merge
-!
-! -----------------------------------------------------------------------
-!
-      subroutine read_control_assemble_sph(file_name, mgd_ctl)
-!
-      use m_error_IDs
-      use calypso_mpi
-!
-      character (len = kchara), intent(in) :: file_name
-!
-      type(control_data_4_merge), intent(inout) :: mgd_ctl
-!
-      type(buffer_for_control) :: c_buf1
-!
-!
-      if(my_rank .eq. 0) then
-        c_buf1%error_file = .FALSE.
-        c_buf1%level = 0
-        call sgl_read_control_assemble_sph(file_name, mgd_ctl, c_buf1)
-        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
-     &                                      "Missing control file")
-      end if
-!
-      end subroutine read_control_assemble_sph
-!
-! -----------------------------------------------------------------------
-! -----------------------------------------------------------------------
-!
-      subroutine sgl_read_control_4_merge(file_name, mgd_ctl, c_buf)
-!
-      character (len = kchara), intent(in) :: file_name
+      subroutine sgl_read_control_4_merge(mgd_ctl, c_buf)
 !
       type(control_data_4_merge), intent(inout) :: mgd_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
-      open (control_file_code, file = file_name)
-!
+      open(c_buf%id_file, file=c_buf%file_name)
       do
-        call load_one_line_from_control(control_file_code,              &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_assemble, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_merge_control_data(control_file_code, hd_assemble,    &
+        call read_merge_control_data(c_buf%id_file, hd_assemble,        &
      &                               mgd_ctl, c_buf)
         if(c_buf%error_file) return
         if(mgd_ctl%i_assemble .gt. 0) exit
       end do
-      close(control_file_code)
+      close(c_buf%id_file)
 !
       if(c_buf%iend .gt. 0) mgd_ctl%i_assemble = c_buf%iend
 !
       end subroutine sgl_read_control_4_merge
-!
-! -----------------------------------------------------------------------
-!
-      subroutine sgl_read_control_assemble_sph(file_name,               &
-     &                                         mgd_ctl, c_buf)
-!
-      character (len = kchara), intent(in) :: file_name
-!
-      type(control_data_4_merge), intent(inout) :: mgd_ctl
-      type(buffer_for_control), intent(inout) :: c_buf
-!
-!
-      c_buf%error_file = .FALSE.
-      c_buf%level = 0
-      open (control_file_code, file = file_name)
-!
-      do
-        call load_one_line_from_control(control_file_code,              &
-     &                                  hd_assemble, c_buf)
-        if(c_buf%iend .gt. 0) exit
-!
-        call read_merge_control_data(control_file_code, hd_assemble,    &
-     &                               mgd_ctl, c_buf)
-        if(c_buf%error_file) return
-        if(mgd_ctl%i_assemble .gt. 0) exit
-      end do
-      close(control_file_code)
-!
-      if(c_buf%iend .gt. 0) mgd_ctl%i_assemble = c_buf%iend
-!
-      end subroutine sgl_read_control_assemble_sph
 !
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------

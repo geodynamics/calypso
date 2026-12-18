@@ -44,7 +44,7 @@
       use transfer_to_long_integers
 !
       type(section_controls), intent(inout) :: psf_ctls
-      integer (kind=kint) :: i_psf
+      integer (kind=kint) :: i_psf, num
 !
 !
       call calypso_mpi_bcast_character(psf_ctls%block_name,             &
@@ -52,7 +52,8 @@
       call calypso_mpi_bcast_one_int(psf_ctls%num_psf_ctl, 0)
       if(psf_ctls%num_psf_ctl .le. 0) return
 !
-      if(my_rank .gt. 0) call alloc_psf_ctl_stract(psf_ctls)
+      num = psf_ctls%num_psf_ctl
+      if(my_rank .gt. 0) call alloc_psf_ctl_stract(num, psf_ctls)
 !
       do i_psf = 1, psf_ctls%num_psf_ctl
         call bcast_psf_control_data(psf_ctls%psf_ctl_struct(i_psf))
@@ -73,15 +74,16 @@
       use transfer_to_long_integers
 !
       type(isosurf_controls), intent(inout) :: iso_ctls
-      integer (kind=kint) :: i_iso
+      integer(kind = kint) :: i_iso, nitem
 !
 !
       call calypso_mpi_bcast_character(iso_ctls%block_name,             &
      &                                 cast_long(kchara), 0)
       call calypso_mpi_bcast_one_int(iso_ctls%num_iso_ctl, 0)
+      nitem = iso_ctls%num_iso_ctl
       if(iso_ctls%num_iso_ctl .le. 0) return
 !
-      if(my_rank .gt. 0) call alloc_iso_ctl_stract(iso_ctls)
+      if(my_rank .gt. 0) call alloc_iso_ctl_stract(nitem, iso_ctls)
 !
       call calypso_mpi_bcast_character(iso_ctls%fname_iso_ctl,          &
      &    cast_long(iso_ctls%num_iso_ctl*kchara), 0)
@@ -175,7 +177,7 @@
 !
       use t_control_data_4_psf_def
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -184,7 +186,8 @@
 !
       call calypso_mpi_bcast_character(psf_def_c%block_name,            &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(psf_def_c%i_surface_define, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &                    (psf_def_c%flag_surface_define, 0)
 !
       call bcast_ctl_array_cr(psf_def_c%psf_coefs_ctl)
       call bcast_ctl_array_cr(psf_def_c%psf_center_ctl)

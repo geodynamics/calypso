@@ -11,23 +11,20 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,     &
-!!     &                                        add_SMHD_ctl, c_buf)
-!!        character(len=kchara), intent(in) :: file_name
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine read_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,  &
+!!     &                                        c_buf)
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
 !!        type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_4_sph_MHD_w_psf(file_name, MHD_ctl,    &
-!!     &                                         add_SMHD_ctl)
-!!      subroutine write_sph_mhd_ctl_w_psf(id_control,                  &
-!!     &                                   MHD_ctl, add_SMHD_ctl, level)
+!!      subroutine write_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl, &
+!!     &                                         c_buf)
+!!      subroutine write_sph_mhd_ctl_w_psf                              &
+!!     &         (id_control, MHD_ctl, add_SMHD_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: file_name
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(mhd_simulation_control), intent(in) :: MHD_ctl
 !!        type(add_psf_sph_mhd_ctl), intent(in) :: add_SMHD_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_sph_mhd_ctl_w_psf(add_SMHD_ctl)
 !!        type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
@@ -51,8 +48,6 @@
 !
       implicit none
 !
-!
-      integer(kind = kint), parameter, private :: id_control_file = 11
 !
 !>      Additional structures for spherical MHD dynamo with viz module
       type add_psf_sph_mhd_ctl
@@ -102,10 +97,9 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_4_sph_MHD_w_psf(file_name, MHD_ctl,       &
-     &                                        add_SMHD_ctl, c_buf)
+      subroutine read_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,    &
+     &                                        c_buf)
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(add_psf_sph_mhd_ctl), intent(inout) :: add_SMHD_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -114,19 +108,19 @@
       c_buf%level = c_buf%level + 1
       call init_sph_mhd_ctl_w_psf_label(hd_mhd_ctl,                     &
      &                                  MHD_ctl, add_SMHD_ctl)
-      open(id_control_file, file = file_name, status='old' )
+      open(c_buf%id_file, file = c_buf%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(id_control_file,                &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_mhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_mhd_ctl_w_psf(id_control_file, hd_mhd_ctl,        &
+        call read_sph_mhd_ctl_w_psf(c_buf%id_file, hd_mhd_ctl,          &
      &                              MHD_ctl, add_SMHD_ctl, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%i_mhd_ctl .gt. 0) exit
       end do
-      close(id_control_file)
+      close(c_buf%id_file)
 !
       c_buf%level = c_buf%level - 1
       if(c_buf%iend .gt. 0) return
@@ -140,29 +134,27 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine write_control_4_sph_MHD_w_psf(file_name, MHD_ctl,      &
-     &                                         add_SMHD_ctl)
+      subroutine write_control_4_sph_MHD_w_psf(MHD_ctl, add_SMHD_ctl,   &
+     &                                         c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(in) :: MHD_ctl
       type(add_psf_sph_mhd_ctl), intent(in) :: add_SMHD_ctl
 !
-      type(buffer_for_control)  :: c_buf1
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write MHD control file: ', trim(file_name)
-      open(id_control_file, file = file_name)
-      c_buf1%level = 0
+      write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file = c_buf%file_name)
       call write_sph_mhd_ctl_w_psf                                      &
-     &   (id_control_file, MHD_ctl, add_SMHD_ctl, c_buf1)
-      close(id_control_file)
+     &   (c_buf%id_file, MHD_ctl, add_SMHD_ctl, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_4_sph_MHD_w_psf
 !

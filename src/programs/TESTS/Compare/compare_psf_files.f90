@@ -8,6 +8,7 @@
       program compare_psf_files
 !
       use m_precision
+      use m_constants
       use t_ctl_data_psf_compares
       use t_ctl_param_psf_compares
 !
@@ -21,8 +22,6 @@
       real(kind = kreal) :: diff_max
       integer(kind = kint) :: i, icount_error, icou_error
       character(len = kchara) :: charaint
-!
-      real(kind = kreal), parameter :: TINY = 1.0d-9
 !
 !
       call read_ctl_file_psf_compares(0, psf_cmp_list1)

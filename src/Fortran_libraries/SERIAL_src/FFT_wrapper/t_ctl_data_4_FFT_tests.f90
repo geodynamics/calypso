@@ -38,6 +38,7 @@
       module t_ctl_data_4_FFT_tests
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_read_control_elements
       use t_control_array_real
@@ -110,23 +111,25 @@
       character(len=kchara), intent(in) :: file_name
       type(FFT_tests_ctl), intent(inout) :: fft_c
 !
-      type(buffer_for_control), save :: c_buf1
+      type(buffer_for_control) :: c_buf1
 !
 !
-      c_buf1%level = 1
       call init_FFT_tests_ctl(hd_FFT_tests_ctll, fft_c)
-      open(id_control_file, file = file_name, status='old' )
+!
+      call init_buffer_for_control(id_control_file, file_name,          &
+     &                             ione, c_buf1)
+      open(c_buf1%id_file, file = c_buf1%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(id_control_file,                &
+        call load_one_line_from_control(c_buf1%id_file,                 &
      &                                  hd_FFT_tests_ctll, c_buf1)
         if(c_buf1%iend .gt. 0) exit
 !
-        call read_FFT_tests_ctl(id_control_file, hd_FFT_tests_ctll,     &
+        call read_FFT_tests_ctl(c_buf1%id_file, hd_FFT_tests_ctll,      &
      &                          fft_c, c_buf1)
         if(fft_c%i_FFT_tests_ctl .gt. 0) exit
       end do
-      close(id_control_file)
+      close(c_buf1%id_file)
       c_buf1%level = c_buf1%level - 1
 !
       end subroutine read_control_file_FFT_tests
@@ -140,19 +143,21 @@
       character(len=kchara), intent(in) :: file_name
       type(FFT_tests_ctl), intent(inout) :: fft_c
 !
-      integer(kind = kint) :: level1
+      type(buffer_for_control) :: c_buf1
 !
 !
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      call init_buffer_for_control(id_control_file, file_name,          &
+     &                             ione, c_buf1)
+      if(check_file_exist(c_buf1%file_name)) then
+        write(*,*) 'File ', trim(c_buf1%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write FFT test control file: ', trim(file_name)
-      level1 = 0
-      open(id_control_file, file = file_name)
-      call write_FFT_tests_ctl(id_control_file, hd_FFT_tests_ctll,      &
-     &                         fft_c, level1)
+      write(*,*) 'Write FFT test control file: ',                       &
+     &                                        trim(c_buf1%file_name)
+      open(c_buf1%id_file, file = c_buf1%file_name)
+      call write_FFT_tests_ctl(c_buf1%id_file, hd_FFT_tests_ctll,       &
+     &                         fft_c, c_buf1%level)
       close(id_control_file)
 !
       end subroutine write_control_file_FFT_tests

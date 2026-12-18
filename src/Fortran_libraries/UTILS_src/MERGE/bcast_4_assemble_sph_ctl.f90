@@ -7,8 +7,9 @@
 !>@brief  Control data for merge program
 !!
 !!@verbatim
-!!       subroutine bcast_merge_control_data(mgd_ctl)
-!!         type(control_data_4_merge), intent(inout) :: mgd_ctl
+!!      subroutine read_control_assemble_sph(file_name, mgd_ctl)
+!!        character (len = kchara), intent(in) :: file_name
+!!        type(control_data_4_merge), intent(inout) :: mgd_ctl
 !!@endverbatim
 !
       module bcast_4_assemble_sph_ctl
@@ -19,6 +20,10 @@
 !
       implicit none
 !
+      integer (kind = kint), parameter, private                         &
+     &                                 :: control_file_code = 13
+!
+      private :: bcast_merge_control_data
       private :: bcast_merge_field_data, bcast_merge_step_data
       private :: bcast_newrst_control
 !
@@ -26,6 +31,39 @@
 !
       contains
 !
+! -----------------------------------------------------------------------
+!
+      subroutine read_control_assemble_sph(file_name, mgd_ctl)
+!
+      use t_read_control_elements
+      use m_error_IDs
+      use calypso_mpi
+!
+      character (len = kchara), intent(in) :: file_name
+!
+      type(control_data_4_merge), intent(inout) :: mgd_ctl
+!
+      type(buffer_for_control) :: c_buf1
+!
+!
+      call init_buffer_for_control(control_file_code, file_name,        &
+     &                             izero, c_buf1)
+      if(my_rank .eq. 0) then
+        call sgl_read_control_4_merge(mgd_ctl, c_buf1)
+        if(c_buf1%error_file) call calypso_mpi_abort(ierr_file,         &
+     &                                      "Missing control file")
+      end if
+!
+      call bcast_merge_control_data(mgd_ctl)
+!
+      if(mgd_ctl%i_assemble .ne. 1) then
+        call calypso_MPI_abort(mgd_ctl%i_assemble,                      &
+     &                         trim(c_buf1%file_name))
+      end if
+!
+      end subroutine read_control_assemble_sph
+!
+! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
        subroutine bcast_merge_control_data(mgd_ctl)

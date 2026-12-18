@@ -7,6 +7,13 @@
 !>@brief    Subroutines to read control items
 !!
 !!@verbatim
+!!      subroutine init_buffer_for_control(id_control, file_name,       &
+!!     &                                   level, c_buf)
+!!        character(len = kchara), intent(in) :: file_name
+!!        integer(kind = kint), intent(in) :: id_control
+!!        integer(kind = kint), intent(in) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!
 !!      subroutine load_one_line_from_control(id_control, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: label
@@ -45,8 +52,11 @@
        character(len=kchara), parameter  :: hd_file = 'File'
 !
       type buffer_for_control
-!>     File ID
+!>     control file ID
          integer(kind = kint) :: id_file = 11
+!>     control file name
+         character(len = kchara) :: file_name
+!
 !>     character for read label
          character(len = kchara) :: header_chara
 !>     temporal character for reading line
@@ -65,13 +75,16 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine init_buffer_for_control(id_control, level, c_buf)
+      subroutine init_buffer_for_control(id_control, file_name,         &
+     &                                   level, c_buf)
 !
+      character(len = kchara), intent(in) :: file_name
       integer(kind = kint), intent(in) :: id_control
       integer(kind = kint), intent(in) :: level
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
+      c_buf%file_name =   file_name
       c_buf%id_file =     id_control
       c_buf%level =       level
 !

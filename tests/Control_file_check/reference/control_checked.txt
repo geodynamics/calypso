@@ -1,25 +1,25 @@
 !   Control block spherical_shell_ctl is read from: sph_lm63_r80c_6/control_resolution
-!     Control block shell_define_ctl is included.
+!       Control block shell_define_ctl is included.
 !   Control block cross_section_ctl No.    1 is read from: controls/control_section_cmb
-!     Control block surface_define is read from: controls/control_surface_CMB
-!     Control block output_field_define is included.
+!       Control block surface_define is read from: controls/control_surface_CMB
+!       Control block output_field_define is included.
 !   Control block cross_section_ctl No.    2 is read from: controls/control_section_z0
-!     Control block surface_define is included.
-!     Control block output_field_define is read from: controls/control_z_section_fields
+!       Control block surface_define is included.
+!       Control block output_field_define is read from: controls/control_z_section_fields
 !   Control block cross_section_ctl No.    3 is read from: controls/control_section_z0.3
-!     Control block surface_define is included.
-!     Control block output_field_define is read from: controls/control_z_section_fields
+!       Control block surface_define is included.
+!       Control block output_field_define is read from: controls/control_z_section_fields
 !   Control block cross_section_ctl No.    4 is read from: controls/control_section_icb
-!     Control block surface_define is read from: controls/control_surface_ICB
-!     Control block output_field_define is included.
+!       Control block surface_define is read from: controls/control_surface_ICB
+!       Control block output_field_define is included.
 !   Control block isosurface_ctl No.    1 is read from: controls/control_isosurf_t0.25
-!     Control block field_on_isosurf is included.
+!       Control block field_on_isosurf is included.
 !   Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
-!     Control block surface_define is read from: controls/control_surface_y0
-!     Control block output_field_define is included.
-!  
+!       Control block surface_define is read from: controls/control_surface_y0
+!       Control block output_field_define is included.
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
 !  Checked control data
-!  
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
 begin  MHD_control
   begin  data_files_def
     debug_flag_ctl                  Off
@@ -246,11 +246,11 @@ begin  MHD_control
   end  sph_monitor_ctl
   begin  visual_control
     array  cross_section_ctl
-!  cross_section_ctl No.    1! Control block cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
+! Control block cross_section_ctl No.    1 should be written to file ... controls/control_section_cmb
       begin  cross_section_ctl
         section_file_prefix      'sections/cmb'
         section_file_format      PSF_gz
-!  surface_define should be written to file ... controls/control_surface_CMB
+! Control block surface_define should be written to file ... controls/control_surface_CMB
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -277,10 +277,11 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    2! Control block cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
+! Control block cross_section_ctl No.    2 should be written to file ... controls/control_section_z0
       begin  cross_section_ctl
         section_file_prefix      'sections/equator'
         section_file_format      UDT_gz
+! Control block surface_define is included.
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -308,10 +309,11 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    3! Control block cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
+! Control block cross_section_ctl No.    3 should be written to file ... controls/control_section_z0.3
       begin  cross_section_ctl
         section_file_prefix      'sections/z0.3'
         section_file_format      UDT_gzip
+! Control block surface_define is included.
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -339,11 +341,11 @@ begin  MHD_control
           end  array  output_field
         end  output_field_define
       end  cross_section_ctl
-!  cross_section_ctl No.    4! Control block cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
+! Control block cross_section_ctl No.    4 should be written to file ... controls/control_section_icb
       begin  cross_section_ctl
         section_file_prefix      'sections/icb'
         section_file_format      UDT_gz
-!  surface_define should be written to file ... controls/control_surface_ICB
+! Control block surface_define should be written to file ... controls/control_surface_ICB
         begin  surface_define
           section_method      equation
           array  coefs_ctl
@@ -400,7 +402,7 @@ begin  MHD_control
     begin  zonal_mean_section_ctl
       section_file_prefix      'sections/zm_y0'
       section_file_format      PSF_gz
-!  surface_define should be written to file ... controls/control_surface_y0
+! Control block surface_define should be written to file ... controls/control_surface_y0
       begin  surface_define
         section_method      equation
         array  coefs_ctl

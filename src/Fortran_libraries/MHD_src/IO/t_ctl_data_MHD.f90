@@ -18,14 +18,14 @@
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_control_4_sph_MHD_noviz(file_name, MHD_ctl)
+!!      subroutine write_control_4_sph_MHD_noviz(MHD_ctl, c_buf)
 !!      subroutine write_sph_mhd_ctl_noviz                              &
 !!     &         (id_control, hd_block, MHD_ctl, level)
 !!        character(len=kchara), intent(in) :: file_name
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_simulation_control), intent(in) :: MHD_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout) :: c_buf
 !!
 !!      subroutine dealloc_sph_mhd_ctl_data(MHD_ctl)
 !!        type(mhd_simulation_control), intent(inout) :: MHD_ctl
@@ -45,8 +45,6 @@
       use t_ctl_data_gen_sph_shell
 !
       implicit none
-!
-      integer(kind=kint), parameter, private :: id_control_file = 11
 !
       type mhd_simulation_control
 !>        Block name
@@ -108,29 +106,27 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_control_4_sph_MHD_noviz(file_name,                &
-     &                                        MHD_ctl, c_buf)
+      subroutine read_control_4_sph_MHD_noviz(MHD_ctl, c_buf)
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(inout) :: MHD_ctl
       type(buffer_for_control), intent(inout) :: c_buf
 !
 !
       c_buf%level = c_buf%level + 1
       call init_sph_mhd_ctl_noviz_label(hd_mhd_ctl, MHD_ctl)
-      open(id_control_file, file = file_name, status='old' )
+      open(c_buf%id_file, file=c_buf%file_name, status='old' )
 !
       do
-        call load_one_line_from_control(id_control_file,                &
+        call load_one_line_from_control(c_buf%id_file,                  &
      &                                  hd_mhd_ctl, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_sph_mhd_ctl_noviz(id_control_file, hd_mhd_ctl,        &
+        call read_sph_mhd_ctl_noviz(c_buf%id_file, hd_mhd_ctl,          &
      &                              MHD_ctl, c_buf)
         if(c_buf%error_file) return
         if(MHD_ctl%i_mhd_ctl .gt. 0) exit
       end do
-      close(id_control_file)
+      close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
       end subroutine read_control_4_sph_MHD_noviz
@@ -138,27 +134,24 @@
 ! ----------------------------------------------------------------------
 ! ----------------------------------------------------------------------
 !
-      subroutine write_control_4_sph_MHD_noviz(file_name, MHD_ctl)
+      subroutine write_control_4_sph_MHD_noviz(MHD_ctl, c_buf)
 !
       use delete_data_files
 !
-      character(len=kchara), intent(in) :: file_name
       type(mhd_simulation_control), intent(in) :: MHD_ctl
+      type(buffer_for_control), intent(inout) :: c_buf
 !
-      type(buffer_for_control) :: c_buf1
 !
-!
-      if(check_file_exist(file_name)) then
-        write(*,*) 'File ', trim(file_name), ' exist. Continue?'
+      if(check_file_exist(c_buf%file_name)) then
+        write(*,*) 'File ', trim(c_buf%file_name), ' exist. Continue?'
         read(*,*)
       end if
 !
-      write(*,*) 'Write MHD control file: ', trim(file_name)
-      open(id_control_file, file = file_name)
-      c_buf1%level = 0
-      call write_sph_mhd_ctl_noviz(id_control_file, MHD_ctl%block_name, &
-     &                             MHD_ctl, c_buf1)
-      close(id_control_file)
+      write(*,*) 'Write MHD control file: ', trim(c_buf%file_name)
+      open(c_buf%id_file, file=c_buf%file_name)
+      call write_sph_mhd_ctl_noviz(c_buf%id_file, MHD_ctl%block_name,   &
+     &                             MHD_ctl, c_buf)
+      close(c_buf%id_file)
 !
       end subroutine write_control_4_sph_MHD_noviz
 !
