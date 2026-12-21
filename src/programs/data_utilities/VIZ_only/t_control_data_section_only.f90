@@ -80,6 +80,7 @@
      &                    :: hd_viz_ctl = 'visual_control'
 !
       private :: read_section_control_data, write_section_control_data
+      private :: read_section_control_items
 !
 !   --------------------------------------------------------------------
 !
@@ -104,8 +105,8 @@
      &     (c_buf%id_file, hd_viz_only_file, c_buf)
         if(c_buf%iend .gt. 0) exit
 !
-        call read_section_control_data                                  &
-     &     (c_buf%id_file, hd_viz_only_file, sec_viz_ctl, c_buf)
+        call read_section_control_data(hd_viz_only_file,                &
+     &                                 sec_viz_ctl, c_buf)
         if(c_buf%error_file) return
         if(sec_viz_ctl%i_viz_only_file .gt. 0) exit
       end do
@@ -143,8 +144,7 @@
       write(*,*) 'Write surfacing control file: ',                      &
      &                           trim(c_buf%file_name)
       open(c_buf%id_file, file=c_buf%file_name)
-      call write_section_control_data                                   &
-     &   (c_buf%id_file, hd_viz_only_file, sec_viz_ctl, c_buf)
+      call write_section_control_data(sec_viz_ctl, c_buf)
       close(c_buf%id_file)
       c_buf%level = c_buf%level - 1
 !
@@ -153,7 +153,7 @@
 !   --------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_section_control_data(id_control, hd_block,        &
+      subroutine read_section_control_data(hd_block,                    &
      &                                     sec_viz_ctl, c_buf)
 !
       use skip_comment_f
@@ -161,7 +161,6 @@
       use ctl_data_4_time_steps_IO
       use control_data_surfacing_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_section_only), intent(inout) :: sec_viz_ctl
@@ -171,17 +170,11 @@
       if(sec_viz_ctl%i_viz_only_file .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_platforms                                     &
-     &     (id_control, hd_platform, sec_viz_ctl%sect_plt, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, sec_viz_ctl%t_sect_ctl, c_buf)
-!
-        call s_read_surfacing_controls(id_control, hd_viz_ctl,          &
-     &      sec_viz_ctl%surfacing_ctls, c_buf)
+        call read_section_control_items(sec_viz_ctl, c_buf)
         if(c_buf%error_file) return
       end do
       sec_viz_ctl%i_viz_only_file = 1
@@ -190,8 +183,30 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_section_control_data(id_control, hd_block,       &
-     &                                      sec_viz_ctl, c_buf)
+      subroutine read_section_control_items(sec_viz_ctl, c_buf)
+!
+      use skip_comment_f
+      use ctl_data_platforms_IO
+      use ctl_data_4_time_steps_IO
+      use control_data_surfacing_IO
+!
+      type(control_data_section_only), intent(inout) :: sec_viz_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+        call read_control_platforms(c_buf%id_file, hd_platform,         &
+     &                              sec_viz_ctl%sect_plt, c_buf)
+        call read_control_time_step_data(c_buf%id_file, hd_time_step,   &
+     &                                   sec_viz_ctl%t_sect_ctl, c_buf)
+!
+        call s_read_surfacing_controls                                  &
+     &     (hd_viz_ctl, sec_viz_ctl%surfacing_ctls, c_buf)
+!
+      end subroutine read_section_control_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_section_control_data(sec_viz_ctl, c_buf)
 !
       use skip_comment_f
       use ctl_data_platforms_IO
@@ -199,8 +214,6 @@
       use control_data_surfacing_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(control_data_section_only), intent(in) :: sec_viz_ctl
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -208,18 +221,17 @@
 !
       if(sec_viz_ctl%i_viz_only_file .le. 0) return
 !
-      c_buf%level = write_begin_flag_for_ctl(id_control,                &
-     &                                       c_buf%level, hd_block)
-      call write_control_platforms(id_control, hd_platform,             &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       sec_viz_ctl%block_name)
+      call write_control_platforms(c_buf%id_file, hd_platform,          &
      &                             sec_viz_ctl%sect_plt, c_buf%level)
-      call write_control_time_step_data(id_control,                     &
+      call write_control_time_step_data(c_buf%id_file,                  &
      &                                  sec_viz_ctl%t_sect_ctl,         &
      &                                  c_buf%level)
 !
-      call write_surfacing_controls(id_control, hd_viz_ctl,             &
-     &                              sec_viz_ctl%surfacing_ctls, c_buf)
-      c_buf%level =  write_end_flag_for_ctl(id_control,                 &
-     &                                      c_buf%level, hd_block)
+      call write_surfacing_controls(sec_viz_ctl%surfacing_ctls, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      sec_viz_ctl%block_name)
 !
       end subroutine write_section_control_data
 !

@@ -17,9 +17,9 @@
 !   Control block zonal_mean_section_ctl is read from: controls/control_zonal_mean
 !       Control block surface_define is read from: controls/control_surface_y0
 !       Control block output_field_define is included.
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 
 !  Checked control data
-!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! 
 begin  MHD_control
   begin  data_files_def
     debug_flag_ctl                  Off

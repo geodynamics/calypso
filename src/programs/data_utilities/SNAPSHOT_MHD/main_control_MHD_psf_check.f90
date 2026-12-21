@@ -42,11 +42,12 @@
       if(c_buf1%iend .gt. 0) stop 'Error in control file'
 !
 !
-      write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
-      write(id_monitor,'(a)') '!  Checked control data'
-      write(id_monitor,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!  '
-      call write_sph_mhd_ctl_w_psf                                      &
-     &   (id_monitor, MHD_ctl1, add_SMHD_ctl1, c_buf1)
+      call init_buffer_for_control(id_monitor, MHD_ctl_name,            &
+     &                             izero, c_buf1)
+      write(c_buf1%id_file,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! '
+      write(c_buf1%id_file,'(a)') '!  Checked control data'
+      write(c_buf1%id_file,'(a)') '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! '
+      call write_sph_mhd_ctl_w_psf(MHD_ctl1, add_SMHD_ctl1, c_buf1)
 !
       stop '***** program finished *****'
 !

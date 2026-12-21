@@ -8,13 +8,11 @@
 !!
 !!@verbatim
 !!      subroutine init_psf_ctl_stract(hd_block, psf_c)
-!!      subroutine read_psf_control_items(id_control, psf_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_psf_control_items(psf_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(psf_ctl), intent(inout) :: psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_psf_control_data(id_control, psf_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_psf_control_data(psf_c, c_buf)
 !!        type(psf_ctl), intent(inout) :: psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -155,25 +153,22 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_psf_control_items(id_control, psf_c, c_buf)
+      subroutine read_psf_control_items(psf_c, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use ctl_data_fld_on_psf_IO_wrap
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-!
       type(psf_ctl), intent(inout) :: psf_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_ctl_block_section_def                               &
-     &                             (id_control, hd_surface_define,      &
-     &                              psf_c%fname_section_ctl,            &
-     &                              psf_c%psf_def_c, c_buf)
+      call sel_read_ctl_block_section_def(hd_surface_define,            &
+     &                                    psf_c%fname_section_ctl,      &
+     &                                    psf_c%psf_def_c, c_buf)
       if(c_buf%error_file) return
 !
-      call sel_read_ctl_block_fld_on_psf(id_control, hd_output_field,   &
+      call sel_read_ctl_block_fld_on_psf(hd_output_field,               &
      &                                   psf_c%fname_fld_on_psf,        &
      &                                   psf_c%fld_on_psf_c, c_buf)
       if(c_buf%error_file) return
@@ -192,13 +187,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_psf_control_data(id_control, psf_c, c_buf)
+      subroutine write_psf_control_data(psf_c, c_buf)
 !
       use ctl_data_psf_def_IO_wrap
       use ctl_data_fld_on_psf_IO_wrap
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(psf_ctl), intent(in) :: psf_c
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -211,22 +205,22 @@
       maxlen = len_trim(hd_psf_file_prefix)
       maxlen = max(maxlen, len_trim(hd_psf_file_format))
 !
-      c_buf%level =  write_begin_flag_for_ctl(id_control, c_buf%level,  &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                        psf_c%block_name)
 !
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          psf_c%psf_file_prefix_ctl)
-      call write_chara_ctl_type(id_control, c_buf%level, maxlen,        &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          psf_c%psf_file_format_ctl)
 !
-      call sel_write_ctl_block_section_def                              &
-     &                              (id_control, hd_surface_define,     &
-     &                               psf_c%fname_section_ctl,           &
-     &                               psf_c%psf_def_c, c_buf)
-      call sel_write_ctl_block_fld_on_psf(id_control, hd_output_field,  &
-     &    psf_c%fname_fld_on_psf, psf_c%fld_on_psf_c, c_buf)
+      call sel_write_ctl_block_section_def(hd_surface_define,           &
+     &                                     psf_c%fname_section_ctl,     &
+     &                                     psf_c%psf_def_c, c_buf)
+      call sel_write_ctl_block_fld_on_psf(hd_output_field,              &
+     &                                    psf_c%fname_fld_on_psf,       &
+     &                                    psf_c%fld_on_psf_c, c_buf)
 !
-      c_buf%level =  write_end_flag_for_ctl(id_control, c_buf%level,    &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      psf_c%block_name)
 !
       end subroutine write_psf_control_data

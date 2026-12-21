@@ -7,21 +7,19 @@
 !>@brief  control block IO for cross sectioning
 !!
 !!@verbatim
-!!      subroutine sel_read_ctl_sectioninig(icount, id_ctl, hd_block,   &
-!!     &                                     file_name, psf_c, c_buf)
+!!      subroutine sel_read_ctl_sectioninig(icount, hd_block,           &
+!!     &                                    file_name, psf_c, c_buf)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(inout) :: file_name
 !!        type(psf_ctl), intent(inout), target :: psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        logical, intent(inout) :: error_file
 !!
-!!      subroutine sel_write_ctl_sectioning(icount, id_ctl, hd_block,   &
+!!      subroutine sel_write_ctl_sectioning(icount, hd_block,           &
 !!     &                                    file_name, psf_c, c_buf)
 !!      subroutine write_ctl_file_sectioning(id_ctl, file_name, psf_c)
 !!        integer(kind = kint), intent(in) :: icount
-!!        integer(kind = kint), intent(in) :: id_ctl
 !!        character(len=kchara), intent(in) :: hd_block
 !!        character(len=kchara), intent(in) :: file_name
 !!        type(psf_ctl), intent(inout), target :: psf_c
@@ -97,13 +95,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_read_ctl_sectioninig(icount, id_ctl, hd_block,     &
+      subroutine sel_read_ctl_sectioninig(icount, hd_block,             &
      &                                     file_name, psf_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       character(len=kchara), intent(inout), target :: file_name
@@ -111,8 +108,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_read_control_block(icount, id_ctl, hd_block,          &
-     &                               file_name, c_loc(psf_c), c_buf,    &
+      call select_read_control_block(icount, hd_block, file_name,       &
+     &                               c_loc(psf_c), c_buf,               &
      &                               read_ctl_file_sectioning_c,        &
      &                               read_ctl_data_sectioning_c)
 !
@@ -120,13 +117,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_ctl_sectioning(icount, id_ctl, hd_block,     &
+      subroutine sel_write_ctl_sectioning(icount, hd_block,             &
      &                                    file_name, psf_c, c_buf)
 !
       use select_control_block_IO
 !
       integer(kind = kint), intent(in) :: icount
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       character(len=kchara), intent(in) :: file_name
       type(psf_ctl), intent(in), target :: psf_c
@@ -134,8 +130,8 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call select_write_control_block(icount, id_ctl, hd_block,         &
-     &                                file_name, c_loc(psf_c), c_buf,   &
+      call select_write_control_block(icount, hd_block, file_name,      &
+     &                                c_loc(psf_c), c_buf,              &
      &                                write_section_control_c,          &
      &                                exit_section_ctl_flag_c)
 !
@@ -162,30 +158,26 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_section_w_def(id_ctl, hd_block,          &
-     &                                       blk_ptr, c_buf)
+      subroutine read_ctl_data_section_w_def(hd_block, blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_ctl_data_sectioning_c(id_ctl, hd_block,                 &
-     &                                blk_ptr, c_buf)
+      call read_ctl_data_sectioning_c(hd_block, blk_ptr, c_buf)
       if(c_buf%error_file) return
 !
-      call read_control_block_loop(id_ctl, hd_section_ctl,              &
-     &                             blk_ptr, c_buf,                      &
+      call read_control_block_loop(hd_section_ctl, blk_ptr, c_buf,      &
      &                             read_section_control_c,              &
      &                             set_section_ctl_flag_c,              &
      &                             exit_section_ctl_flag_c)
       if(c_buf%error_file) return
 !
-      call read_control_block_loop(id_ctl, hd_psf_ctl, blk_ptr, c_buf,  &
+      call read_control_block_loop(hd_psf_ctl, blk_ptr, c_buf,          &
      &                             read_section_control_c,              &
      &                             set_section_ctl_flag_c,              &
      &                             exit_section_ctl_flag_c)
@@ -195,19 +187,17 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_ctl_data_sectioning_c(id_ctl, hd_block,           &
-     &                                      blk_ptr, c_buf)
+      subroutine read_ctl_data_sectioning_c(hd_block, blk_ptr, c_buf)
 !
       use control_block_IO_wrapper
 !
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
 !
-      call read_control_block_loop(id_ctl, hd_block, blk_ptr, c_buf,    &
+      call read_control_block_loop(hd_block, blk_ptr, c_buf,            &
      &                             read_section_control_c,              &
      &                             set_section_ctl_flag_c,              &
      &                             exit_section_ctl_flag_c)
@@ -262,35 +252,33 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_section_control_c(id_ctl, blk_ptr, c_buf)
+      subroutine read_section_control_c(blk_ptr, c_buf)
 !
       use ctl_data_section_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(psf_ctl), pointer :: psf_c
 !
       call c_f_pointer(blk_ptr, psf_c)
-      call read_psf_control_items(id_ctl, psf_c, c_buf)
+      call read_psf_control_items(psf_c, c_buf)
 !
       end subroutine read_section_control_c
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_section_control_c(id_ctl, blk_ptr, c_buf)
+      subroutine write_section_control_c(blk_ptr, c_buf)
 !
       use ctl_data_section_IO
 !
-      integer(kind = kint), intent(in) :: id_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
 !
       type(psf_ctl), pointer :: psf_c
 !
       call c_f_pointer(blk_ptr, psf_c)
-      call write_psf_control_data(id_ctl, psf_c, c_buf)
+      call write_psf_control_data(psf_c, c_buf)
 !
       end subroutine write_section_control_c
 !

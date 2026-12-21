@@ -7,18 +7,17 @@
 !>@brief  control data for resolutions of spherical shell
 !!
 !!@verbatim
-!!      subroutine read_control_shell_items(id_control, spctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_control_shell_items(spctl, c_buf)
 !!        type(sphere_data_control), intent(inout) :: spctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine init_ctl_shell_define_label(hd_block, spctl)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sphere_data_control), intent(inout) :: spctl
-!!      subroutine write_control_shell_define(id_control, spctl, level)
+!!      subroutine write_control_shell_define(spctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        type(sphere_data_control), intent(in) :: spctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !! =======================================================
 !!    example of control section
@@ -171,24 +170,21 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_shell_items(id_control, spctl, c_buf)
+      subroutine read_control_shell_items(spctl, c_buf)
 !
       use m_machine_parameter
       use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
 !
       type(sphere_data_control), intent(inout) :: spctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_i_r(id_control, hd_numlayer_shell,        &
+      call read_control_array_i_r(c_buf%id_file, hd_numlayer_shell,     &
      &                            spctl%radius_ctl, c_buf)
-      call read_control_array_c_i(id_control, hd_bc_sph,                &
+      call read_control_array_c_i(c_buf%id_file, hd_bc_sph,             &
      &                            spctl%radial_grp_ctl, c_buf)
-      call read_control_array_r1(id_control, hd_add_external_layer,     &
+      call read_control_array_r1(c_buf%id_file, hd_add_external_layer,  &
      &                           spctl%add_ext_layer_ctl, c_buf)
-!
 !
       call read_chara_ctl_type(c_buf, hd_sph_ctr_type,                  &
      &                         spctl%sph_coef_type_ctl)
@@ -234,28 +230,26 @@
       call read_integer_ctl_type(c_buf, hd_num_med_grp,                 &
      &                           spctl%num_med_layer_ctl)
 !
-      call read_control_array_i2(id_control, hd_list_radial_grp,        &
+      call read_control_array_i2(c_buf%id_file, hd_list_radial_grp,     &
      &                           spctl%radial_layer_list_ctl, c_buf)
-      call read_control_array_i2(id_control, hd_list_med_grp,           &
+      call read_control_array_i2(c_buf%id_file, hd_list_med_grp,        &
      &                           spctl%med_layer_list_ctl, c_buf)
 !
       end subroutine read_control_shell_items
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_control_shell_define(id_control, spctl, level)
+      subroutine write_control_shell_define(spctl, c_buf)
 !
       use m_machine_parameter
       use write_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       type(sphere_data_control), intent(in) :: spctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
       integer(kind = kint) :: maxlen = 0
-!
 !
       if(spctl%flag_shell_def .eqv. .FALSE.) return
 !
@@ -282,61 +276,61 @@
       maxlen = max(maxlen, len_trim(hd_num_radial_grp))
       maxlen = max(maxlen, len_trim(hd_num_med_grp))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 spctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       spctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          spctl%sph_coef_type_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          spctl%sph_grid_type_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%ltr_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%phi_symmetry_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%ngrid_elevation_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%ngrid_azimuth_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          spctl%radial_grid_type_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                          spctl%num_fluid_grid_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                          spctl%increment_cheby_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%fluid_core_size_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%ICB_to_CMB_ratio_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%Min_radius_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%ICB_radius_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%CMB_radius_ctl)
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &                         spctl%Max_radius_ctl)
 !
-      call write_control_array_i_r(id_control, level,                   &
+      call write_control_array_i_r(c_buf%id_file, c_buf%level,          &
      &                             spctl%radius_ctl)
-      call write_control_array_r1(id_control, level,                    &
+      call write_control_array_r1(c_buf%id_file, c_buf%level,           &
      &                            spctl%add_ext_layer_ctl)
 !
-      call write_control_array_c_i(id_control, level,                   &
+      call write_control_array_c_i(c_buf%id_file, c_buf%level,          &
      &                             spctl%radial_grp_ctl)
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%num_radial_layer_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
      &                            spctl%num_med_layer_ctl)
 !
-      call write_control_array_i2(id_control, level,                    &
+      call write_control_array_i2(c_buf%id_file, c_buf%level,           &
      &                            spctl%radial_layer_list_ctl)
-      call write_control_array_i2(id_control, level,                    &
+      call write_control_array_i2(c_buf%id_file, c_buf%level,           &
      &                            spctl%med_layer_list_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                spctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                     spctl%block_name)
 !
       end subroutine write_control_shell_define
 !

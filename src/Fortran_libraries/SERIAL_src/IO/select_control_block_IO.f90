@@ -8,12 +8,11 @@
 !!        between current file or external file
 !!
 !!@verbatim
-!!      subroutine select_read_control_block(icount, id_ctl, hd_block,  &
+!!      subroutine select_read_control_block(icount, hd_block,          &
 !!     &                                   file_name, ctl_item_c, c_buf,&
 !!     &                                   read_control_file_c,         &
 !!     &                                   read_control_block_loop_c)
 !!        integer(kind = kint), intent(in) ::         icount
-!!        integer(kind = kint), intent(in) ::         id_ctl
 !!        character(len=kchara), intent(in) ::        hd_block
 !!        character(len = kchara), intent(inout) ::   file_name
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -27,33 +26,30 @@
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                         ctl_item_c
 !!          end subroutine read_control_file_c
-!!          subroutine read_control_block_loop_c(id_ctl, hd_block,      &
-!!       &                                       ctl_item_c, c_buf)
+!!        subroutine read_control_block_loop_c(hd_block,                &
+!!     &                                       ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
 !!            use t_read_control_elements
-!!            integer(kind = kint), intent(in) ::         id_ctl
 !!            character(len = kchara), intent(in) ::      hd_block
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) ::                              ctl_item_c
 !!          end subroutine read_control_block_loop_c
 !!        end interface
 !!
-!!      subroutine select_write_control_block(icount, id_ctl, hd_block, &
+!!      subroutine select_write_control_block(icount, hd_block,         &
 !!     &                                   file_name, ctl_item_c, c_buf,&
 !!     &                                   write_control_block,         &
 !!     &                                   exit_block_flag)
 !!        integer(kind = kint), intent(in) ::         icount
-!!        integer(kind = kint), intent(in) ::         id_ctl
 !!        character(len=kchara), intent(in) ::        hd_block
 !!        character(len = kchara), intent(in) ::      file_name
 !!        type(buffer_for_control), intent(inout)  :: c_buf
 !!        type(c_ptr) ::                         ctl_item_c
 !!        interface
-!!          subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
+!!          subroutine write_control_block(ctl_item_c, c_buf)
 !!            use iso_c_binding
 !!            use m_precision
-!!            integer(kind = kint), intent(in) ::    id_ctl
 !!            type(buffer_for_control), intent(inout)  :: c_buf
 !!            type(c_ptr) :: ctl_item_c
 !!          end subroutine write_control_block
@@ -78,7 +74,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine select_read_control_block(icount, id_ctl, hd_block,    &
+      subroutine select_read_control_block(icount, hd_block,            &
      &                                   file_name, ctl_item_c, c_buf,  &
      &                                   read_control_file_c,           &
      &                                   read_control_block_loop_c)
@@ -88,7 +84,6 @@
       use skip_comment_f
 !
       integer(kind = kint), intent(in) ::         icount
-      integer(kind = kint), intent(in) ::         id_ctl
       character(len=kchara), intent(in) ::        hd_block
       character(len = kchara), intent(inout) ::   file_name
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -106,12 +101,11 @@
           type(c_ptr) ::                         ctl_item_c
         end subroutine read_control_file_c
 !
-        subroutine read_control_block_loop_c(id_ctl, hd_block,          &
+        subroutine read_control_block_loop_c(hd_block,                  &
      &                                       ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
-          integer(kind = kint), intent(in) ::         id_ctl
           character(len = kchara), intent(in) ::      hd_block
           type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) ::                              ctl_item_c
@@ -127,7 +121,7 @@
      &                                   file_name, c_buf%error_file)
         if(c_buf%error_file) return
 !
-        call init_buffer_for_control((id_ctl+2), file_name,             &
+        call init_buffer_for_control((c_buf%id_file+2), file_name,      &
      &                               c_buf%level, new_buf)
         call read_control_file_c(hd_block, ctl_item_c, new_buf)
         if(c_buf%error_file) return
@@ -135,8 +129,7 @@
         file_name = 'NO_FILE'
 !
         call write_included_message(hd_block, icount, c_buf%level)
-        call read_control_block_loop_c(id_ctl, hd_block,                &
-     &                                 ctl_item_c, c_buf)
+        call read_control_block_loop_c(hd_block, ctl_item_c, c_buf)
         if(c_buf%error_file) return
       end if
 !
@@ -144,7 +137,7 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine select_write_control_block(icount, id_ctl, hd_block,   &
+      subroutine select_write_control_block(icount, hd_block,           &
      &                                   file_name, ctl_item_c, c_buf,  &
      &                                   write_control_block,           &
      &                                   exit_block_flag)
@@ -156,18 +149,16 @@
       use control_file_IO_wrapper
 !
       integer(kind = kint), intent(in) ::    icount
-      integer(kind = kint), intent(in) ::    id_ctl
       character(len=kchara), intent(in) ::   hd_block
       character(len = kchara), intent(in) :: file_name
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) ::                         ctl_item_c
 !
       interface
-        subroutine write_control_block(id_ctl, ctl_item_c, c_buf)
+        subroutine write_control_block(ctl_item_c, c_buf)
           use iso_c_binding
           use m_precision
           use t_read_control_elements
-          integer(kind = kint), intent(in) ::    id_ctl
           type(buffer_for_control), intent(inout)  :: c_buf
           type(c_ptr) :: ctl_item_c
         end subroutine write_control_block
@@ -185,17 +176,17 @@
       call write_multi_ctl_file_message(hd_block, icount, izero)
       if(no_file_flag(file_name)) then
         write(*,'(a)') ' is included.'
-        call write_control_block(id_ctl, ctl_item_c, c_buf)
-      else if(id_ctl .eq. id_monitor) then
+        call write_control_block(ctl_item_c, c_buf)
+      else if(c_buf%id_file .eq. id_monitor) then
         write(*,'(2a)') ' should be written to file ... ',              &
      &                 trim(file_name)
-        call write_control_block(id_ctl, ctl_item_c, c_buf)
+        call write_control_block(ctl_item_c, c_buf)
       else
         write(*,'(2a)') ' is written to file ... ', trim(file_name)
-        call write_file_name_for_ctl_line(id_ctl, c_buf%level,          &
+        call write_file_name_for_ctl_line(c_buf%id_file, c_buf%level,   &
      &                                    hd_block, file_name)
 !
-        call init_buffer_for_control((id_ctl+2), file_name,             &
+        call init_buffer_for_control((c_buf%id_file+2), file_name,      &
      &                               izero, new_buf)
         call write_control_file(ctl_item_c, new_buf,                    &
      &                          write_control_block)

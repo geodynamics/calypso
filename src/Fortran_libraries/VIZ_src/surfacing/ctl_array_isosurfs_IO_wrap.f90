@@ -6,11 +6,10 @@
 !>@brief control array IO for isosurfaces
 !!
 !!@verbatim
-!!      subroutine sel_read_isosurfs_ctl_array(id_control, hd_block,    &
+!!      subroutine sel_read_isosurfs_ctl_array(hd_block,                &
 !!     &                                       iso_ctls, c_buf)
-!!      subroutine sel_write_isosurfs_ctl_array(id_control, hd_block,   &
+!!      subroutine sel_write_isosurfs_ctl_array(hd_block,               &
 !!     &                                        iso_ctls, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
 !!        character(len = kchara), intent(in) :: hd_block
 !!        type(isosurf_controls), intent(inout), target :: iso_ctls
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -47,47 +46,45 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_isosurfs_ctl_array(id_control, hd_block,      &
+      subroutine sel_read_isosurfs_ctl_array(hd_block,                  &
      &                                       iso_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
 !
       type(isosurf_controls), intent(inout), target :: iso_ctls
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_read_control_block_array(id_control, hd_block,           &
-     &                                   c_loc(iso_ctls), c_buf,        &
-     &                                   check_iso_ctl_stract_c,        &
-     &                                   num_iso_ctl_c,                 &
-     &                                   alloc_iso_ctl_stract_c,        &
-     &                                   append_isosurf_control_c,      &
-     &                                   sel_read_each_isosurf_ctl_c)
+      call sel_read_control_block_array                                 &
+     &                               (hd_block, c_loc(iso_ctls), c_buf, &
+     &                                check_iso_ctl_stract_c,           &
+     &                                num_iso_ctl_c,                    &
+     &                                alloc_iso_ctl_stract_c,           &
+     &                                append_isosurf_control_c,         &
+     &                                sel_read_each_isosurf_ctl_c)
 !
       end subroutine sel_read_isosurfs_ctl_array
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_write_isosurfs_ctl_array(id_control, hd_block,     &
+      subroutine sel_write_isosurfs_ctl_array(hd_block,                 &
      &                                        iso_ctls, c_buf)
 !
       use select_control_array_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len = kchara), intent(in) :: hd_block
       type(isosurf_controls), intent(in), target :: iso_ctls
 !
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call sel_write_control_block_array(id_control, hd_block,          &
-     &                                   c_loc(iso_ctls), c_buf,        &
-     &                                   check_iso_ctl_stract_c,        &
-     &                                   num_iso_ctl_c,                 &
-     &                                   sel_write_each_isosurf_ctl_c)
+      call sel_write_control_block_array                                &
+     &                               (hd_block, c_loc(iso_ctls), c_buf, &
+     &                                check_iso_ctl_stract_c,           &
+     &                                num_iso_ctl_c,                    &
+     &                                sel_write_each_isosurf_ctl_c)
 !
       end subroutine sel_write_isosurfs_ctl_array
 !
@@ -128,13 +125,12 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine sel_read_each_isosurf_ctl_c(idx, id_ctl, hd_block,     &
+      subroutine sel_read_each_isosurf_ctl_c(idx, hd_block,             &
      &                                       blk_ptr, c_buf)
 !
       use ctl_data_isosurface_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
 !
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -143,7 +139,7 @@
       type(isosurf_controls), pointer :: iso_ctls
 !
       call c_f_pointer(blk_ptr, iso_ctls)
-      call sel_read_ctl_file_isosurface(idx, id_ctl, hd_block,          &
+      call sel_read_ctl_file_isosurface(idx, hd_block,                  &
      &                                  iso_ctls%fname_iso_ctl(idx),    &
      &                                  iso_ctls%iso_ctl_struct(idx),   &
      &                                  c_buf)
@@ -152,13 +148,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine sel_write_each_isosurf_ctl_c(idx, id_ctl, hd_block,    &
+      subroutine sel_write_each_isosurf_ctl_c(idx, hd_block,            &
      &                                        blk_ptr, c_buf)
 !
       use ctl_data_isosurface_IO_wrap
 !
       integer(kind = kint), intent(in) :: idx
-      integer(kind = kint), intent(in) :: id_ctl
       character(len=kchara), intent(in) :: hd_block
       type(buffer_for_control), intent(inout)  :: c_buf
       type(c_ptr) :: blk_ptr
@@ -166,7 +161,7 @@
       type(isosurf_controls), pointer :: iso_ctls
 !
       call c_f_pointer(blk_ptr, iso_ctls)
-      call sel_write_ctl_file_isosurface(idx, id_ctl, hd_block,         &
+      call sel_write_ctl_file_isosurface(idx, hd_block,                 &
      &                                   iso_ctls%fname_iso_ctl(idx),   &
      &                                   iso_ctls%iso_ctl_struct(idx),  &
      &                                   c_buf)

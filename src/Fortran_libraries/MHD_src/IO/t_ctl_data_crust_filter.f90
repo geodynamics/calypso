@@ -8,9 +8,8 @@
 !!
 !!@verbatim
 !!      subroutine init_crustal_filtering_ctl(hd_block, crust_filter_c)
-!!      subroutine read_crustal_filtering_ctl                           &
-!!     &         (id_control, hd_block, crust_filter_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_crustal_filtering_ctl(hd_block,                 &
+!!     &                                      crust_filter_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(clust_filtering_ctl), intent(inout) :: crust_filter_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
@@ -67,13 +66,12 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_crustal_filtering_ctl                             &
-     &         (id_control, hd_block, crust_filter_c, c_buf)
+      subroutine read_crustal_filtering_ctl(hd_block,                   &
+     &                                      crust_filter_c, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(clust_filtering_ctl), intent(inout) :: crust_filter_c
@@ -84,16 +82,30 @@
       crust_filter_c%block_name = hd_block
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_integer_ctl_type(c_buf, hd_crustal_truncation,        &
-     &      crust_filter_c%crust_truncation_ctl)
+         call read_crust_filtering_ctl_item(crust_filter_c, c_buf)
        end do
        crust_filter_c%i_crustal_filtering = 1
 !
       end subroutine read_crustal_filtering_ctl
+!
+!  ---------------------------------------------------------------------
+!
+      subroutine read_crust_filtering_ctl_item(crust_filter_c, c_buf)
+!
+      use t_read_control_elements
+      use skip_comment_f
+!
+      type(clust_filtering_ctl), intent(inout) :: crust_filter_c
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+        call read_integer_ctl_type(c_buf, hd_crustal_truncation,        &
+     &      crust_filter_c%crust_truncation_ctl)
+!
+      end subroutine read_crust_filtering_ctl_item
 !
 !  ---------------------------------------------------------------------
 !

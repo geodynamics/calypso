@@ -37,7 +37,7 @@
       use bcast_control_arrays
       use bcast_section_control_data
       use bcast_control_sph_MHD
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
 !
@@ -46,7 +46,8 @@
 !
       call calypso_mpi_bcast_character(zm_sects%block_name,             &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(zm_sects%i_viz_ctl, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &                     (zm_sects%flag_zm_section_ctl, 0)
 !
       call bcast_crustal_filtering_ctl(zm_sects%crust_filter_ctl)
       call bcast_files_4_psf_ctl(zm_sects%zm_psf_ctls)

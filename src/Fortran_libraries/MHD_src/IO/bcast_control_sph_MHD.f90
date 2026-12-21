@@ -42,7 +42,7 @@
 !
       subroutine bcast_sph_mhd_control_data(MHD_ctl)
 !
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_4_platform_ctl
@@ -72,7 +72,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (MHD_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(MHD_ctl%i_mhd_ctl, 0)
+      call calypso_mpi_bcast_one_logical(MHD_ctl%flag_sph_mhd_ctl, 0)
 !
       end subroutine bcast_sph_mhd_control_data
 !

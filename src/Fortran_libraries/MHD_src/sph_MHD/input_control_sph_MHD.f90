@@ -89,7 +89,7 @@
 !
         if(c_buf1%iend .gt. 0) then
           write(e_message,'(2a)') 'Broken ', trim(c_buf1%file_name)
-          call calypso_MPI_abort(MHD_ctl%i_mhd_ctl, e_message)
+          call calypso_MPI_abort(ierr_file, e_message)
         end if
       end if
 !

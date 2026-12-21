@@ -14,17 +14,13 @@
 !!        type(field_on_psf_ctl), intent(in) :: org_fld_on_iso_c
 !!        type(field_on_psf_ctl), intent(inout) :: new_fld_on_iso_c
 !!
-!!      subroutine read_fld_on_psf_ctl_items(id_control,                &
-!!     &                                     fld_on_psf_c, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_fld_on_psf_ctl_items(fld_on_psf_c, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(field_on_psf_ctl), intent(inout) :: fld_on_psf_c
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_fld_on_psf_control(id_control,                 &
-!!     &                                    fld_on_psf_c, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_fld_on_psf_control(fld_on_psf_c, c_buf)
 !!        type(field_on_psf_ctl), intent(in) :: fld_on_psf_c
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine add_fields_on_psf_to_fld_ctl(fld_on_psf_c, field_ctl)
 !!        type(field_on_psf_ctl), intent(in) :: fld_on_psf_c
@@ -164,15 +160,13 @@
 !  ---------------------------------------------------------------------
 !   --------------------------------------------------------------------
 !
-      subroutine read_fld_on_psf_ctl_items(id_control,                  &
-     &                                     fld_on_psf_c, c_buf)
+      subroutine read_fld_on_psf_ctl_items(fld_on_psf_c, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       type(field_on_psf_ctl), intent(inout) :: fld_on_psf_c
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_array_c2(id_control, hd_iso_result_field,       &
+      call read_control_array_c2(c_buf%id_file, hd_iso_result_field,    &
      &                           fld_on_psf_c%field_output_ctl, c_buf)
       call read_chara_ctl_type(c_buf, hd_result_type,                   &
      &                         fld_on_psf_c%output_type_ctl)
@@ -183,15 +177,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_fld_on_psf_control(id_control,                   &
-     &                                    fld_on_psf_c, level)
+      subroutine write_fld_on_psf_control(fld_on_psf_c, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(field_on_psf_ctl), intent(in) :: fld_on_psf_c
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
@@ -201,17 +192,17 @@
       maxlen = len_trim(hd_result_type)
       maxlen = max(maxlen, len_trim(hd_result_value))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 fld_on_psf_c%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    fld_on_psf_c%output_type_ctl)
 !
-      call write_real_ctl_type(id_control, level, maxlen,               &
+      call write_real_ctl_type(c_buf%id_file, c_buf%level, maxlen,      &
      &    fld_on_psf_c%output_value_ctl)
 !
-      call write_control_array_c2(id_control, level,                    &
+      call write_control_array_c2(c_buf%id_file, c_buf%level,           &
      &    fld_on_psf_c%field_output_ctl)
-      level =  write_end_flag_for_ctl(id_control, level,                &
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                fld_on_psf_c%block_name)
 !
       end subroutine write_fld_on_psf_control
