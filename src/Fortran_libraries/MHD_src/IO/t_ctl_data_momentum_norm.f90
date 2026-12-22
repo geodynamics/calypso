@@ -9,16 +9,13 @@
 !!
 !!@verbatim
 !!      subroutine init_momentum_ctl_label(hd_block, mom_ctl)
-!!      subroutine read_momentum_ctl                                    &
-!!     &         (id_control, hd_block, mom_ctl, c_buf)
-!!         integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_momentum_eq_ctl_items(mom_ctl, c_buf)
 !!         character(len=kchara), intent(in) :: hd_block
 !!         type(momentum_equation_control), intent(inout) :: mom_ctl
 !!         type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_momentum_ctl(id_control, mom_ctl, level)
-!!         integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_momentum_eq_ctl_items(mom_ctl, c_buf)
 !!         type(momentum_equation_control), intent(in) :: mom_ctl
-!!         integer(kind = kint), intent(inout) :: level
+!!         type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_momentum_ctl(mom_ctl)
 !!        type(momentum_equation_control), intent(inout) :: mom_ctl
 !!
@@ -103,7 +100,7 @@
 !!@n        coef_4_Lorentz%vect:   Power of the number
         type(ctl_array_cr) :: coef_4_Lorentz
 !
-        integer (kind=kint) :: i_momentum = 0
+        logical :: flag_momentum_ctl = .FALSE.
       end type momentum_equation_control
 !
 !   5th level for coefs for momentum
@@ -134,86 +131,66 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_momentum_ctl                                      &
-     &         (id_control, hd_block, mom_ctl, c_buf)
+      subroutine read_momentum_eq_ctl_items(mom_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(momentum_equation_control), intent(inout) :: mom_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(mom_ctl%i_momentum .gt. 0) return
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_c_r(c_buf%id_file, hd_n_mom,              &
+     &                            mom_ctl%coef_4_intertia, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_press,            &
+     &                            mom_ctl%coef_4_grad_p, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_v_diff,           &
+     &                            mom_ctl%coef_4_viscous, c_buf)
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_mom, mom_ctl%coef_4_intertia, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_press, mom_ctl%coef_4_grad_p, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_v_diff, mom_ctl%coef_4_viscous, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_t_buo,            &
+     &                            mom_ctl%coef_4_termal_buo, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_c_buo,            &
+     &                            mom_ctl%coef_4_comp_buo, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_cor,              &
+     &                            mom_ctl%coef_4_Coriolis, c_buf)
+      call read_control_array_c_r(c_buf%id_file, hd_n_lor,              &
+     &                            mom_ctl%coef_4_Lorentz, c_buf)
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_t_buo, mom_ctl%coef_4_termal_buo, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_c_buo, mom_ctl%coef_4_comp_buo, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_cor, mom_ctl%coef_4_Coriolis, c_buf)
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_lor, mom_ctl%coef_4_Lorentz, c_buf)
+!!!       Deprecated item
+      call read_control_array_c_r(c_buf%id_file, hd_n_buo,              &
+     &                            mom_ctl%coef_4_termal_buo, c_buf)
 !
-        call read_control_array_c_r(id_control,                         &
-     &      hd_n_buo, mom_ctl%coef_4_termal_buo, c_buf)
-      end do
-      mom_ctl%i_momentum = 1
-!
-      end subroutine read_momentum_ctl
+      end subroutine read_momentum_eq_ctl_items
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_momentum_ctl(id_control, mom_ctl, level)
+      subroutine write_momentum_eq_ctl_items(mom_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(momentum_equation_control), intent(in) :: mom_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
-      integer(kind = kint), intent(inout) :: level
 !
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_intertia)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_grad_p)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_viscous)
 !
-      if(mom_ctl%i_momentum .le. 0) return
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_termal_buo)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_comp_buo)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_Coriolis)
+      call write_control_array_c_r(c_buf%id_file, c_buf%level,          &
+     &                             mom_ctl%coef_4_Lorentz)
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 mom_ctl%block_name)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_intertia)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_grad_p)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_viscous)
-!
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_termal_buo)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_comp_buo)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_Coriolis)
-      call write_control_array_c_r(id_control, level,                   &
-     &    mom_ctl%coef_4_Lorentz)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                mom_ctl%block_name)
-!
-      end subroutine write_momentum_ctl
+      end subroutine write_momentum_eq_ctl_items
 !
 !   --------------------------------------------------------------------
 !
@@ -223,23 +200,19 @@
       type(momentum_equation_control), intent(inout) :: mom_ctl
 !
 !
-      if(mom_ctl%i_momentum .gt. 0) return
+      if(mom_ctl%flag_momentum_ctl) return
       mom_ctl%block_name = trim(hd_block)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_mom, mom_ctl%coef_4_intertia)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_press, mom_ctl%coef_4_grad_p)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_v_diff, mom_ctl%coef_4_viscous)
+      call init_c_r_ctl_array_label(hd_n_mom, mom_ctl%coef_4_intertia)
+      call init_c_r_ctl_array_label(hd_n_press, mom_ctl%coef_4_grad_p)
+      call init_c_r_ctl_array_label(hd_n_v_diff,                        &
+     &                              mom_ctl%coef_4_viscous)
 !
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_t_buo, mom_ctl%coef_4_termal_buo)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_c_buo, mom_ctl%coef_4_comp_buo)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_cor, mom_ctl%coef_4_Coriolis)
-        call init_c_r_ctl_array_label                                   &
-     &     (hd_n_lor, mom_ctl%coef_4_Lorentz)
+      call init_c_r_ctl_array_label(hd_n_t_buo,                         &
+     &                              mom_ctl%coef_4_termal_buo)
+      call init_c_r_ctl_array_label(hd_n_c_buo,                         &
+     &                              mom_ctl%coef_4_comp_buo)
+      call init_c_r_ctl_array_label(hd_n_cor, mom_ctl%coef_4_Coriolis)
+      call init_c_r_ctl_array_label(hd_n_lor, mom_ctl%coef_4_Lorentz)
 !
       end subroutine init_momentum_ctl_label
 !
@@ -258,7 +231,7 @@
       call dealloc_control_array_c_r(mom_ctl%coef_4_comp_buo)
       call dealloc_control_array_c_r(mom_ctl%coef_4_Coriolis)
       call dealloc_control_array_c_r(mom_ctl%coef_4_Lorentz)
-      mom_ctl%i_momentum = 0
+      mom_ctl%flag_momentum_ctl = .FALSE.
 !
       end subroutine dealloc_momentum_ctl
 !

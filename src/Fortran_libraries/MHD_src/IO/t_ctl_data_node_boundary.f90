@@ -167,7 +167,7 @@
 !!@n       node_bc_J_ctl%vect:    boundary condition value
         type(ctl_array_c2r) :: node_bc_J_ctl
 !
-        integer (kind=kint) :: i_bc_4_node =     0
+        logical :: flag_node_bc_ctl = .FALSE.
       end type node_bc_control
 !
 ! -----------------------------------------------------------------------
@@ -190,7 +190,7 @@
       call dealloc_control_array_c2_r(nbc_ctl%node_bc_A_ctl)
       call dealloc_control_array_c2_r(nbc_ctl%node_bc_J_ctl)
 !
-      nbc_ctl%i_bc_4_node = 0
+      nbc_ctl%flag_node_bc_ctl = .FALSE.
 !
       end subroutine dealloc_bc_4_node_ctl
 !

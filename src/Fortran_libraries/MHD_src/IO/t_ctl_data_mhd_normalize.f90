@@ -9,13 +9,12 @@
 !!
 !!@verbatim
 !!      subroutine init_coef_term_ctl_label(hd_block, eqs_ctl)
-!!      subroutine read_coef_term_ctl                                   &
-!!     &         (id_control, hd_block, eqs_ctl, c_buf)
-!!      subroutine write_coef_term_ctl(id_control, eqs_ctl, level)
+!!      subroutine read_coef_term_ctl(hd_block, eqs_ctl, c_buf)
+!!      subroutine write_coef_term_ctl(id_control, eqs_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(equations_control), intent(in) :: eqs_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine dealloc_coef_term_ctl(eqs_ctl)
 !!        type(equations_control), intent(in) :: eqs_ctl
@@ -143,10 +142,12 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_coef_term_ctl                                     &
-     &         (id_control, hd_block, eqs_ctl, c_buf)
+      subroutine read_coef_term_ctl(hd_block, eqs_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
+      use ctl_block_momentum_norm_IO
+      use ctl_block_termal_norm_IO
+      use ctl_block_induction_norm_IO
+!
       character(len=kchara), intent(in) :: hd_block
 !
       type(equations_control), intent(inout) :: eqs_ctl
@@ -156,18 +157,16 @@
       if(eqs_ctl%i_coef_term_ctl .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_thermal_ctl                                           &
-     &     (id_control, hd_thermal, eqs_ctl%heat_ctl, c_buf)
-        call read_momentum_ctl                                          &
-     &     (id_control, hd_momentum, eqs_ctl%mom_ctl, c_buf)
-        call read_induction_ctl                                         &
-     &     (id_control, hd_induction, eqs_ctl%induct_ctl, c_buf)
-        call read_composition_eq_ctl                                    &
-     &     (id_control, hd_dsc_diff_adv, eqs_ctl%comp_ctl, c_buf)
+        call read_thermal_eq_ctl(hd_thermal, eqs_ctl%heat_ctl, c_buf)
+        call read_momentum_eq_ctl(hd_momentum, eqs_ctl%mom_ctl, c_buf)
+        call read_induction_eq_ctl(hd_induction,                        &
+     &                             eqs_ctl%induct_ctl, c_buf)
+        call read_composition_eq_ctl(hd_dsc_diff_adv,                   &
+     &                               eqs_ctl%comp_ctl, c_buf)
       end do
       eqs_ctl%i_coef_term_ctl = 1
 !
@@ -175,27 +174,27 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_coef_term_ctl(id_control, eqs_ctl, level)
+      subroutine write_coef_term_ctl(eqs_ctl, c_buf)
 !
       use write_control_elements
+      use ctl_block_momentum_norm_IO
+      use ctl_block_termal_norm_IO
+      use ctl_block_induction_norm_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       type(equations_control), intent(in) :: eqs_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(eqs_ctl%i_coef_term_ctl .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                 eqs_ctl%block_name)
-      call write_thermal_ctl(id_control, eqs_ctl%heat_ctl, level)
-      call write_momentum_ctl(id_control, eqs_ctl%mom_ctl, level)
-      call write_induction_ctl(id_control, eqs_ctl%induct_ctl, level)
-      call write_composition_eq_ctl                                     &
-     &   (id_control, eqs_ctl%comp_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                eqs_ctl%block_name)
+      call write_advection_eq_ctl(eqs_ctl%heat_ctl, c_buf)
+      call write_momentum_eq_ctl(eqs_ctl%mom_ctl, c_buf)
+      call write_induction_eq_ctl(eqs_ctl%induct_ctl, c_buf)
+      call write_advection_eq_ctl(eqs_ctl%comp_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      eqs_ctl%block_name)
 !
       end subroutine write_coef_term_ctl
 !

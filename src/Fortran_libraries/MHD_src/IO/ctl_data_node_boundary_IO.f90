@@ -9,16 +9,11 @@
 !!
 !!@verbatim
 !!      subroutine init_bc_4_node_ctl_label(hd_block, nbc_ctl)
-!!      subroutine read_bc_4_node_ctl                                   &
-!!     &         (id_control, hd_block, nbc_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_bc_4_node_ctl_item(nbc_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(node_bc_control), intent(inout) :: nbc_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_bc_4_node_ctl                                  &
-!!     &         (id_control, hd_block, nbc_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_bc_4_node_ctl_item(nbc_ctl, c_buf)
 !!        type(node_bc_control), intent(in) :: nbc_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!
@@ -150,85 +145,65 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_bc_4_node_ctl                                     &
-     &         (id_control, hd_block, nbc_ctl, c_buf)
+      subroutine read_bc_4_node_ctl_item(nbc_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
-!
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
 !
       type(node_bc_control), intent(inout) :: nbc_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      if(nbc_ctl%i_bc_4_node .gt. 0) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_temp,         &
+     &                             nbc_ctl%node_bc_T_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_velo,         &
+     &                             nbc_ctl%node_bc_U_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_press,        &
+     &                             nbc_ctl%node_bc_P_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_composit,     &
+     &                             nbc_ctl%node_bc_C_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_magne,        &
+     &                             nbc_ctl%node_bc_B_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_mag_p,        &
+     &                             nbc_ctl%node_bc_MP_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_vect_p,       &
+     &                             nbc_ctl%node_bc_A_ctl, c_buf)
+      call read_control_array_c2_r(c_buf%id_file, hd_n_bc_currect,      &
+     &                             nbc_ctl%node_bc_J_ctl, c_buf)
 !
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_temp, nbc_ctl%node_bc_T_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_velo, nbc_ctl%node_bc_U_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_press, nbc_ctl%node_bc_P_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_composit, nbc_ctl%node_bc_C_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_magne, nbc_ctl%node_bc_B_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_mag_p, nbc_ctl%node_bc_MP_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_vect_p, nbc_ctl%node_bc_A_ctl, c_buf)
-        call read_control_array_c2_r(id_control,                        &
-     &      hd_n_bc_currect, nbc_ctl%node_bc_J_ctl, c_buf)
-      end do
-      nbc_ctl%i_bc_4_node = 1
-!
-      end subroutine read_bc_4_node_ctl
+      end subroutine read_bc_4_node_ctl_item
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_bc_4_node_ctl                                    &
-     &         (id_control, hd_block, nbc_ctl, level)
+      subroutine write_bc_4_node_ctl_item(nbc_ctl, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
       type(node_bc_control), intent(in) :: nbc_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(nbc_ctl%i_bc_4_node .le. 0) return
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_T_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_U_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_P_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_C_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_B_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_MP_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_A_ctl)
+      call write_control_array_c2_r(c_buf%id_file, c_buf%level,         &
+     &                              nbc_ctl%node_bc_J_ctl)
 !
-      level = write_begin_flag_for_ctl(id_control, level, hd_block)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_T_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_U_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_P_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_C_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_B_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_MP_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_A_ctl)
-      call write_control_array_c2_r(id_control, level,                  &
-     &    nbc_ctl%node_bc_J_ctl)
-      level =  write_end_flag_for_ctl(id_control, level, hd_block)
-!
-      end subroutine write_bc_4_node_ctl
+      end subroutine write_bc_4_node_ctl_item
 !
 !   --------------------------------------------------------------------
 !
@@ -240,22 +215,22 @@
 !
       nbc_ctl%block_name = hd_block
 !
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_temp, nbc_ctl%node_bc_T_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_velo, nbc_ctl%node_bc_U_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_press, nbc_ctl%node_bc_P_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_composit, nbc_ctl%node_bc_C_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_magne, nbc_ctl%node_bc_B_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_mag_p, nbc_ctl%node_bc_MP_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_vect_p, nbc_ctl%node_bc_A_ctl)
-        call init_c2_r_ctl_array_label                                  &
-     &     (hd_n_bc_currect, nbc_ctl%node_bc_J_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_temp,                      &
+     &                               nbc_ctl%node_bc_T_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_velo,                      &
+     &                               nbc_ctl%node_bc_U_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_press,                     &
+     &                               nbc_ctl%node_bc_P_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_composit,                  &
+     &                               nbc_ctl%node_bc_C_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_magne,                     &
+     &                               nbc_ctl%node_bc_B_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_mag_p,                     &
+     &                               nbc_ctl%node_bc_MP_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_vect_p,                    &
+     &                               nbc_ctl%node_bc_A_ctl)
+      call init_c2_r_ctl_array_label(hd_n_bc_currect,                   &
+     &                               nbc_ctl%node_bc_J_ctl)
 !
       end subroutine init_bc_4_node_ctl_label
 !

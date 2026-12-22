@@ -169,7 +169,7 @@
 !!@n       surf_bc_INF_ctl%vect:    boundary condition value
         type(ctl_array_c2r) :: surf_bc_INF_ctl
 !
-        integer (kind=kint) :: i_bc_4_surf =     0
+        logical :: flag_surf_bc_ctl = .FALSE.
       end type surf_bc_control
 !
 !   --------------------------------------------------------------------
@@ -193,7 +193,7 @@
       call dealloc_control_array_c2_r(sbc_ctl%surf_bc_CF_ctl)
       call dealloc_control_array_c2_r(sbc_ctl%surf_bc_INF_ctl)
 !
-      sbc_ctl%i_bc_4_surf = 0
+      sbc_ctl%flag_surf_bc_ctl = .FALSE.
 !
       end subroutine dealloc_bc_4_surf_ctl
 !

@@ -62,9 +62,9 @@
      &      :: hd_layers_ctl = 'layers_ctl'
 !
       character(len=kchara), parameter, private                         &
-     &      :: hd_bc_4_node =          'bc_4_node'
-      character(len=kchara), parameter, private                         &
      &      :: hd_boundary_condition = 'boundary_condition'
+      character(len=kchara), parameter, private                         &
+     &      :: hd_bc_4_node =          'bc_4_node'
       character(len=kchara), parameter, private                         &
      &      :: hd_bc_4_surf =          'bc_4_surface'
 !
@@ -199,10 +199,10 @@
 !
       subroutine read_sph_mhd_model_items(model_ctl, c_buf)
 !
+      use ctl_block_node_boundary_IO
+      use ctl_block_surf_boundary_IO
       use ctl_data_temp_model_IO
       use ctl_data_comp_model_IO
-      use ctl_data_node_boundary_IO
-      use ctl_data_surf_boundary_IO
 !
       type(mhd_model_control), intent(inout) :: model_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -216,18 +216,16 @@
       call read_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,             &
      &                        model_ctl%earea_ctl, c_buf)
 !
-      call read_bc_4_node_ctl(c_buf%id_file, hd_boundary_condition,     &
+      call read_bc_4_node_ctl(hd_boundary_condition,                    &
      &                        model_ctl%nbc_ctl, c_buf)
-      call read_bc_4_node_ctl(c_buf%id_file, hd_bc_4_node,              &
-     &                        model_ctl%nbc_ctl, c_buf)
-      call read_bc_4_surf_ctl(c_buf%id_file, hd_bc_4_surf,              &
-     &                        model_ctl%sbc_ctl, c_buf)
+      call read_bc_4_node_ctl(hd_bc_4_node, model_ctl%nbc_ctl, c_buf)
+      call read_bc_4_surf_ctl(hd_bc_4_surf, model_ctl%sbc_ctl, c_buf)
 !
       call read_forces_ctl(c_buf%id_file, hd_forces_ctl,                &
      &                     model_ctl%frc_ctl, c_buf)
       call read_dimless_ctl(c_buf%id_file, hd_dimless_ctl,              &
      &                      model_ctl%dless_ctl, c_buf)
-      call read_coef_term_ctl(c_buf%id_file, hd_coef_term_ctl,          &
+      call read_coef_term_ctl(hd_coef_term_ctl,                         &
      &                        model_ctl%eqs_ctl, c_buf)
 !
       call read_gravity_ctl(c_buf%id_file, hd_gravity_ctl,              &
@@ -261,10 +259,10 @@
 !
       subroutine write_sph_mhd_model_items(model_ctl, c_buf)
 !
+      use ctl_block_node_boundary_IO
+      use ctl_block_surf_boundary_IO
       use ctl_data_temp_model_IO
       use ctl_data_comp_model_IO
-      use ctl_data_node_boundary_IO
-      use ctl_data_surf_boundary_IO
 !
       use write_control_elements
 !
@@ -280,17 +278,14 @@
       call write_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,            &
      &                         model_ctl%earea_ctl, c_buf%level)
 !
-      call write_bc_4_node_ctl(c_buf%id_file, hd_boundary_condition,    &
-     &                         model_ctl%nbc_ctl, c_buf%level)
-      call write_bc_4_surf_ctl(c_buf%id_file, hd_bc_4_surf,             &
-     &                         model_ctl%sbc_ctl, c_buf%level)
+      call write_bc_4_node_ctl(model_ctl%nbc_ctl, c_buf)
+      call write_bc_4_surf_ctl(model_ctl%sbc_ctl, c_buf)
 !
       call write_forces_ctl(c_buf%id_file,                              &
      &                      model_ctl%frc_ctl, c_buf%level)
       call write_dimless_ctl(c_buf%id_file,                             &
      &                      model_ctl%dless_ctl, c_buf%level)
-      call write_coef_term_ctl(c_buf%id_file,                           &
-     &                      model_ctl%eqs_ctl, c_buf%level)
+      call write_coef_term_ctl(model_ctl%eqs_ctl, c_buf)
 !
       call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
      &                       model_ctl%g_ctl, c_buf%level)

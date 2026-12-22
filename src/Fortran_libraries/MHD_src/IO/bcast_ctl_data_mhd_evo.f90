@@ -81,7 +81,7 @@
       subroutine bcast_bc_4_node_ctl(nbc_ctl)
 !
       use t_ctl_data_node_boundary
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_control_arrays
@@ -100,7 +100,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (nbc_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(nbc_ctl%i_bc_4_node, 0)
+      call calypso_mpi_bcast_one_logical(nbc_ctl%flag_node_bc_ctl, 0)
 !
       end subroutine bcast_bc_4_node_ctl
 !
@@ -109,7 +109,7 @@
       subroutine bcast_bc_4_surf_ctl(sbc_ctl)
 !
       use t_ctl_data_surf_boundary
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
       use transfer_to_long_integers
       use bcast_control_arrays
@@ -129,7 +129,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (sbc_ctl%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(sbc_ctl%i_bc_4_surf, 0)
+      call calypso_mpi_bcast_one_logical(sbc_ctl%flag_surf_bc_ctl, 0)
 !
       end subroutine bcast_bc_4_surf_ctl
 !
