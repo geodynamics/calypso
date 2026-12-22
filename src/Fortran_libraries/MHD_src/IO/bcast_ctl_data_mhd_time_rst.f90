@@ -32,7 +32,7 @@
       use t_ctl_data_mhd_evo_scheme
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use bcast_control_arrays
 !
       type(mhd_evo_scheme_control), intent(inout) :: mevo_ctl
@@ -68,7 +68,8 @@
 !
       call calypso_mpi_bcast_character(mevo_ctl%block_name,             &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(mevo_ctl%i_time_loop, 0)
+      call calypso_mpi_bcast_one_logical                                &
+     &   (mevo_ctl%flag_MHD_time_evo_ctl, 0)
 !
       end subroutine bcast_time_loop_ctl
 !

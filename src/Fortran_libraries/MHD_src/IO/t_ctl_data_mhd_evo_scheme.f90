@@ -119,7 +119,7 @@
 !
         type(read_integer_item) :: leg_vector_len
 !
-        integer (kind=kint) :: i_time_loop =      0
+        logical :: flag_MHD_time_evo_ctl = .FALSE.
       end type mhd_evo_scheme_control
 !
 !   --------------------------------------------------------------------
@@ -161,7 +161,7 @@
       mevo_ctl%maxiter_ctl%iflag =        0
       mevo_ctl%leg_vector_len%iflag =     0
 !
-      mevo_ctl%i_time_loop = 0
+      mevo_ctl%flag_MHD_time_evo_ctl = .FALSE.
 !
       end subroutine reset_time_loop_ctl
 !

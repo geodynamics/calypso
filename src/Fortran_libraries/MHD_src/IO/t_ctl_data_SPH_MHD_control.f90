@@ -98,7 +98,7 @@
       subroutine read_sph_mhd_ctl_items(smctl_ctl, c_buf)
 !
       use ctl_block_time_steps_IO
-      use ctl_data_mhd_evo_scheme_IO
+      use ctl_block_mhd_evo_scheme_IO
 !
       type(sph_mhd_control_control), intent(inout) :: smctl_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
@@ -109,8 +109,7 @@
       call read_restart_ctl(c_buf%id_file, hd_restart_file,             &
      &                      smctl_ctl%mrst_ctl, c_buf)
 !
-      call read_time_loop_ctl(c_buf%id_file, hd_time_loop,              &
-     &                        smctl_ctl%mevo_ctl, c_buf)
+      call read_time_loop_ctl(hd_time_loop, smctl_ctl%mevo_ctl, c_buf)
 !
       end subroutine read_sph_mhd_ctl_items
 !
@@ -118,7 +117,7 @@
 !
       subroutine write_sph_mhd_control(smctl_ctl, c_buf)
 !
-      use ctl_data_mhd_evo_scheme_IO
+      use ctl_block_mhd_evo_scheme_IO
       use ctl_block_time_steps_IO
       use write_control_elements
 !
@@ -135,8 +134,7 @@
       call write_restart_ctl(c_buf%id_file,                             &
      &                       smctl_ctl%mrst_ctl, c_buf%level)
 !
-      call write_time_loop_ctl(c_buf%id_file,                           &
-     &                         smctl_ctl%mevo_ctl, c_buf%level)
+      call write_time_loop_ctl(smctl_ctl%mevo_ctl, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
      &                                      smctl_ctl%block_name)
 !
