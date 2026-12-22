@@ -6,7 +6,12 @@
 !! @date Written on May, 2003
 !!
 !> @brief  Parameters for computer
-!
+!!
+!!@verbatim
+!!      subroutine set_simple_debug_flag(input_flag)
+!!        logical, intent(in) :: input_flag
+!!@endverbatim
+!!
       module m_machine_parameter
 !
       use m_precision
@@ -47,5 +52,23 @@
 !
 !>      character array for error message
       character(len=256) :: e_message
+!
+! ----------------------------------------------------------------------
+!
+      contains
+!
+! ----------------------------------------------------------------------
+!
+      subroutine set_simple_debug_flag(input_flag)
+!
+      logical, intent(in) :: input_flag
+!
+      i_debug = 0
+      if(input_flag) i_debug = 1
+      iflag_debug = i_debug
+!
+      end subroutine set_simple_debug_flag
+!
+! ----------------------------------------------------------------------
 !
       end module m_machine_parameter

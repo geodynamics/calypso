@@ -7,18 +7,19 @@
 !> @brief Structure for field data IO
 !!
 !!@verbatim
-!!      subroutine alloc_radial_field_name(r_field)
+!!      subroutine alloc_radial_field_name(n_fld, r_field)
 !!      subroutine append_radial_field_name(field_name, num_component,  &
 !!     &                                    l_field, m_field, r_field)
-!!      subroutine alloc_radial_field_data(r_field)
+!!      subroutine alloc_radial_field_data(nri, r_field)
 !!      subroutine dealloc_radial_field_name(r_field)
 !!      subroutine dealloc_radial_field_data(r_field)
+!!        integer(kind = kint), intent(in) :: n_fld
+!!        integer(kind = kint), intent(in) :: nri
 !!        character(len = kchara), intent(in) :: field_name
 !!        integer(kind = kint), intent(in) :: num_component
 !!        integer(kind = kint), intent(in) :: l_field, m_field
 !!        type(radial_field_data), intent(inout) :: r_field
 !!
-!!      subroutine copy_radial_field_num(org_r_fld, new_r_fld)
 !!      subroutine copy_radial_field_name(num, org_r_fld, new_fld_IO)
 !!        type(radial_field_data), intent(in) :: org_r_fld
 !!        type(radial_field_data), intent(inout) :: new_fld_IO
@@ -72,11 +73,13 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine alloc_radial_field_name(r_field)
+      subroutine alloc_radial_field_name(n_fld, r_field)
 !
+      integer(kind = kint), intent(in) :: n_fld
       type(radial_field_data), intent(inout) :: r_field
 !
 !
+      r_field%nfld_rfld = n_fld
       allocate(r_field%rfld_name(r_field%nfld_rfld))
       allocate(r_field%l_rfld(r_field%nfld_rfld))
       allocate(r_field%m_rfld(r_field%nfld_rfld))
@@ -105,14 +108,12 @@
       type(radial_field_data) :: tmp_IO
 !
 !
-      tmp_IO%nfld_rfld = r_field%nfld_rfld
-      call alloc_radial_field_name(tmp_IO)
+      call alloc_radial_field_name(r_field%nfld_rfld, tmp_IO)
 !
       call copy_radial_field_name(r_field%nfld_rfld, r_field, tmp_IO)
       call dealloc_radial_field_name(r_field)
 !
-      r_field%nfld_rfld = r_field%nfld_rfld + 1
-      call alloc_radial_field_name(r_field)
+      call alloc_radial_field_name((r_field%nfld_rfld+1), r_field)
       call copy_radial_field_name(tmp_IO%nfld_rfld, tmp_IO, r_field)
 !
       r_field%rfld_name(r_field%nfld_rfld) =  field_name
@@ -130,11 +131,13 @@
 !
 ! -------------------------------------------------------------------
 !
-      subroutine alloc_radial_field_data(r_field)
+      subroutine alloc_radial_field_data(nri, r_field)
 !
+      integer(kind = kint), intent(in) :: nri
       type(radial_field_data), intent(inout) :: r_field
 !
 !
+      r_field%nri_rfld = nri
       allocate(r_field%r_fld(r_field%nri_rfld, r_field%ntot_rcomps))
       if(r_field%nri_rfld .gt. 0) r_field%r_fld = 0.0d0
 !
@@ -170,20 +173,6 @@
 ! -------------------------------------------------------------------
 ! -------------------------------------------------------------------
 !
-      subroutine copy_radial_field_num(org_r_fld, new_r_fld)
-!
-      type(radial_field_data), intent(in) :: org_r_fld
-      type(radial_field_data), intent(inout) :: new_r_fld
-!
-!
-      new_r_fld%nri_rfld =    org_r_fld%nri_rfld
-      new_r_fld%nfld_rfld =   org_r_fld%nfld_rfld
-      new_r_fld%ntot_rcomps = org_r_fld%ntot_rcomps
-!
-      end subroutine copy_radial_field_num
-!
-! -------------------------------------------------------------------
-!
       subroutine copy_radial_field_name(num, org_r_fld, new_r_fld)
 !
       integer(kind = kint), intent(in) :: num
@@ -191,6 +180,7 @@
       type(radial_field_data), intent(inout) :: new_r_fld
 !
 !
+      new_r_fld%ntot_rcomps =      org_r_fld%ntot_rcomps
       new_r_fld%istack_rcomps(0) = org_r_fld%istack_rcomps(0)
       if(num .le. 0) return
 !

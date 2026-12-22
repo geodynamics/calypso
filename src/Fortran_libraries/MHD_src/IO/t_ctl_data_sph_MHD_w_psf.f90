@@ -195,8 +195,8 @@
       subroutine read_sph_mhd_ctl_w_psf_items(MHD_ctl, add_SMHD_ctl,    &
      &                                        c_buf)
 !
-      use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_platforms_IO
+      use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
@@ -206,25 +206,22 @@
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
-     &                            MHD_ctl%plt, c_buf)
-      call read_control_platforms(c_buf%id_file, hd_org_data,           &
-     &                            MHD_ctl%org_plt, c_buf)
+      call read_control_platforms(hd_platform, MHD_ctl%plt, c_buf)
+      call read_control_platforms(hd_org_data, MHD_ctl%org_plt, c_buf)
 !
       call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
      &                                  MHD_ctl%fname_psph,             &
      &                                  MHD_ctl%psph_ctl, c_buf)
       if(c_buf%error_file) return
 !
-      call read_sph_mhd_model(c_buf%id_file, hd_model,                  &
-     &                        MHD_ctl%model_ctl, c_buf)
-      call read_sph_mhd_control(c_buf%id_file, hd_control,              &
-     &                          MHD_ctl%smctl_ctl, c_buf)
+      call read_sph_mhd_model(hd_model, MHD_ctl%model_ctl, c_buf)
+      call read_sph_mhd_control(hd_control, MHD_ctl%smctl_ctl, c_buf)
 !
-      call read_monitor_data_ctl(c_buf%id_file, hd_monitor_data,        &
+      call read_monitor_data_ctl(hd_monitor_data,                       &
      &                           MHD_ctl%nmtr_ctl, c_buf)
-      call read_sph_monitoring_ctl(c_buf%id_file, hd_pick_sph,          &
-     &                             MHD_ctl%smonitor_ctl, c_buf)
+      call sel_read_ctl_block_sph_monitor(hd_pick_sph,                  &
+     &                                    MHD_ctl%fname_sph_monitor,    &
+     &                                    MHD_ctl%smonitor_ctl, c_buf)
 !
       call s_read_surfacing_controls                                    &
      &   (hd_viz_ctl, add_SMHD_ctl%surfacing_ctls, c_buf)
@@ -244,8 +241,8 @@
       subroutine write_sph_mhd_ctl_w_psf(MHD_ctl,                       &
      &                                  add_SMHD_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
-      use ctl_data_sph_monitor_IO
+      use ctl_block_platforms_IO
+      use ctl_block_sph_mntr_IO_wrap
       use ctl_data_MHD_model_IO
       use control_data_surfacing_IO
       use ctl_data_gen_sph_IO_wrap
@@ -262,24 +259,20 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       MHD_ctl%block_name)
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             MHD_ctl%plt, c_buf%level)
-      call write_control_platforms(c_buf%id_file, hd_org_data,          &
-     &                             MHD_ctl%org_plt, c_buf%level)
+      call write_control_platforms(MHD_ctl%plt,     c_buf)
+      call write_control_platforms(MHD_ctl%org_plt, c_buf)
 !
       call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
      &                                   MHD_ctl%fname_psph,            &
      &                                   MHD_ctl%psph_ctl, c_buf)
 !
-      call write_sph_mhd_model(c_buf%id_file, MHD_ctl%model_ctl,        &
-     &                         c_buf%level)
-      call write_sph_mhd_control(c_buf%id_file, MHD_ctl%smctl_ctl,      &
-     &                           c_buf%level)
+      call write_sph_mhd_model(MHD_ctl%model_ctl, c_buf)
+      call write_sph_mhd_control(MHD_ctl%smctl_ctl, c_buf)
 !
-      call write_monitor_data_ctl(c_buf%id_file, MHD_ctl%nmtr_ctl,      &
-     &                            c_buf%level)
-      call write_sph_monitoring_ctl(c_buf%id_file,                      &
-     &                              MHD_ctl%smonitor_ctl, c_buf%level)
+      call write_monitor_data_ctl(MHD_ctl%nmtr_ctl, c_buf)
+      call sel_write_ctl_block_sph_monitor(hd_pick_sph,                 &
+     &                                     MHD_ctl%fname_sph_monitor,   &
+     &                                     MHD_ctl%smonitor_ctl, c_buf)
 !
       call write_surfacing_controls(add_SMHD_ctl%surfacing_ctls, c_buf)
 !

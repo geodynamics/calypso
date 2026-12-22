@@ -33,16 +33,19 @@
       integer, intent(in) :: i_root
       type(radial_field_data), intent(inout) :: r_field
 !
+      integer(kind = kint) :: num_field, nri_rfld
       integer(kind = kint_gl) :: len8
 !
 !
-      call calypso_mpi_bcast_one_int(r_field%nri_rfld,    i_root)
-      call calypso_mpi_bcast_one_int(r_field%nfld_rfld,   i_root)
+      num_field = r_field%nfld_rfld
+      nri_rfld =  r_field%nri_rfld
+      call calypso_mpi_bcast_one_int(nri_rfld,    i_root)
+      call calypso_mpi_bcast_one_int(num_field,   i_root)
       call calypso_mpi_bcast_one_int(r_field%ntot_rcomps, i_root)
 !
       if(my_rank .ne. i_root) then
-        call alloc_radial_field_name(r_field)
-        call alloc_radial_field_data(r_field)
+        call alloc_radial_field_name(num_field, r_field)
+        call alloc_radial_field_data(nri_rfld,  r_field)
       end if
 !
       len8 = r_field%nfld_rfld + 1

@@ -9,17 +9,16 @@
 !!
 !!@verbatim
 !!      subroutine init_sph_monitoring_labels(hd_block, smonitor_ctl)
-!!      subroutine read_sph_monitoring_ctl                              &
-!!     &         (id_control, hd_block, smonitor_ctl, c_buf)
+!!      subroutine read_sph_monitoring_ctl(hd_block,                    &
+!!     &                                   smonitor_ctl, c_buf)
+!!      subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_monitor_control), intent(inout) :: smonitor_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_monitoring_ctl                             &
-!!     &         (id_control, smonitor_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine write_sph_monitoring_ctl(smonitor_ctl, c_buf)
 !!        type(sph_monitor_control), intent(in) :: smonitor_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!      subroutine dealloc_sph_monitoring_ctl(smonitor_ctl)
 !!
 !! -----------------------------------------------------------------
@@ -175,117 +174,130 @@
 !
 ! -----------------------------------------------------------------------
 !
-      subroutine read_sph_monitoring_ctl                                &
-     &         (id_control, hd_block, smonitor_ctl, c_buf)
+      subroutine read_sph_monitoring_ctl(hd_block,                      &
+     &                                   smonitor_ctl, c_buf)
 !
       use ctl_data_volume_spectr_IO
       use t_ctl_data_circles
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(sph_monitor_control), intent(inout) :: smonitor_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(smonitor_ctl%i_sph_monitor .gt. 0) return
+      if(smonitor_ctl%flag_sph_monitor) return
       call init_sph_monitoring_labels(hd_block, smonitor_ctl)
 !
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_gauss_spectr_ctl(id_control, hd_gauss_spec_block,     &
-     &                             smonitor_ctl%g_pwr, c_buf)
-        call read_pickup_spectr_ctl(id_control, hd_pick_sph_ctl,        &
-     &                              smonitor_ctl%pspec_ctl, c_buf)
-        call read_layerd_spectr_ctl(id_control, hd_layer_spec_block,    &
-     &                              smonitor_ctl%lp_ctl, c_buf)
-        call read_sph_dipolarity_ctl(id_control,                        &
-     &      hd_sph_dipolarity_ctl, smonitor_ctl%fdip_ctl, c_buf)
-        call read_ctl_data_dynamobench(id_control,                      &
-     &      hd_dynamobench_ctl, smonitor_ctl%dbench_ctl, c_buf)
-!
-        call read_data_on_circles_ctl(id_control,                       &
-     &      hd_field_on_circle_ctl, smonitor_ctl, c_buf)
-        call read_data_on_circles_ctl(id_control,                       &
-     &      hd_mid_eq_monitor_ctl,  smonitor_ctl, c_buf)
-!
-        call read_volume_spectr_ctl                                     &
-     &     (id_control, hd_vol_spec_block, smonitor_ctl, c_buf)
-!
-        call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_head,           &
-     &      smonitor_ctl%heat_Nusselt_file_prefix)
-        call read_chara_ctl_type(c_buf, hd_heat_Nu_file_head,           &
-     &      smonitor_ctl%heat_Nusselt_file_prefix)
-        call read_chara_ctl_type(c_buf, hd_Nusselt_file_head,           &
-     &      smonitor_ctl%heat_Nusselt_file_prefix)
-!
-        call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_fmt,            &
-     &      smonitor_ctl%heat_Nusselt_file_format)
-        call read_chara_ctl_type(c_buf, hd_heat_Nu_file_fmt,            &
-     &      smonitor_ctl%heat_Nusselt_file_format)
-        call read_chara_ctl_type(c_buf, hd_Nusselt_file_fmt,            &
-     &      smonitor_ctl%heat_Nusselt_file_format)
-!
-        call read_chara_ctl_type(c_buf, hd_comp_Nu_file_head,           &
-     &      smonitor_ctl%comp_Nusselt_file_prefix)
-        call read_chara_ctl_type(c_buf, hd_comp_Nu_file_fmt,            &
-     &      smonitor_ctl%comp_Nusselt_file_format)
-!
-        call read_chara_ctl_type(c_buf, hd_typ_scale_file_head,         &
-     &      smonitor_ctl%typ_scale_file_prefix_ctl)
-        call read_chara_ctl_type(c_buf, hd_typ_scale_file_format,       &
-     &      smonitor_ctl%typ_scale_file_format_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_CMB_ave_file_prefix,         &
-     &      smonitor_ctl%CMB_ave_file_prefix_ctl)
-        call read_chara_ctl_type(c_buf, hd_CMB_ave_file_format,         &
-     &      smonitor_ctl%CMB_ave_file_format_ctl)
-!
-        call read_chara_ctl_type(c_buf, hd_voume_ave_head,              &
-     &      smonitor_ctl%volume_average_prefix)
-        call read_chara_ctl_type(c_buf, hd_voume_rms_head,              &
-     &      smonitor_ctl%volume_pwr_spectr_prefix)
-        call read_chara_ctl_type(c_buf, hd_vol_lor_wk,                  &
-     &      smonitor_ctl%volume_work_spectr_prefix)
-        call read_chara_ctl_type(c_buf, hd_voume_rms_format,            &
-     &      smonitor_ctl%volume_pwr_spectr_format)
-!
-        call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,        &
-     &      smonitor_ctl%degree_v_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_order_spectr_switch,         &
-     &      smonitor_ctl%order_v_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,       &
-     &      smonitor_ctl%diff_v_lm_spectra_switch)
-        call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,          &
-     &      smonitor_ctl%axis_v_power_switch)
+        call read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
       end do
-      smonitor_ctl%i_sph_monitor = 1
+      smonitor_ctl%flag_sph_monitor = .TRUE.
 !
       end subroutine read_sph_monitoring_ctl
 !
 ! -----------------------------------------------------------------------
 !  ---------------------------------------------------------------------
 !
-      subroutine write_sph_monitoring_ctl                               &
-     &         (id_control, smonitor_ctl, level)
+      subroutine read_sph_monitoring_ctl_item(smonitor_ctl, c_buf)
+!
+      use ctl_data_volume_spectr_IO
+      use t_ctl_data_circles
+!
+      type(sph_monitor_control), intent(inout) :: smonitor_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_gauss_spectr_ctl(c_buf%id_file, hd_gauss_spec_block,    &
+     &                           smonitor_ctl%g_pwr, c_buf)
+      call read_pickup_spectr_ctl(c_buf%id_file, hd_pick_sph_ctl,       &
+     &                            smonitor_ctl%pspec_ctl, c_buf)
+      call read_layerd_spectr_ctl(c_buf%id_file, hd_layer_spec_block,   &
+     &                            smonitor_ctl%lp_ctl, c_buf)
+      call read_sph_dipolarity_ctl                                      &
+     &   (c_buf%id_file, hd_sph_dipolarity_ctl,                         &
+     &    smonitor_ctl%fdip_ctl, c_buf)
+      call read_ctl_data_dynamobench                                    &
+     &   (c_buf%id_file, hd_dynamobench_ctl,                            &
+     &    smonitor_ctl%dbench_ctl, c_buf)
+!
+      call read_data_on_circles_ctl                                     &
+     &   (c_buf%id_file, hd_field_on_circle_ctl, smonitor_ctl, c_buf)
+      call read_data_on_circles_ctl                                     &
+     &   (c_buf%id_file, hd_mid_eq_monitor_ctl,  smonitor_ctl, c_buf)
+!
+      call read_volume_spectr_ctl(c_buf%id_file, hd_vol_spec_block,     &
+     &                            smonitor_ctl, c_buf)
+!
+      call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_head,             &
+     &                         smonitor_ctl%heat_Nusselt_file_prefix)
+      call read_chara_ctl_type(c_buf, hd_heat_Nu_file_head,             &
+     &                         smonitor_ctl%heat_Nusselt_file_prefix)
+      call read_chara_ctl_type(c_buf, hd_Nusselt_file_head,             &
+     &                         smonitor_ctl%heat_Nusselt_file_prefix)
+!
+      call read_chara_ctl_type(c_buf, hd_thrm_Nu_file_fmt,              &
+     &                         smonitor_ctl%heat_Nusselt_file_format)
+      call read_chara_ctl_type(c_buf, hd_heat_Nu_file_fmt,              &
+     &                         smonitor_ctl%heat_Nusselt_file_format)
+      call read_chara_ctl_type(c_buf, hd_Nusselt_file_fmt,              &
+     &                         smonitor_ctl%heat_Nusselt_file_format)
+!
+      call read_chara_ctl_type(c_buf, hd_comp_Nu_file_head,             &
+     &                         smonitor_ctl%comp_Nusselt_file_prefix)
+      call read_chara_ctl_type(c_buf, hd_comp_Nu_file_fmt,              &
+     &                         smonitor_ctl%comp_Nusselt_file_format)
+!
+      call read_chara_ctl_type(c_buf, hd_typ_scale_file_head,           &
+     &                         smonitor_ctl%typ_scale_file_prefix_ctl)
+      call read_chara_ctl_type(c_buf, hd_typ_scale_file_format,         &
+     &                         smonitor_ctl%typ_scale_file_format_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_CMB_ave_file_prefix,           &
+     &                         smonitor_ctl%CMB_ave_file_prefix_ctl)
+      call read_chara_ctl_type(c_buf, hd_CMB_ave_file_format,           &
+     &                         smonitor_ctl%CMB_ave_file_format_ctl)
+!
+      call read_chara_ctl_type(c_buf, hd_voume_ave_head,                &
+     &                         smonitor_ctl%volume_average_prefix)
+      call read_chara_ctl_type(c_buf, hd_voume_rms_head,                &
+     &                         smonitor_ctl%volume_pwr_spectr_prefix)
+      call read_chara_ctl_type(c_buf, hd_vol_lor_wk,                    &
+     &                         smonitor_ctl%volume_work_spectr_prefix)
+      call read_chara_ctl_type(c_buf, hd_voume_rms_format,              &
+     &                         smonitor_ctl%volume_pwr_spectr_format)
+!
+      call read_chara_ctl_type(c_buf, hd_degree_spectr_switch,          &
+     &                         smonitor_ctl%degree_v_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_order_spectr_switch,           &
+     &                         smonitor_ctl%order_v_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_diff_lm_spectr_switch,         &
+     &                         smonitor_ctl%diff_v_lm_spectra_switch)
+      call read_chara_ctl_type(c_buf, hd_axis_spectr_switch,            &
+     &                         smonitor_ctl%axis_v_power_switch)
+!
+      end subroutine read_sph_monitoring_ctl_item
+!
+! -----------------------------------------------------------------------
+!
+      subroutine write_sph_monitoring_ctl(smonitor_ctl, c_buf)
 !
       use write_control_elements
       use t_ctl_data_circles
       use ctl_data_volume_spectr_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       type(sph_monitor_control), intent(in) :: smonitor_ctl
-!
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
       integer(kind = kint) :: maxlen = 0
 !
 !
-      if(smonitor_ctl%i_sph_monitor .le. 0) return
+      if(smonitor_ctl%flag_sph_monitor .eqv. .FALSE.) return
 !
       maxlen = len_trim(hd_Nusselt_file_head)
       maxlen = max(maxlen, len_trim(hd_Nusselt_file_fmt))
@@ -305,68 +317,70 @@
       maxlen = max(maxlen, len_trim(hd_diff_lm_spectr_switch))
       maxlen = max(maxlen, len_trim(hd_axis_spectr_switch))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 smonitor_ctl%block_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%volume_average_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%volume_pwr_spectr_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%volume_work_spectr_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%volume_pwr_spectr_format)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       smonitor_ctl%block_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%volume_average_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%volume_pwr_spectr_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%volume_work_spectr_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%volume_pwr_spectr_format)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%degree_v_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%order_v_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%diff_v_lm_spectra_switch)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    smonitor_ctl%axis_v_power_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%degree_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%order_v_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%diff_v_lm_spectra_switch)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          smonitor_ctl%axis_v_power_switch)
 !
-      call write_volume_spectr_ctl(id_control, smonitor_ctl, level)
-      call write_layerd_spectr_ctl(id_control,                          &
-     &                             smonitor_ctl%lp_ctl, level)
+      call write_volume_spectr_ctl(c_buf%id_file,                       &
+     &                             smonitor_ctl, c_buf%level)
+      call write_layerd_spectr_ctl(c_buf%id_file,                       &
+     &                             smonitor_ctl%lp_ctl, c_buf%level)
 !
-      call write_pickup_spectr_ctl(id_control,                          &
-     &                             smonitor_ctl%pspec_ctl, level)
-      call write_gauss_spectr_ctl(id_control,                           &
-     &                            smonitor_ctl%g_pwr, level)
+      call write_pickup_spectr_ctl(c_buf%id_file,                       &
+     &                             smonitor_ctl%pspec_ctl, c_buf%level)
+      call write_gauss_spectr_ctl(c_buf%id_file,                        &
+     &                            smonitor_ctl%g_pwr, c_buf%level)
 !
-      call write_sph_dipolarity_ctl(id_control,                         &
-     &                              smonitor_ctl%fdip_ctl, level)
+      call write_sph_dipolarity_ctl(c_buf%id_file,                      &
+     &                              smonitor_ctl%fdip_ctl, c_buf%level)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    smonitor_ctl%heat_Nusselt_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &    smonitor_ctl%heat_Nusselt_file_format)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%heat_Nusselt_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%heat_Nusselt_file_format)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%comp_Nusselt_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%comp_Nusselt_file_format)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%typ_scale_file_prefix_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%typ_scale_file_format_ctl)
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%CMB_ave_file_prefix_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
      &                          smonitor_ctl%CMB_ave_file_format_ctl)
 !
-      call write_ctl_data_dynamobench(id_control,                       &
-     &                                smonitor_ctl%dbench_ctl, level)
-      call write_data_on_circles_ctl(id_control, smonitor_ctl, level)
+      call write_ctl_data_dynamobench(c_buf%id_file,                    &
+     &                          smonitor_ctl%dbench_ctl, c_buf%level)
+      call write_data_on_circles_ctl(c_buf%id_file,                     &
+     &                               smonitor_ctl, c_buf%level)
 !
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                smonitor_ctl%block_name)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      smonitor_ctl%block_name)
 !
       end subroutine write_sph_monitoring_ctl
 !

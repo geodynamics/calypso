@@ -186,17 +186,17 @@
       subroutine read_section_control_items(sec_viz_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_platforms_IO
+      use ctl_block_time_steps_IO
       use control_data_surfacing_IO
 !
       type(control_data_section_only), intent(inout) :: sec_viz_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call read_control_platforms(c_buf%id_file, hd_platform,         &
+        call read_control_platforms(hd_platform,                        &
      &                              sec_viz_ctl%sect_plt, c_buf)
-        call read_control_time_step_data(c_buf%id_file, hd_time_step,   &
+        call read_control_time_step_data(hd_time_step,                  &
      &                                   sec_viz_ctl%t_sect_ctl, c_buf)
 !
         call s_read_surfacing_controls                                  &
@@ -209,8 +209,8 @@
       subroutine write_section_control_data(sec_viz_ctl, c_buf)
 !
       use skip_comment_f
-      use ctl_data_platforms_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_platforms_IO
+      use ctl_block_time_steps_IO
       use control_data_surfacing_IO
       use write_control_elements
 !
@@ -223,11 +223,8 @@
 !
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       sec_viz_ctl%block_name)
-      call write_control_platforms(c_buf%id_file, hd_platform,          &
-     &                             sec_viz_ctl%sect_plt, c_buf%level)
-      call write_control_time_step_data(c_buf%id_file,                  &
-     &                                  sec_viz_ctl%t_sect_ctl,         &
-     &                                  c_buf%level)
+      call write_control_platforms(sec_viz_ctl%sect_plt, c_buf)
+      call write_control_time_step_data(sec_viz_ctl%t_sect_ctl, c_buf)
 !
       call write_surfacing_controls(sec_viz_ctl%surfacing_ctls, c_buf)
       c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &

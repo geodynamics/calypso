@@ -134,6 +134,7 @@
       integer(kind = kint), intent(inout) :: iend
 !
       character(len=255) :: character_4_read
+      integer(kind = kint) :: nri_rfld, num_field
 !
 !
       if(i_debug .gt. 0) then
@@ -147,15 +148,15 @@
 !
       call skip_comment(id_r_fld_file, character_4_read, iend)
       if(iend .gt. 0) return
-      read(character_4_read,*) r_fld_IO%nri_rfld, r_fld_IO%nfld_rfld
+      read(character_4_read,*) num_field, nri_rfld, num_field
 !
-      call alloc_radial_field_name(r_fld_IO)
+      call alloc_radial_field_name(num_field, r_fld_IO)
       read(id_r_fld_file,*) r_fld_IO%num_rcomps(1:r_fld_IO%nfld_rfld)
 !
       call s_cal_total_and_stacks                                       &
      &   (r_fld_IO%nfld_rfld, r_fld_IO%num_rcomps, izero,               &
      &    r_fld_IO%istack_rcomps, r_fld_IO%ntot_rcomps)
-      call alloc_radial_field_data(r_fld_IO)
+      call alloc_radial_field_data(nri_rfld, r_fld_IO)
 !
       call read_radial_field_data                                       &
      &   (id_r_fld_file, cast_long(r_fld_IO%nri_rfld),                  &
@@ -185,6 +186,7 @@
       integer(kind = kint), intent(inout) :: iend
 !
       character(len=255) :: character_4_read
+      integer(kind = kint) :: num_field
 !
 !
       if(i_debug .gt. 0) then
@@ -200,7 +202,7 @@
       if(iend .gt. 0) return
       read(character_4_read,*) r_fld_IO%nri_rfld, r_fld_IO%nfld_rfld
 !
-      call alloc_radial_field_name(r_fld_IO)
+      call alloc_radial_field_name(num_field, r_fld_IO)
       read(id_r_fld_file,*) r_fld_IO%num_rcomps(1:r_fld_IO%nfld_rfld)
 !
       call s_cal_total_and_stacks                                       &

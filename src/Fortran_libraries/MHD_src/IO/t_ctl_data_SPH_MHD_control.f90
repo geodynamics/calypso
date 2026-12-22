@@ -12,17 +12,15 @@
 !!
 !!@verbatim
 !!      subroutine init_sph_mhd_control_label(hd_block, smctl_ctl)
-!!      subroutine read_sph_mhd_control                                 &
-!!     &         (id_control, hd_block, smctl_ctl, c_buf)
+!!      subroutine read_sph_mhd_control(hd_block, smctl_ctl, c_buf)
+!!      subroutine read_sph_mhd_ctl_items(smctl_ctl, c_buf)
 !!        integer(kind = kint), intent(in) :: id_control
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(sph_mhd_control_control), intent(inout) :: smctl_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_mhd_control(id_control, smctl_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_sph_mhd_control(smctl_ctl, c_buf)
 !!        type(sph_mhd_control_control), intent(in) :: smctl_ctl
-!!        integer(kind = kint), intent(inout) :: level
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !!      subroutine reset_sph_mhd_control(smctl_ctl)
 !!        type(sph_mhd_control_control), intent(inout) :: smctl_ctl
@@ -71,13 +69,11 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_control                                   &
-     &         (id_control, hd_block, smctl_ctl, c_buf)
+      subroutine read_sph_mhd_control(hd_block, smctl_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
       use ctl_data_mhd_evo_scheme_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(sph_mhd_control_control), intent(inout) :: smctl_ctl
@@ -87,17 +83,11 @@
       if(smctl_ctl%i_control .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, smctl_ctl%tctl, c_buf)
-        call read_restart_ctl                                           &
-     &     (id_control, hd_restart_file, smctl_ctl%mrst_ctl, c_buf)
-!
-        call read_time_loop_ctl                                         &
-     &     (id_control, hd_time_loop, smctl_ctl%mevo_ctl, c_buf)
+        call read_sph_mhd_ctl_items(smctl_ctl, c_buf)
       end do
       smctl_ctl%i_control = 1
 !
@@ -105,29 +95,50 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_mhd_control(id_control, smctl_ctl, level)
+      subroutine read_sph_mhd_ctl_items(smctl_ctl, c_buf)
+!
+      use ctl_block_time_steps_IO
+      use ctl_data_mhd_evo_scheme_IO
+!
+      type(sph_mhd_control_control), intent(inout) :: smctl_ctl
+      type(buffer_for_control), intent(inout)  :: c_buf
+!
+!
+      call read_control_time_step_data(hd_time_step,                    &
+     &                                 smctl_ctl%tctl, c_buf)
+      call read_restart_ctl(c_buf%id_file, hd_restart_file,             &
+     &                      smctl_ctl%mrst_ctl, c_buf)
+!
+      call read_time_loop_ctl(c_buf%id_file, hd_time_loop,              &
+     &                        smctl_ctl%mevo_ctl, c_buf)
+!
+      end subroutine read_sph_mhd_ctl_items
+!
+!   --------------------------------------------------------------------
+!
+      subroutine write_sph_mhd_control(smctl_ctl, c_buf)
 !
       use ctl_data_mhd_evo_scheme_IO
-      use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(sph_mhd_control_control), intent(in) :: smctl_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(smctl_ctl%i_control .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 smctl_ctl%block_name)
-      call write_control_time_step_data                                 &
-     &   (id_control, smctl_ctl%tctl, level)
-      call write_restart_ctl(id_control, smctl_ctl%mrst_ctl, level)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       smctl_ctl%block_name)
+      call write_control_time_step_data(smctl_ctl%tctl, c_buf)
+      call write_restart_ctl(c_buf%id_file,                             &
+     &                       smctl_ctl%mrst_ctl, c_buf%level)
 !
-      call write_time_loop_ctl(id_control, smctl_ctl%mevo_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                smctl_ctl%block_name)
+      call write_time_loop_ctl(c_buf%id_file,                           &
+     &                         smctl_ctl%mevo_ctl, c_buf%level)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      smctl_ctl%block_name)
 !
       end subroutine write_sph_mhd_control
 !

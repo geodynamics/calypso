@@ -64,6 +64,7 @@
       use iso_c_binding
       use m_precision
       use m_constants
+      use m_machine_parameter
       use t_read_control_elements
 !
       implicit none
@@ -128,7 +129,10 @@
       else if(check_begin_flag(c_buf, hd_block)) then
         file_name = 'NO_FILE'
 !
-        call write_included_message(hd_block, icount, c_buf%level)
+!        if(i_debug .gt. 0) then
+          call write_included_message(hd_block, icount, c_buf%level)
+!        end if
+!
         call read_control_block_loop_c(hd_block, ctl_item_c, c_buf)
         if(c_buf%error_file) return
       end if
@@ -173,6 +177,7 @@
 !
 !
       if(exit_block_flag(ctl_item_c) .eqv. .FALSE.) return
+      write(*,'(a)') '! '
       call write_multi_ctl_file_message(hd_block, icount, izero)
       if(no_file_flag(file_name)) then
         write(*,'(a)') ' is included.'

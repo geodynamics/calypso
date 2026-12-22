@@ -29,7 +29,7 @@
       use t_ctl_data_4_platforms
       use transfer_to_long_integers
       use bcast_control_arrays
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use calypso_mpi_char
 !
       type(platform_data_control), intent(inout) :: plt
@@ -70,7 +70,7 @@
 !
       call calypso_mpi_bcast_character                                  &
      &   (plt%block_name, cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(plt%i_platform, 0)
+      call calypso_mpi_bcast_one_logical(plt%flag_platform_ctl, 0)
 !
       end subroutine bcast_ctl_data_4_platform
 !

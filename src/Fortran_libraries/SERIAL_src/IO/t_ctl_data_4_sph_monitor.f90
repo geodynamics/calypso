@@ -164,7 +164,7 @@
 !>        Structure for CMB average data file format
         type(read_character_item) :: CMB_ave_file_format_ctl
 !
-        integer (kind = kint) :: i_sph_monitor = 0
+        logical :: flag_sph_monitor = .FALSE.
       end type sph_monitor_control
 !
 ! -----------------------------------------------------------------------
@@ -180,7 +180,7 @@
       integer(kind = kint) :: i
 !
 !
-      smonitor_ctl%i_sph_monitor = 0
+      smonitor_ctl%flag_sph_monitor = .FALSE.
 !
       call dealloc_num_spec_layer_ctl(smonitor_ctl%lp_ctl)
       call dealloc_pick_spectr_control(smonitor_ctl%pspec_ctl)

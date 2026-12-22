@@ -49,15 +49,16 @@
       type(time_data) :: t_IO
       type(radial_field_data) :: r_fld_IO
       integer(kind = kint) :: iend
+      integer(kind = kint) :: num_modes
 !
 !
       call read_and_alloc_step_radial_fld(file_name,                    &
      &                                    t_IO, r_fld_IO, iend)
 !
       extern_B%nri_rfld =  r_fld_IO%nri_rfld
-      extern_B%nfld_rfld = count_extern_B_area_from_IO(field, r_fld_IO)
+      num_modes = count_extern_B_area_from_IO(field, r_fld_IO)
 !
-      call alloc_radial_field_name(extern_B)
+      call alloc_radial_field_name(num_modes, extern_B)
       extern_B%num_rcomps(1:extern_B%nfld_rfld) = 3
       call s_cal_total_and_stacks(extern_B%nfld_rfld,                   &
      &                            extern_B%num_rcomps, izero,           &
@@ -66,7 +67,7 @@
 !
       call set_extern_B_area_from_IO(field, r_fld_IO, extern_B)
 !
-      call alloc_radial_field_data(extern_B)
+      call alloc_radial_field_data(r_fld_IO%nri_rfld, extern_B)
       call set_radial_external_B_from_IO(r_fld_IO, extern_B)
 !
       call dealloc_radial_field_data(r_fld_IO)

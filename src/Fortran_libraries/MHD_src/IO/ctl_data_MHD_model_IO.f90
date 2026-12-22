@@ -11,21 +11,14 @@
 !!@n        Modified by H. Matsui on Oct., 2012
 !!
 !!@verbatim
-!!      subroutine read_sph_mhd_model                                   &
-!!     &         (id_control, hd_block, model_ctl, c_buf)
-!!
+!!      subroutine read_sph_mhd_model(hd_block, model_ctl, c_buf)
 !!      subroutine init_sph_mhd_model_label(hd_block, model_ctl)
-!!      subroutine read_sph_mhd_model_items(id_control, model_ctl, c_buf)
-!!        integer(kind = kint), intent(in) :: id_control
+!!      subroutine read_sph_mhd_model_items(model_ctl, c_buf)
 !!        character(len=kchara), intent(in) :: hd_block
 !!        type(mhd_model_control), intent(inout) :: model_ctl
 !!        type(buffer_for_control), intent(inout)  :: c_buf
-!!      subroutine write_sph_mhd_model                                  &
-!!     &         (id_control, model_ctl, level)
-!!      subroutine write_sph_mhd_model_items                            &
-!!     &         (id_control, model_ctl, level)
-!!        integer(kind = kint), intent(in) :: id_control
-!!        character(len=kchara), intent(in) :: hd_block
+!!      subroutine write_sph_mhd_model(model_ctl, c_buf)
+!!      subroutine write_sph_mhd_model_items(model_ctl, c_buf)
 !!        type(mhd_model_control), intent(in) :: model_ctl
 !!        integer(kind = kint), intent(inout) :: level
 !!@endverbatim
@@ -115,10 +108,8 @@
 !
 ! ----------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_model                                     &
-     &         (id_control, hd_block, model_ctl, c_buf)
+      subroutine read_sph_mhd_model(hd_block, model_ctl, c_buf)
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(mhd_model_control), intent(inout) :: model_ctl
@@ -128,11 +119,11 @@
       if(model_ctl%i_model .gt. 0) return
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_sph_mhd_model_items(id_control, model_ctl, c_buf)
+        call read_sph_mhd_model_items(model_ctl, c_buf)
       end do
       model_ctl%i_model = 1
 !
@@ -140,24 +131,22 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_mhd_model                                    &
-     &         (id_control, model_ctl, level)
+      subroutine write_sph_mhd_model(model_ctl, c_buf)
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(mhd_model_control), intent(in) :: model_ctl
 !
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       if(model_ctl%i_model .le. 0) return
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 model_ctl%block_name)
-      call write_sph_mhd_model_items(id_control, model_ctl, level)
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                model_ctl%block_name)
+      c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
+     &                                       model_ctl%block_name)
+      call write_sph_mhd_model_items(model_ctl, c_buf)
+      c_buf%level =  write_end_flag_for_ctl(c_buf%id_file, c_buf%level, &
+     &                                      model_ctl%block_name)
 !
       end subroutine write_sph_mhd_model
 !
@@ -208,72 +197,69 @@
 !
 !   --------------------------------------------------------------------
 !
-      subroutine read_sph_mhd_model_items(id_control, model_ctl, c_buf)
+      subroutine read_sph_mhd_model_items(model_ctl, c_buf)
 !
       use ctl_data_temp_model_IO
       use ctl_data_comp_model_IO
       use ctl_data_node_boundary_IO
       use ctl_data_surf_boundary_IO
 !
-      integer(kind = kint), intent(in) :: id_control
-!
       type(mhd_model_control), intent(inout) :: model_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-        call read_phys_data_control                                     &
-     &     (id_control, hd_phys_values, model_ctl%fld_ctl, c_buf)
+      call read_phys_data_control(c_buf%id_file, hd_phys_values,        &
+     &                            model_ctl%fld_ctl, c_buf)
 !
-        call read_mhd_time_evo_ctl                                      &
-     &     (id_control, hd_time_evo, model_ctl%evo_ctl, c_buf)
-        call read_mhd_layer_ctl                                         &
-     &     (id_control, hd_layers_ctl, model_ctl%earea_ctl, c_buf)
+      call read_mhd_time_evo_ctl(c_buf%id_file, hd_time_evo,            &
+     &                           model_ctl%evo_ctl, c_buf)
+      call read_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,             &
+     &                        model_ctl%earea_ctl, c_buf)
 !
-        call read_bc_4_node_ctl(id_control, hd_boundary_condition,      &
-     &                          model_ctl%nbc_ctl, c_buf)
-        call read_bc_4_node_ctl(id_control, hd_bc_4_node,               &
-     &                          model_ctl%nbc_ctl, c_buf)
-        call read_bc_4_surf_ctl(id_control, hd_bc_4_surf,               &
-     &                          model_ctl%sbc_ctl, c_buf)
+      call read_bc_4_node_ctl(c_buf%id_file, hd_boundary_condition,     &
+     &                        model_ctl%nbc_ctl, c_buf)
+      call read_bc_4_node_ctl(c_buf%id_file, hd_bc_4_node,              &
+     &                        model_ctl%nbc_ctl, c_buf)
+      call read_bc_4_surf_ctl(c_buf%id_file, hd_bc_4_surf,              &
+     &                        model_ctl%sbc_ctl, c_buf)
 !
-        call read_forces_ctl                                            &
-     &     (id_control, hd_forces_ctl, model_ctl%frc_ctl, c_buf)
-        call read_dimless_ctl                                           &
-     &     (id_control, hd_dimless_ctl, model_ctl%dless_ctl, c_buf)
-        call read_coef_term_ctl                                         &
-     &     (id_control, hd_coef_term_ctl, model_ctl%eqs_ctl, c_buf)
+      call read_forces_ctl(c_buf%id_file, hd_forces_ctl,                &
+     &                     model_ctl%frc_ctl, c_buf)
+      call read_dimless_ctl(c_buf%id_file, hd_dimless_ctl,              &
+     &                      model_ctl%dless_ctl, c_buf)
+      call read_coef_term_ctl(c_buf%id_file, hd_coef_term_ctl,          &
+     &                        model_ctl%eqs_ctl, c_buf)
 !
-        call read_gravity_ctl                                           &
-     &     (id_control, hd_gravity_ctl, model_ctl%g_ctl, c_buf)
-        call read_coriolis_ctl                                          &
-     &     (id_control, hd_coriolis_ctl, model_ctl%cor_ctl, c_buf)
-        call read_magneto_cv_ctl                                        &
-     &     (id_control, hd_magneto_cv_ctl, model_ctl%mcv_ctl, c_buf)
-        call read_magnetic_scale_ctl                                    &
-     &     (id_control, hd_bscale_ctl, model_ctl%bscale_ctl, c_buf)
-        call read_temp_model_ctl                                        &
-     &     (id_control, hd_temp_def, model_ctl%reft_ctl, c_buf)
-        call read_comp_model_ctl                                        &
-     &     (id_control, hd_comp_def, model_ctl%refc_ctl, c_buf)
+      call read_gravity_ctl(c_buf%id_file, hd_gravity_ctl,              &
+     &                      model_ctl%g_ctl, c_buf)
+      call read_coriolis_ctl(c_buf%id_file, hd_coriolis_ctl,            &
+     &                       model_ctl%cor_ctl, c_buf)
+      call read_magneto_cv_ctl(c_buf%id_file, hd_magneto_cv_ctl,        &
+     &                         model_ctl%mcv_ctl, c_buf)
+      call read_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,        &
+     &                             model_ctl%bscale_ctl, c_buf)
+      call read_temp_model_ctl(c_buf%id_file, hd_temp_def,              &
+     &                         model_ctl%reft_ctl, c_buf)
+      call read_comp_model_ctl(c_buf%id_file, hd_comp_def,              &
+     &                         model_ctl%refc_ctl, c_buf)
 !
-        call read_val_density_ctl_data                                  &
-     &     (id_control, hd_polytrope_ctl, model_ctl%polytrope_c, c_buf)
+      call read_val_density_ctl_data(c_buf%id_file, hd_polytrope_ctl,   &
+     &                               model_ctl%polytrope_c, c_buf)
 !
-        call read_val_diffuse_ctl_data(id_control, hd_viscosity_ctl,    &
-     &                                 model_ctl%val_viscous_c, c_buf)
-        call read_val_diffuse_ctl_data                                  &
-     &     (id_control, hd_mag_diffusion_ctl,                           &
-     &      model_ctl%val_mag_diffuse_c, c_buf)
+      call read_val_diffuse_ctl_data(c_buf%id_file, hd_viscosity_ctl,   &
+     &                               model_ctl%val_viscous_c, c_buf)
+      call read_val_diffuse_ctl_data                                    &
+     &   (c_buf%id_file, hd_mag_diffusion_ctl,                          &
+     &    model_ctl%val_mag_diffuse_c, c_buf)
 !
-        call read_magneto_cv_ctl                                        &
-     &     (id_control, hd_induction_ctl, model_ctl%mcv_ctl, c_buf)
+      call read_magneto_cv_ctl(c_buf%id_file, hd_induction_ctl,         &
+     &                         model_ctl%mcv_ctl, c_buf)
 !
       end subroutine read_sph_mhd_model_items
 !
 !   --------------------------------------------------------------------
 !
-      subroutine write_sph_mhd_model_items                              &
-     &         (id_control, model_ctl, level)
+      subroutine write_sph_mhd_model_items(model_ctl, c_buf)
 !
       use ctl_data_temp_model_IO
       use ctl_data_comp_model_IO
@@ -282,47 +268,50 @@
 !
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
       type(mhd_model_control), intent(in) :: model_ctl
-      integer(kind = kint), intent(inout) :: level
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
       call write_phys_data_control                                      &
-     &   (id_control, model_ctl%fld_ctl, level)
+     &   (c_buf%id_file, model_ctl%fld_ctl, c_buf%level)
 !
       call write_mhd_time_evo_ctl                                       &
-     &   (id_control, hd_time_evo, model_ctl%evo_ctl, level)
-      call write_mhd_layer_ctl                                          &
-     &   (id_control, hd_layers_ctl, model_ctl%earea_ctl, level)
+     &   (c_buf%id_file, hd_time_evo, model_ctl%evo_ctl, c_buf%level)
+      call write_mhd_layer_ctl(c_buf%id_file, hd_layers_ctl,            &
+     &                         model_ctl%earea_ctl, c_buf%level)
 !
-      call write_bc_4_node_ctl(id_control, hd_boundary_condition,       &
-     &                         model_ctl%nbc_ctl, level)
-      call write_bc_4_surf_ctl(id_control, hd_bc_4_surf,                &
-     &                         model_ctl%sbc_ctl, level)
+      call write_bc_4_node_ctl(c_buf%id_file, hd_boundary_condition,    &
+     &                         model_ctl%nbc_ctl, c_buf%level)
+      call write_bc_4_surf_ctl(c_buf%id_file, hd_bc_4_surf,             &
+     &                         model_ctl%sbc_ctl, c_buf%level)
 !
-      call write_forces_ctl(id_control, model_ctl%frc_ctl, level)
-      call write_dimless_ctl(id_control, model_ctl%dless_ctl, level)
-      call write_coef_term_ctl(id_control, model_ctl%eqs_ctl, level)
+      call write_forces_ctl(c_buf%id_file,                              &
+     &                      model_ctl%frc_ctl, c_buf%level)
+      call write_dimless_ctl(c_buf%id_file,                             &
+     &                      model_ctl%dless_ctl, c_buf%level)
+      call write_coef_term_ctl(c_buf%id_file,                           &
+     &                      model_ctl%eqs_ctl, c_buf%level)
 !
-      call write_gravity_ctl                                            &
-     &   (id_control, hd_gravity_ctl, model_ctl%g_ctl, level)
-      call write_coriolis_ctl                                           &
-     &   (id_control, hd_coriolis_ctl, model_ctl%cor_ctl, level)
-      call write_magneto_cv_ctl(id_control, model_ctl%mcv_ctl, level)
-      call write_magnetic_scale_ctl                                     &
-     &   (id_control, hd_bscale_ctl, model_ctl%bscale_ctl, level)
-      call write_temp_model_ctl                                         &
-     &   (id_control, hd_temp_def, model_ctl%reft_ctl, level)
-      call write_comp_model_ctl                                         &
-     &   (id_control, hd_comp_def, model_ctl%refc_ctl, level)
+      call write_gravity_ctl(c_buf%id_file, hd_gravity_ctl,             &
+     &                       model_ctl%g_ctl, c_buf%level)
+      call write_coriolis_ctl(c_buf%id_file, hd_coriolis_ctl,           &
+     &                        model_ctl%cor_ctl, c_buf%level)
+      call write_magneto_cv_ctl(c_buf%id_file,                          &
+     &                          model_ctl%mcv_ctl, c_buf%level)
+      call write_magnetic_scale_ctl(c_buf%id_file, hd_bscale_ctl,       &
+     &                              model_ctl%bscale_ctl, c_buf%level)
+      call write_temp_model_ctl(c_buf%id_file, hd_temp_def,             &
+     &                          model_ctl%reft_ctl, c_buf%level)
+      call write_comp_model_ctl(c_buf%id_file, hd_comp_def,             &
+     &                          model_ctl%refc_ctl, c_buf%level)
 !
-      call write_val_density_ctl_data                                   &
-     &   (id_control, model_ctl%polytrope_c, level)
+      call write_val_density_ctl_data(c_buf%id_file,                    &
+     &                              model_ctl%polytrope_c, c_buf%level)
 !
-      call write_val_diffuse_ctl_data                                   &
-     &   (id_control, model_ctl%val_viscous_c, level)
-      call write_val_diffuse_ctl_data                                   &
-     &   (id_control, model_ctl%val_mag_diffuse_c, level)
+      call write_val_diffuse_ctl_data(c_buf%id_file,                    &
+     &                        model_ctl%val_viscous_c, c_buf%level)
+      call write_val_diffuse_ctl_data(c_buf%id_file,                    &
+     &                        model_ctl%val_mag_diffuse_c, c_buf%level)
 !
       end subroutine write_sph_mhd_model_items
 !

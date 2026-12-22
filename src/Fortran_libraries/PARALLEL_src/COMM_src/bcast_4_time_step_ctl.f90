@@ -92,7 +92,7 @@
 !
       use transfer_to_long_integers
       use calypso_mpi_char
-      use calypso_mpi_int
+      use calypso_mpi_logical
       use t_ctl_data_4_time_steps
       use bcast_control_arrays
 !
@@ -155,7 +155,7 @@
 !
       call calypso_mpi_bcast_character(tctl%block_name,                 &
      &                                 cast_long(kchara), 0)
-      call calypso_mpi_bcast_one_int(tctl%i_tstep, 0)
+      call calypso_mpi_bcast_one_logical(tctl%flag_tstep_ctl, 0)
 !
       end subroutine bcast_ctl_data_4_time_step
 !

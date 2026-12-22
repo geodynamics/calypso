@@ -162,7 +162,7 @@
 !>        Structure of delete original data flag
         type(read_character_item) :: del_org_data_ctl
 !
-        integer(kind = kint) :: i_platform =     0
+        logical :: flag_platform_ctl =  .FALSE.
       end type platform_data_control
 !
 !  ---------------------------------------------------------------------
@@ -204,7 +204,7 @@
 !
       plt%del_org_data_ctl%iflag = 0
 !
-      plt%i_platform = 0
+      plt%flag_platform_ctl = .FALSE.
 !
       end subroutine reset_control_platforms
 !
@@ -270,8 +270,8 @@
       call copy_chara_ctl(org_plt%del_org_data_ctl,                     &
      &                    new_plt%del_org_data_ctl)
 !
-      new_plt%i_platform = org_plt%i_platform
-      new_plt%block_name = org_plt%block_name
+      new_plt%flag_platform_ctl = org_plt%flag_platform_ctl
+      new_plt%block_name =        org_plt%block_name
 !
       end subroutine copy_ctl_data_4_platform
 !

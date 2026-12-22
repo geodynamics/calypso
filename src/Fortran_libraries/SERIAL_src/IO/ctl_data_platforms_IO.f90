@@ -7,13 +7,19 @@
 !> @brief Control input routine for data file headers
 !!
 !!@verbatim
+!!      integer(kind = kint)                                            &
+!!     &               function max_label_len_paltform_ctl(length_base)
+!!        integer(kind = kint), intent(in) :: length_base
+!!        integer(kind = kint) :: maxlen
 !!      subroutine init_platforms_labels(hd_block, plt)
-!!      subroutine read_control_platforms                               &
-!!     &         (id_control, hd_block, plt, c_buf)
+!!      subroutine read_platform_ctl_items(plt, c_buf)
+!!        character(len=kchara), intent(in) :: hd_block
 !!        type(platform_data_control), intent(inout) :: plt
-!!      subroutine write_control_platforms                              &
-!!     &         (id_file, hd_block, plt, level)
+!!        type(buffer_for_control), intent(inout)  :: c_buf
+!!      subroutine write_platform_ctl_items(maxlen, plt, c_buf)
+!!        integer(kind = kint), intent(in) :: maxlen
 !!        type(platform_data_control), intent(in) :: plt
+!!        type(buffer_for_control), intent(inout)  :: c_buf
 !!
 !! ------------------------------------------------------------------
 !!      Example of control parameters
@@ -59,6 +65,7 @@
       module ctl_data_platforms_IO
 !
       use m_precision
+      use m_constants
       use m_machine_parameter
       use t_control_array_character
       use t_control_array_integer
@@ -129,27 +136,13 @@
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine read_control_platforms                                 &
-     &         (id_control, hd_block, plt, c_buf)
+      subroutine read_platform_ctl_items(plt, c_buf)
 !
       use t_read_control_elements
       use skip_comment_f
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
-!
       type(platform_data_control), intent(inout) :: plt
       type(buffer_for_control), intent(inout)  :: c_buf
-!
-!
-      if(plt%i_platform .gt. 0) return
-      call init_platforms_labels(hd_block, plt)
-!
-      if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
-      do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
-        if(c_buf%iend .gt. 0) exit
-        if(check_end_flag(c_buf, hd_block)) exit
 !
 !
         call read_integer_ctl_type                                      &
@@ -207,30 +200,156 @@
 !
         call read_chara_ctl_type                                        &
      &     (c_buf, hd_del_org_data, plt%del_org_data_ctl)
-       end do
-       plt%i_platform = 1
 !
-      end subroutine read_control_platforms
+      end subroutine read_platform_ctl_items
 !
 !  ---------------------------------------------------------------------
 !
-      subroutine write_control_platforms                                &
-     &         (id_control, hd_block, plt, level)
+      subroutine write_platform_ctl_items(maxlen, plt, c_buf)
 !
       use t_read_control_elements
       use write_control_elements
 !
-      integer(kind = kint), intent(in) :: id_control
-      character(len=kchara), intent(in) :: hd_block
+      integer(kind = kint), intent(in) :: maxlen
       type(platform_data_control), intent(in) :: plt
-!
-      integer(kind = kint), intent(inout) :: level
-!
-      integer(kind = kint) :: maxlen = 0
+      type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      if(plt%i_platform .le. 0) return
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%debug_flag_ctl)
 !
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            plt%ndomain_ctl)
+      call write_integer_ctl_type(c_buf%id_file, c_buf%level, maxlen,   &
+     &                            plt%num_smp_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%mesh_file_prefix)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%sph_file_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%restart_file_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%field_file_prefix)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%spectr_field_file_prefix)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%mesh_file_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%sph_file_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%restart_file_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%field_file_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%spectr_field_fmt_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%bc_data_file_name_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%radial_data_file_name_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%rayleigh_spectr_dir)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%rayleigh_field_dir)
+!
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%coriolis_int_file_name)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%interpolate_sph_to_fem)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%interpolate_fem_to_sph)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%coriolis_file_fmt_ctl)
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%itp_file_fmt_ctl)
+!
+      call write_chara_ctl_type(c_buf%id_file, c_buf%level, maxlen,     &
+     &                          plt%del_org_data_ctl)
+!
+      end subroutine write_platform_ctl_items
+!
+!  ---------------------------------------------------------------------
+!  ---------------------------------------------------------------------
+!
+      subroutine init_platforms_labels(hd_block, plt)
+!
+      character(len=kchara), intent(in) :: hd_block
+      type(platform_data_control), intent(inout) :: plt
+!
+!
+      plt%block_name = trim(hd_block)
+      call init_int_ctl_item_label(hd_num_subdomain, plt%ndomain_ctl)
+      call init_int_ctl_item_label(hd_num_smp, plt%num_smp_ctl)
+!
+!
+      call init_chara_ctl_item_label(hd_mesh_header,                    &
+     &                               plt%mesh_file_prefix)
+!
+      call init_chara_ctl_item_label(hd_udt_header,                     &
+     &                               plt%field_file_prefix)
+      call init_chara_ctl_item_label(hd_rst_header,                     &
+     &                               plt%restart_file_prefix)
+      call init_chara_ctl_item_label(hd_spectr_header,                  &
+     &                               plt%spectr_field_file_prefix)
+!
+      call init_chara_ctl_item_label(hd_sph_files_header,               &
+     &                               plt%sph_file_prefix)
+!
+      call init_chara_ctl_item_label(hd_coriolis_tri_int_name,          &
+     &                               plt%coriolis_int_file_name)
+      call init_chara_ctl_item_label(hd_bc_data_file_name,              &
+     &                               plt%bc_data_file_name_ctl)
+      call init_chara_ctl_item_label(hd_radial_data_file_name,          &
+     &                               plt%radial_data_file_name_ctl)
+!
+      call init_chara_ctl_item_label(hd_itp_sph_to_fem,                 &
+     &                               plt%interpolate_sph_to_fem)
+      call init_chara_ctl_item_label(hd_itp_fem_to_sph,                 &
+     &                               plt%interpolate_fem_to_sph)
+!
+      call init_chara_ctl_item_label(hd_rayleigh_spectr_dir,            &
+     &                               plt%rayleigh_spectr_dir)
+      call init_chara_ctl_item_label(hd_rayleigh_field_dir,             &
+     &                               plt%rayleigh_field_dir)
+!
+      call init_chara_ctl_item_label(hd_mesh_file_fmt,                  &
+     &                               plt%mesh_file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_rst_files_fmt,                  &
+     &                               plt%restart_file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_udt_files_fmt,                  &
+     &                               plt%field_file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_sph_files_fmt,                  &
+     &                               plt%sph_file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_itp_files_fmt,                  &
+     &                               plt%itp_file_fmt_ctl)
+      call init_chara_ctl_item_label(hd_spect_field_fmt,                &
+     &                               plt%spectr_field_fmt_ctl)
+      call init_chara_ctl_item_label(hd_coriolis_file_fmt,              &
+     &                               plt%coriolis_file_fmt_ctl)
+!
+      call init_chara_ctl_item_label(hd_debug_flag_ctl,                 &
+                                     plt%debug_flag_ctl)
+!
+      call init_chara_ctl_item_label(hd_del_org_data,                   &
+     &                               plt%del_org_data_ctl)
+!
+      end subroutine init_platforms_labels
+!
+!   --------------------------------------------------------------------
+!
+      integer(kind = kint)                                              &
+     &               function max_label_len_paltform_ctl(length_base)
+!
+      integer(kind = kint), intent(in) :: length_base
+      integer(kind = kint) :: maxlen
+!
+      maxlen = length_base
       maxlen = len_trim(hd_debug_flag_ctl)
       maxlen = max(maxlen, len_trim(hd_num_subdomain))
       maxlen = max(maxlen, len_trim(hd_num_smp))
@@ -253,137 +372,10 @@
       maxlen = max(maxlen, len_trim(hd_coriolis_file_fmt))
       maxlen = max(maxlen, len_trim(hd_del_org_data))
 !
-      level = write_begin_flag_for_ctl(id_control, level,               &
-     &                                 hd_block)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%debug_flag_ctl)
+      max_label_len_paltform_ctl = maxlen
 !
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    plt%ndomain_ctl)
-      call write_integer_ctl_type(id_control, level, maxlen,            &
-     &    plt%num_smp_ctl)
+      end function max_label_len_paltform_ctl
 !
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%mesh_file_prefix)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%sph_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%restart_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%field_file_prefix)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%spectr_field_file_prefix)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%mesh_file_fmt_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%sph_file_fmt_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%restart_file_fmt_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%field_file_fmt_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%spectr_field_fmt_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%bc_data_file_name_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%radial_data_file_name_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%rayleigh_spectr_dir)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%rayleigh_field_dir)
-!
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%coriolis_int_file_name)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%interpolate_sph_to_fem)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%interpolate_fem_to_sph)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%coriolis_file_fmt_ctl)
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%itp_file_fmt_ctl)
-!
-      call write_chara_ctl_type(id_control, level, maxlen,              &
-     &    plt%del_org_data_ctl)
-!
-      level =  write_end_flag_for_ctl(id_control, level,                &
-     &                                hd_block)
-!
-      end subroutine write_control_platforms
-!
-!  ---------------------------------------------------------------------
-!
-      subroutine init_platforms_labels(hd_block, plt)
-!
-      character(len=kchara), intent(in) :: hd_block
-      type(platform_data_control), intent(inout) :: plt
-!
-!
-      plt%block_name = trim(hd_block)
-        call init_int_ctl_item_label                                    &
-     &     (hd_num_subdomain, plt%ndomain_ctl)
-        call init_int_ctl_item_label(hd_num_smp, plt%num_smp_ctl)
-!
-!
-        call init_chara_ctl_item_label                                  &
-     &     (hd_mesh_header, plt%mesh_file_prefix)
-!
-        call init_chara_ctl_item_label(hd_udt_header,                   &
-     &      plt%field_file_prefix)
-        call init_chara_ctl_item_label(hd_rst_header,                   &
-     &      plt%restart_file_prefix)
-        call init_chara_ctl_item_label(hd_spectr_header,                &
-     &      plt%spectr_field_file_prefix)
-!
-        call init_chara_ctl_item_label(hd_sph_files_header,             &
-     &       plt%sph_file_prefix)
-!
-        call init_chara_ctl_item_label(hd_coriolis_tri_int_name,        &
-     &      plt%coriolis_int_file_name)
-        call init_chara_ctl_item_label(hd_bc_data_file_name,            &
-     &      plt%bc_data_file_name_ctl)
-        call init_chara_ctl_item_label(hd_radial_data_file_name,        &
-     &      plt%radial_data_file_name_ctl)
-!
-        call init_chara_ctl_item_label(hd_itp_sph_to_fem,               &
-     &      plt%interpolate_sph_to_fem)
-        call init_chara_ctl_item_label(hd_itp_fem_to_sph,               &
-     &      plt%interpolate_fem_to_sph)
-!
-        call init_chara_ctl_item_label(hd_rayleigh_spectr_dir,          &
-     &       plt%rayleigh_spectr_dir)
-        call init_chara_ctl_item_label(hd_rayleigh_field_dir,           &
-     &       plt%rayleigh_field_dir)
-!
-        call init_chara_ctl_item_label(hd_mesh_file_fmt,                &
-     &      plt%mesh_file_fmt_ctl)
-        call init_chara_ctl_item_label(hd_rst_files_fmt,                &
-     &      plt%restart_file_fmt_ctl)
-        call init_chara_ctl_item_label(hd_udt_files_fmt,                &
-     &      plt%field_file_fmt_ctl)
-        call init_chara_ctl_item_label(hd_sph_files_fmt,                &
-     &      plt%sph_file_fmt_ctl)
-        call init_chara_ctl_item_label(hd_itp_files_fmt,                &
-     &      plt%itp_file_fmt_ctl)
-        call init_chara_ctl_item_label(hd_spect_field_fmt,              &
-     &      plt%spectr_field_fmt_ctl)
-        call init_chara_ctl_item_label(hd_coriolis_file_fmt,            &
-     &      plt%coriolis_file_fmt_ctl)
-!
-        call init_chara_ctl_item_label                                  &
-     &     (hd_debug_flag_ctl, plt%debug_flag_ctl)
-!
-        call init_chara_ctl_item_label                                  &
-     &     (hd_del_org_data, plt%del_org_data_ctl)
-!
-      end subroutine init_platforms_labels
-!
-!  ---------------------------------------------------------------------
+!   --------------------------------------------------------------------
 !
       end module  ctl_data_platforms_IO

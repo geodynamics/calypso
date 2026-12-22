@@ -152,15 +152,14 @@
 !
       subroutine read_sph_shell_def_ctl_items(gen_SPH_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
 !
       type(sph_mesh_generation_ctl), intent(inout) :: gen_SPH_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
-     &                            gen_SPH_ctl%plt, c_buf)
+      call read_control_platforms(hd_platform, gen_SPH_ctl%plt, c_buf)
 !
       call sel_read_ctl_block_sph_grids(hd_sph_shell,                   &
      &                                  gen_SPH_ctl%fname_psph,         &
@@ -173,7 +172,7 @@
       subroutine write_sph_shell_define_ctl(hd_block,                   &
      &                                      gen_SPH_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
       use write_control_elements
 !
@@ -187,8 +186,7 @@
       c_buf%level = write_begin_flag_for_ctl(c_buf%id_file,c_buf%level, &
      &                                       hd_block)
 !
-      call write_control_platforms                                      &
-     &   (c_buf%id_file, hd_platform, gen_SPH_ctl%plt, c_buf%level)
+      call write_control_platforms(gen_SPH_ctl%plt, c_buf)
       call sel_write_ctl_block_sph_grids(hd_sph_shell,                  &
      &                                   gen_SPH_ctl%fname_psph,        &
      &                                   gen_SPH_ctl%psph_ctl, c_buf)

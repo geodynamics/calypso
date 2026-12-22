@@ -179,21 +179,20 @@
 !
        subroutine read_merge_control_items(mgd_ctl, c_buf)
 !
-      use ctl_data_platforms_IO
+      use ctl_block_platforms_IO
       use ctl_data_gen_sph_IO_wrap
 !
       type(control_data_4_merge), intent(inout) :: mgd_ctl
       type(buffer_for_control), intent(inout)  :: c_buf
 !
 !
-      call read_control_platforms(c_buf%id_file, hd_platform,           &
+      call read_control_platforms(hd_platform,                          &
      &                            mgd_ctl%source_plt, c_buf)
-      call read_control_platforms(c_buf%id_file, hd_new_data,           &
+      call read_control_platforms(hd_new_data,                          &
      &                            mgd_ctl%assemble_plt, c_buf)
 !
       call read_merge_field_data(hd_model, mgd_ctl, c_buf)
-      call read_merge_step_data(c_buf%id_file, hd_control,              &
-     &                          mgd_ctl, c_buf)
+      call read_merge_step_data(hd_control, mgd_ctl, c_buf)
       call read_newrst_control(c_buf%id_file, hd_newrst_magne,          &
      &                         mgd_ctl, c_buf)
 !
@@ -273,12 +272,11 @@
 ! -----------------------------------------------------------------------
 ! -----------------------------------------------------------------------
 !
-      subroutine read_merge_step_data                                   &
-     &         (id_control, hd_block, mgd_ctl, c_buf)
+      subroutine read_merge_step_data(hd_block, mgd_ctl, c_buf)
 !
       use ctl_data_4_time_steps_IO
+      use ctl_block_time_steps_IO
 !
-      integer(kind = kint), intent(in) :: id_control
       character(len=kchara), intent(in) :: hd_block
 !
       type(control_data_4_merge), intent(inout) :: mgd_ctl
@@ -291,14 +289,14 @@
      &                              mgd_ctl%t2_mge_ctl)
       if(check_begin_flag(c_buf, hd_block) .eqv. .FALSE.) return
       do
-        call load_one_line_from_control(id_control, hd_block, c_buf)
+        call load_one_line_from_control(c_buf%id_file, hd_block, c_buf)
         if(c_buf%iend .gt. 0) exit
         if(check_end_flag(c_buf, hd_block)) exit
 !
-        call read_control_time_step_data                                &
-     &     (id_control, hd_time_step, mgd_ctl%t_mge_ctl, c_buf)
-        call read_control_time_step_data                                &
-     &     (id_control, hd_new_time_step, mgd_ctl%t2_mge_ctl, c_buf)
+        call read_control_time_step_data(hd_time_step,                  &
+     &                                   mgd_ctl%t_mge_ctl, c_buf)
+        call read_control_time_step_data(hd_new_time_step,              &
+     &                                   mgd_ctl%t2_mge_ctl, c_buf)
       end do
       mgd_ctl%i_control = 1
 !

@@ -138,20 +138,18 @@
       type(radial_field_data), intent(inout) :: evo_dBdt
 !
 !
-      call copy_radial_field_num(extern_B, evo_extern_B)
-      call alloc_radial_field_name(evo_extern_B)
+      call alloc_radial_field_name(extern_B%nfld_rfld, evo_extern_B)
       call copy_radial_field_name(extern_B%nfld_rfld,                   &
      &                            extern_B, evo_extern_B)
-      call alloc_radial_field_data(evo_extern_B)
+      call alloc_radial_field_data(extern_B%nri_rfld, evo_extern_B)
 !
       if(omega .eq. zero) return
-      call copy_radial_field_num(extern_B, evo_dBdt)
-      call alloc_radial_field_name(extern_B)
+      call alloc_radial_field_name(extern_B%nfld_rfld, evo_dBdt)
       call copy_radial_field_name(extern_B%nfld_rfld,                   &
      &                            extern_B, evo_dBdt)
       evo_dBdt%rfld_name(1:evo_dBdt%nfld_rfld)                          &
      &                             = change_background_B%name
-      call alloc_radial_field_data(evo_dBdt)
+      call alloc_radial_field_data(extern_B%nri_rfld, evo_dBdt)
 !
       end subroutine init_evolved_extern_B
 !

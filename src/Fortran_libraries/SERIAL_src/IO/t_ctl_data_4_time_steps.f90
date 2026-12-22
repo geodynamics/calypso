@@ -8,6 +8,13 @@
 !> @brief Control input routine for time step parameters
 !!
 !!@verbatim
+!!      subroutine set_time_data_ctl_flag_c(flag, blk_ptr)
+!!        logical, intent(in) :: flag
+!!        type(c_ptr) :: blk_ptr
+!!      logical function exit_time_data_ctl_flag_c(blk_ptr)
+!!        type(c_ptr) :: blk_ptr
+!!        type(time_data_control), pointer :: tctl
+!!
 !!      subroutine reset_ctl_data_4_time_step(tctl)
 !!        type(time_data_control), intent(inout) :: tctl
 !!
@@ -268,14 +275,14 @@
 !>   Increment for field line
         type(read_integer_item) :: i_step_tracer_output_ctl
 !
-        integer (kind=kint) :: i_tstep =      0
+        logical :: flag_tstep_ctl = .FALSE.
       end type time_data_control
 !
 ! -----------------------------------------------------------------------
 !
       contains
 !
-! -----------------------------------------------------------------------
+!  ---------------------------------------------------------------------
 !
       subroutine reset_ctl_data_4_time_step(tctl)
 !
@@ -334,7 +341,7 @@
 !
       tctl%flexible_step_ctl%iflag = 0
 !
-      tctl%i_tstep = 0
+      tctl%flag_tstep_ctl = .FALSE.
 !
       end subroutine reset_ctl_data_4_time_step
 !
